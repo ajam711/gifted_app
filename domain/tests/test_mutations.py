@@ -417,7 +417,7 @@ class EditTests(DomainTestCase):
         """can_shop is re-checked. Losing the connection closes the edit."""
 
         store, ada, _bea = two_people()
-        cal = store.add_person("Cal", "cal@example.com")
+        cal = store.add_person("Cal", "cal@example.com", user_id=1003)
         store.connect(ada.id, cal.id)
         view = store.add_item(cal.id, ada.id, "Suggestion", giver_note="quiet")
         pair = (ada.id, cal.id) if ada.id < cal.id else (cal.id, ada.id)
@@ -432,7 +432,7 @@ class EditTests(DomainTestCase):
 
     def test_owner_can_edit_with_no_partner(self) -> None:
         store = InMemoryStore(now=lambda: NOW)
-        ada = store.add_person("Ada", "ada@example.com")
+        ada = store.add_person("Ada", "ada@example.com", user_id=1001)
         view = store.add_item(ada.id, ada.id, "Lamp")
         edited = store.edit_item(ada.id, view.id, "Lampshade")
         self.assertEqual(edited.name, "Lampshade")

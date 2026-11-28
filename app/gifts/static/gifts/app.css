@@ -157,6 +157,15 @@ button:focus-visible {
   padding: 0;
 }
 
+.keep {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.keep h2 { font-size: 1.2rem; }
+.keep .add-item { margin-top: 0.75rem; }
+
 .doors {
   display: grid;
   gap: 0.85rem;
@@ -221,6 +230,20 @@ button:focus-visible {
   border-radius: 0.5rem;
   background: var(--card);
   color: inherit;
+}
+
+.money-input {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.money-sign { color: var(--muted); }
+
+.add-item .money-input input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
 }
 
 .add-item input[name="name"] { font-size: 1.2rem; }
