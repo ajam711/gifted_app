@@ -4,6 +4,9 @@
   {% if item.price_text %}<p class="meta">{{ item.price_text|dollars }}</p>{% endif %}
   {% if item.tag %}<p class="meta">{{ item.tag }}</p>{% endif %}
   {% if item.url %}<p class="meta"><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Open link</a></p>{% endif %}
+  {% if item.added_by_id == person.id %}
+    <p class="meta"><a href="{% url 'edit_my_item' item.id %}">Edit</a></p>
+  {% endif %}
   {% if item.received_at %}
     <p class="meta">
       {% if item.received_from_id %}From {{ giver_names|person_name:item.received_from_id }} · {% elif item.received_from %}From {{ item.received_from }} · {% endif %}{{ item.received_at|date:"j M Y" }}
