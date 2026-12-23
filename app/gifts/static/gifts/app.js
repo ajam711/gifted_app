@@ -1,0 +1,131 @@
+(function () {
+  var THEME_KEY = "gifted-theme";
+  var ACCENT_KEY = "gifted-accent";
+  var THEME_COLORS = {
+    clean: "#F5F6F8",
+    warm: "#FAF6F0",
+    contrast: "#FFFFFF",
+    dark: "#0F1117",
+  };
+
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") || "clean";
+  }
+
+  function currentAccent() {
+    return document.documentElement.getAttribute("data-accent") || "";
+  }
+
+  function setMetaTheme(theme) {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", THEME_COLORS[theme] || THEME_COLORS.clean);
+  }
+
+  function applyTheme(theme, accent) {
+    document.documentElement.setAttribute("data-theme", theme);
+    if (accent) document.documentElement.setAttribute("data-accent", accent);
+    else document.documentElement.removeAttribute("data-accent");
+    setMetaTheme(theme);
+    document.querySelectorAll("[data-theme-option]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-option") === theme ? "true" : "false");
+    });
+    document.querySelectorAll("[data-accent-option]").forEach(function (btn) {
+      var value = btn.getAttribute("data-accent-option") || "";
+      btn.setAttribute("aria-pressed", value === accent ? "true" : "false");
+    });
+  }
+
+  function persist(theme, accent) {
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+      if (accent) localStorage.setItem(ACCENT_KEY, accent);
+      else localStorage.removeItem(ACCENT_KEY);
+    } catch (err) {}
+  }
+
+  applyTheme(currentTheme(), currentAccent());
+
+  document.addEventListener("click", function (event) {
+    var themeBtn = event.target.closest("[data-theme-option]");
+    if (themeBtn) {
+      var theme = themeBtn.getAttribute("data-theme-option");
+      applyTheme(theme, currentAccent());
+      persist(theme, currentAccent());
+      return;
+    }
+    var accentBtn = event.target.closest("[data-accent-option]");
+    if (accentBtn) {
+      var accent = accentBtn.getAttribute("data-accent-option") || "";
+      if (accent === currentAccent()) accent = "";
+      applyTheme(currentTheme(), accent);
+      persist(currentTheme(), accent);
+    }
+  });
+
+  var sidebar = document.getElementById("sidebar");
+  var backdrop = document.getElementById("sidebar-backdrop");
+  var openBtn = document.getElementById("menu-button");
+  var closeBtn = document.getElementById("sidebar-close");
+  var lastFocus = null;
+
+  function focusables() {
+    if (!sidebar) return [];
+    return Array.prototype.slice.call(
+      sidebar.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    );
+  }
+
+  function openSidebar() {
+    if (!sidebar) return;
+    lastFocus = document.activeElement;
+    sidebar.classList.add("is-open");
+    sidebar.hidden = false;
+    sidebar.setAttribute("aria-hidden", "false");
+    if (backdrop) backdrop.hidden = false;
+    if (openBtn) openBtn.setAttribute("aria-expanded", "true");
+    document.body.classList.add("sidebar-open");
+    var first = focusables()[0];
+    if (first) first.focus();
+  }
+
+  function closeSidebar() {
+    if (!sidebar) return;
+    sidebar.classList.remove("is-open");
+    sidebar.setAttribute("aria-hidden", "true");
+    if (backdrop) backdrop.hidden = true;
+    if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("sidebar-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  if (openBtn) openBtn.addEventListener("click", openSidebar);
+  if (closeBtn) closeBtn.addEventListener("click", closeSidebar);
+  if (backdrop) backdrop.addEventListener("click", closeSidebar);
+
+  document.addEventListener("keydown", function (event) {
+    if (!sidebar || !sidebar.classList.contains("is-open")) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeSidebar();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    var nodes = focusables();
+    if (!nodes.length) return;
+    var first = nodes[0];
+    var last = nodes[nodes.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+    });
+  }
+})();

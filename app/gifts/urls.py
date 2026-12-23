@@ -3,6 +3,8 @@ from django.urls import path
 from gifts import views
 
 urlpatterns = [
+    path("manifest.webmanifest", views.web_manifest, name="web_manifest"),
+    path("sw.js", views.service_worker, name="service_worker"),
     path("", views.home, name="home"),
     path("lists/keep/", views.keep_person, name="keep_person"),
     path(

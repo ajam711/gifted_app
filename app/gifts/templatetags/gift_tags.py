@@ -1,8 +1,51 @@
 from django import template
+from django.urls import reverse
 
 from domain.views import received_from_label as _received_from_label
+from gifts.models import Person
+from gifts.store import DjangoStore
 
 register = template.Library()
+
+
+def _section_for(path: str) -> str:
+    if path.startswith("/my-list"):
+        return "mine"
+    if path.startswith(("/their-list", "/lists/")):
+        return "theirs"
+    if path in {"/", ""}:
+        return "home"
+    return ""
+
+
+@register.simple_tag(takes_context=True)
+def shell_nav(context):
+    """Bottom-nav and sidebar targets. Partner lookup goes through Connection."""
+
+    request = context.get("request")
+    empty = {
+        "authenticated": False,
+        "their_list_url": reverse("home"),
+        "section": "",
+    }
+    if request is None or not getattr(request.user, "is_authenticated", False):
+        return empty
+    try:
+        person = request.user.person
+    except Person.DoesNotExist:
+        return empty
+    store = DjangoStore()
+    partners = store.partner_ids(person.id)
+    if len(partners) == 1:
+        their_url = reverse("their_list")
+    else:
+        their_url = reverse("home")
+    return {
+        "authenticated": True,
+        "their_list_url": their_url,
+        "section": _section_for(request.path),
+        "person": person,
+    }
 
 
 @register.filter
