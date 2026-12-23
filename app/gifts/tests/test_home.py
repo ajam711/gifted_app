@@ -124,10 +124,13 @@ class HomeBadgeHTTPTests(TestCase):
         self.assertNotIn(b"Their list", doors)
         self.assertNotContains(response, " days")
 
-    def test_login_required(self) -> None:
-        response = Client().get("/")
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/login/", response["Location"])
+    def test_authenticated_home_is_the_app_view(self) -> None:
+        response = self.owner.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Welcome back")
+        self.assertContains(response, "My list")
+        self.assertNotContains(response, "Private beta")
+        self.assertNotContains(response, "Gift lists that keep the surprise.")
 
     def test_needs_you_is_pending_on_my_list_only(self) -> None:
         self.shopper.post("/their-list/add/", {"name": "For Ada"})
