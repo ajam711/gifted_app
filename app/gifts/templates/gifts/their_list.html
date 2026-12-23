@@ -4,7 +4,7 @@
 {% block content %}
   <div class="heading-row">
     <div>
-      <h1>{{ partner.name }}'s list</h1>
+      <h1 class="list-heading"><span class="chip">{% include "gifts/_icon.html" with name="gift" %}</span> {{ partner.name }}'s list</h1>
       {% if upcoming %}
         <p class="welcome">{{ upcoming.label }} in {{ upcoming.days }} days</p>
       {% endif %}

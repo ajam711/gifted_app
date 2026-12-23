@@ -43,9 +43,13 @@
     } catch (err) {}
   }
 
-  applyTheme(currentTheme(), currentAccent());
+  var signedIn = document.documentElement.hasAttribute("data-signed-in");
+  if (signedIn) {
+    applyTheme(currentTheme(), currentAccent());
+  }
 
   document.addEventListener("click", function (event) {
+    if (!signedIn) return;
     var themeBtn = event.target.closest("[data-theme-option]");
     if (themeBtn) {
       var theme = themeBtn.getAttribute("data-theme-option");

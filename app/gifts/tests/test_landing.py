@@ -39,6 +39,12 @@ class LandingPageTests(TestCase):
         self.assertNotContains(response, "Sign up")
         self.assertNotContains(response, "Welcome back")
         self.assertNotContains(response, "Keep a list")
+        self.assertNotContains(response, 'id="sidebar"')
+        self.assertNotContains(response, 'id="menu-button"')
+        self.assertNotContains(response, "Appearance")
+        self.assertNotContains(response, "data-theme-option")
+        self.assertNotContains(response, "gifted-theme")
+        self.assertContains(response, 'data-theme="clean"')
 
     def test_landing_page_does_not_leak_private_data(self) -> None:
         response = Client().get("/")
@@ -57,7 +63,7 @@ class LandingPageTests(TestCase):
 
     def test_protected_routes_still_require_login(self) -> None:
         client = Client()
-        for path in ("/my-list/", "/their-list/", "/my-list/add/", "/lists/keep/"):
+        for path in ("/my-list/", "/their-list/", "/my-list/add/", "/lists/keep/", "/settings/"):
             with self.subTest(path=path):
                 response = client.get(path)
                 self.assertEqual(response.status_code, 302)

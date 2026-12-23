@@ -1,0 +1,52 @@
+{% extends "gifts/base.html" %}
+{% block title %}Settings · Gifted{% endblock %}
+{% block content %}
+  <p class="welcome">{{ person.name }}</p>
+  <h1>Settings</h1>
+
+  <section class="settings-preview" aria-labelledby="preview-heading">
+    <h2 id="preview-heading" class="group-title">Live preview</h2>
+    <article class="door preview-card">
+      <div class="door-head">
+        <span class="chip">{% include "gifts/_icon.html" with name="gift" %}</span>
+        <div>
+          <span class="door-kicker">Theme and accent</span>
+          <span class="door-name">Icons update as you choose</span>
+        </div>
+      </div>
+      <p class="door-copy">Stroke, chip shape, and accent color follow the options below.</p>
+      <div class="preview-icons" aria-hidden="true">
+        <span class="chip">{% include "gifts/_icon.html" with name="home" %}</span>
+        <span class="chip">{% include "gifts/_icon.html" with name="heart" %}</span>
+        <span class="chip">{% include "gifts/_icon.html" with name="gift" %}</span>
+        <span class="chip">{% include "gifts/_icon.html" with name="calendar" %}</span>
+        <span class="chip">{% include "gifts/_icon.html" with name="people" %}</span>
+        <span class="chip">{% include "gifts/_icon.html" with name="settings" %}</span>
+      </div>
+      <div class="door-actions">
+        <span class="button">Accent button</span>
+        <span class="button button-quiet">{% include "gifts/_icon.html" with name="plus" %} Quiet action</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="settings-block" aria-labelledby="theme-heading">
+    <h2 id="theme-heading">Theme</h2>
+    <div class="theme-grid" role="group" aria-label="Theme">
+      <button type="button" class="theme-option" data-theme-option="clean" aria-pressed="true">Clean &amp; modern</button>
+      <button type="button" class="theme-option" data-theme-option="warm" aria-pressed="false">Warm &amp; cozy</button>
+      <button type="button" class="theme-option" data-theme-option="contrast" aria-pressed="false">Minimal &amp; high-contrast</button>
+      <button type="button" class="theme-option" data-theme-option="dark" aria-pressed="false">Dark</button>
+    </div>
+  </section>
+
+  <section class="settings-block" aria-labelledby="accent-heading">
+    <h2 id="accent-heading">Accent</h2>
+    <div class="swatches" role="group" aria-label="Accent color">
+      <button type="button" class="swatch" data-accent-option="indigo" aria-pressed="false"><span class="swatch-dot" style="background:#4F46E5"></span> Indigo</button>
+      <button type="button" class="swatch" data-accent-option="terracotta" aria-pressed="false"><span class="swatch-dot" style="background:#C2593B"></span> Terracotta</button>
+      <button type="button" class="swatch" data-accent-option="forest" aria-pressed="false"><span class="swatch-dot" style="background:#2F5D50"></span> Forest</button>
+      <button type="button" class="swatch" data-accent-option="slate" aria-pressed="false"><span class="swatch-dot" style="background:#475569"></span> Slate</button>
+    </div>
+  </section>
+{% endblock %}
