@@ -4,10 +4,22 @@ Unauthenticated GET / is a 200 landing page. It must not leak anyone's
 lists, names, or gift data. Protected routes stay behind login.
 """
 
+import re
+from pathlib import Path
+
 from django.test import Client, TestCase
 
 from gifts.store import DjangoStore
 from gifts.tests.harness import PASSWORD, two_people
+
+_CSS = Path(__file__).resolve().parents[1] / "static" / "gifts" / "app.css"
+
+
+def _css_rule(css: str, selector: str) -> str:
+    match = re.search(rf"{re.escape(selector)}\s*\{{([^}}]+)\}}", css)
+    if match is None:
+        raise AssertionError(f"missing CSS rule for {selector}")
+    return match.group(1)
 
 
 class LandingPageTests(TestCase):
@@ -68,3 +80,22 @@ class LandingPageTests(TestCase):
                 response = client.get(path)
                 self.assertEqual(response.status_code, 302)
                 self.assertIn("/login/", response["Location"])
+
+    def test_landing_hero_and_footer_css_are_centered(self) -> None:
+        css = _CSS.read_text()
+        hero = _css_rule(css, ".landing-hero")
+        lead = _css_rule(css, ".landing-lead")
+        preview = _css_rule(css, ".landing-preview")
+        pillars = _css_rule(css, ".landing-pillars li")
+        pwa = _css_rule(css, ".landing-pwa")
+        footer = _css_rule(css, ".landing-footer")
+
+        self.assertIn("text-align: center", hero)
+        self.assertIn("max-width:", lead)
+        self.assertIn("margin-inline: auto", lead)
+        self.assertIn("text-align: center", pwa)
+        self.assertIn("text-align: center", footer)
+        self.assertIn("text-align: left", preview)
+        self.assertIn("text-align: left", pillars)
+        self.assertNotIn("text-align: center", preview)
+        self.assertNotIn("text-align: center", pillars)

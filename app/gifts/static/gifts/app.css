@@ -946,6 +946,7 @@ body.sidebar-open { overflow: hidden; }
 
 .landing-hero {
   padding: 0.85rem 0 1.35rem;
+  text-align: center;
 }
 
 .landing-beta {
@@ -966,12 +967,15 @@ body.sidebar-open { overflow: hidden; }
 
 .landing-lead {
   margin: 0 0 1.15rem;
+  margin-inline: auto;
+  max-width: 28rem;
   color: var(--muted);
   font-size: 1.02rem;
 }
 
 .landing-preview {
   margin: 0 0 1.6rem;
+  text-align: left;
 }
 
 .landing-preview .help {
@@ -984,6 +988,7 @@ body.sidebar-open { overflow: hidden; }
 
 .landing-how h2 {
   margin-bottom: 0.75rem;
+  text-align: center;
 }
 
 .landing-pillars {
@@ -1003,6 +1008,7 @@ body.sidebar-open { overflow: hidden; }
   border-radius: var(--radius-card);
   padding: 0.95rem 1.05rem;
   box-shadow: var(--shadow);
+  text-align: left;
 }
 
 .landing-pillars h3 {
@@ -1017,13 +1023,17 @@ body.sidebar-open { overflow: hidden; }
 
 .landing-pwa {
   margin: 0 0 1.35rem;
+  margin-inline: auto;
+  max-width: 28rem;
   color: var(--muted);
   font-size: 0.95rem;
+  text-align: center;
 }
 
 .landing-footer {
   padding-top: 1rem;
   border-top: var(--border-width) solid var(--line);
+  text-align: center;
 }
 
 .landing-footer a {
