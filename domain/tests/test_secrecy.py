@@ -159,8 +159,8 @@ class SecrecyTests(DomainTestCase):
 
         store, ada, bea = two_people()
         on = date(2026, 9, 3)
-        store.add_important_date(bea.id, "Birthday", month=9, day=15)
-        store.add_important_date(ada.id, "Ada day", month=9, day=4)
+        store.add_important_date(bea.id, bea.id, "Birthday", month=9, day=15)
+        store.add_important_date(ada.id, ada.id, "Ada day", month=9, day=4)
         store.add_item(bea.id, ada.id, "Suggestion")
         store.add_item(ada.id, bea.id, "On Bea's list")
         liked = store.add_item(ada.id, ada.id, "Liked")

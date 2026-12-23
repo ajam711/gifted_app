@@ -89,6 +89,7 @@ class ImportantDate:
     one-off event (housewarming, graduation).
 
     Attributes:
+        id: Stable identifier. Assigned by the store.
         person_id: Whose date this is (the badge shows the *partner's*).
         label: Free text, e.g. ``"Birthday"``.
         month: 1–12.
@@ -96,6 +97,7 @@ class ImportantDate:
         year: Null for recurring; a specific year for one-offs.
     """
 
+    id: int
     person_id: int
     label: str
     month: int

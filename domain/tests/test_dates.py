@@ -16,7 +16,7 @@ class ImportantDateTests(DomainTestCase):
         """V1.md example: 3 Sep looking at a 15 Sep birthday → 12 days."""
 
         store, ada, bea = two_people()
-        store.add_important_date(bea.id, "Birthday", month=9, day=15)
+        store.add_important_date(bea.id, bea.id, "Birthday", month=9, day=15)
         upcoming = store.next_partner_important_date(ada.id, on=date(2026, 9, 3))
         self.assertIsNotNone(upcoming)
         assert upcoming is not None  # narrows the type for the checker
@@ -28,7 +28,7 @@ class ImportantDateTests(DomainTestCase):
         """A birthday that already happened this year comes back next year."""
 
         store, ada, bea = two_people()
-        store.add_important_date(bea.id, "Birthday", month=9, day=1)
+        store.add_important_date(bea.id, bea.id, "Birthday", month=9, day=1)
         upcoming = store.next_partner_important_date(ada.id, on=date(2026, 9, 3))
         self.assertIsNotNone(upcoming)
         assert upcoming is not None
@@ -38,7 +38,7 @@ class ImportantDateTests(DomainTestCase):
         """``year`` set means it does not recur. Past one-offs disappear."""
 
         store, ada, bea = two_people()
-        store.add_important_date(bea.id, "Housewarming", month=1, day=1, year=2026)
+        store.add_important_date(bea.id, bea.id, "Housewarming", month=1, day=1, year=2026)
         upcoming = store.next_partner_important_date(ada.id, on=date(2026, 9, 3))
         self.assertIsNone(upcoming)
 
@@ -46,8 +46,8 @@ class ImportantDateTests(DomainTestCase):
         """Ada's home badge is Bea's next date, never Ada's own."""
 
         store, ada, bea = two_people()
-        store.add_important_date(ada.id, "Ada birthday", month=9, day=10)
-        store.add_important_date(bea.id, "Bea birthday", month=10, day=1)
+        store.add_important_date(ada.id, ada.id, "Ada birthday", month=9, day=10)
+        store.add_important_date(bea.id, bea.id, "Bea birthday", month=10, day=1)
         upcoming = store.next_partner_important_date(ada.id, on=date(2026, 9, 3))
         self.assertIsNotNone(upcoming)
         assert upcoming is not None
@@ -56,14 +56,14 @@ class ImportantDateTests(DomainTestCase):
     def test_rejects_bad_month(self) -> None:
         store, _ada, bea = two_people()
         with self.assertRaises(Invalid):
-            store.add_important_date(bea.id, "Birthday", month=0, day=1)
+            store.add_important_date(bea.id, bea.id, "Birthday", month=0, day=1)
 
     def test_soonest_date_wins(self) -> None:
         """"Next" is the earliest occurrence, not the first row stored."""
 
         store, ada, bea = two_people()
-        store.add_important_date(bea.id, "Anniversary", month=12, day=1)
-        store.add_important_date(bea.id, "Birthday", month=9, day=15)
+        store.add_important_date(bea.id, bea.id, "Anniversary", month=12, day=1)
+        store.add_important_date(bea.id, bea.id, "Birthday", month=9, day=15)
         upcoming = store.next_partner_important_date(ada.id, on=date(2026, 9, 3))
         self.assertIsNotNone(upcoming)
         assert upcoming is not None
@@ -74,8 +74,8 @@ class ImportantDateTests(DomainTestCase):
         """Two occurrences on one day: the one recorded first keeps the label."""
 
         store, ada, bea = two_people()
-        store.add_important_date(bea.id, "Birthday", month=9, day=15)
-        store.add_important_date(bea.id, "Anniversary", month=9, day=15)
+        store.add_important_date(bea.id, bea.id, "Birthday", month=9, day=15)
+        store.add_important_date(bea.id, bea.id, "Anniversary", month=9, day=15)
         upcoming = store.next_partner_important_date(ada.id, on=date(2026, 9, 3))
         self.assertIsNotNone(upcoming)
         assert upcoming is not None
@@ -85,7 +85,7 @@ class ImportantDateTests(DomainTestCase):
         """A date that falls on ``on`` is upcoming, in 0 days, not next year."""
 
         store, ada, bea = two_people()
-        store.add_important_date(bea.id, "Birthday", month=9, day=3)
+        store.add_important_date(bea.id, bea.id, "Birthday", month=9, day=3)
         upcoming = store.next_partner_important_date(ada.id, on=date(2026, 9, 3))
         self.assertIsNotNone(upcoming)
         assert upcoming is not None
@@ -94,7 +94,7 @@ class ImportantDateTests(DomainTestCase):
 
     def test_one_off_future_is_upcoming(self) -> None:
         store, ada, bea = two_people()
-        store.add_important_date(bea.id, "Housewarming", month=10, day=1, year=2026)
+        store.add_important_date(bea.id, bea.id, "Housewarming", month=10, day=1, year=2026)
         upcoming = store.next_partner_important_date(ada.id, on=date(2026, 9, 3))
         self.assertIsNotNone(upcoming)
         assert upcoming is not None
@@ -103,8 +103,8 @@ class ImportantDateTests(DomainTestCase):
 
     def test_past_one_off_does_not_hide_a_later_birthday(self) -> None:
         store, ada, bea = two_people()
-        store.add_important_date(bea.id, "Housewarming", month=1, day=1, year=2026)
-        store.add_important_date(bea.id, "Birthday", month=9, day=15)
+        store.add_important_date(bea.id, bea.id, "Housewarming", month=1, day=1, year=2026)
+        store.add_important_date(bea.id, bea.id, "Birthday", month=9, day=15)
         upcoming = store.next_partner_important_date(ada.id, on=date(2026, 9, 3))
         self.assertIsNotNone(upcoming)
         assert upcoming is not None
@@ -114,9 +114,9 @@ class ImportantDateTests(DomainTestCase):
         """Lookup of the other person goes through Connection, not Person rows."""
 
         store, ada, bea = two_people()
-        cal = store.add_person("Cal", "cal@example.com")
-        store.add_important_date(cal.id, "Cal day", month=9, day=4)
-        store.add_important_date(bea.id, "Birthday", month=9, day=15)
+        cal = store.add_person("Cal", "cal@example.com", user_id=1003)
+        store.add_important_date(cal.id, cal.id, "Cal day", month=9, day=4)
+        store.add_important_date(bea.id, bea.id, "Birthday", month=9, day=15)
         upcoming = store.next_partner_important_date(ada.id, on=date(2026, 9, 3))
         self.assertIsNotNone(upcoming)
         assert upcoming is not None

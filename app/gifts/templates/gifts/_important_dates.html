@@ -1,0 +1,52 @@
+<section class="item-group dates" aria-labelledby="dates-heading">
+  <h2 id="dates-heading" class="group-title">Important dates</h2>
+  {% if important_dates %}
+    <ul class="items">
+      {% for row in important_dates %}
+        <li>
+          <article class="item date-row">
+            <h3>{{ row.date.label }}</h3>
+            <p class="meta">{{ row.when }}</p>
+            <div class="react-actions">
+              <details class="confirm"{% if edit_date_id == row.date.id %} open{% endif %}>
+                <summary class="button button-quiet">Edit</summary>
+                <form method="post" action="{% url 'edit_important_date' row.date.id %}" class="confirm-body add-item"
+                      hx-post="{% url 'edit_important_date' row.date.id %}"
+                      hx-target="main"
+                      hx-select="main"
+                      hx-swap="outerHTML">
+                  {% csrf_token %}
+                  {% include "gifts/_important_date_fields.html" with form=row.edit_form %}
+                  <button type="submit" class="button">Save</button>
+                </form>
+              </details>
+              <details class="confirm">
+                <summary class="button button-quiet">Delete</summary>
+                <form method="post" action="{% url 'delete_important_date' row.date.id %}" class="confirm-body"
+                      hx-post="{% url 'delete_important_date' row.date.id %}"
+                      hx-target="main"
+                      hx-select="main"
+                      hx-swap="outerHTML">
+                  {% csrf_token %}
+                  <p>Remove {{ row.date.label }}? This cannot be undone.</p>
+                  <button type="submit" class="button">Delete</button>
+                </form>
+              </details>
+            </div>
+          </article>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">No dates yet.</p>
+  {% endif %}
+  <form method="post" action="{% url 'add_important_date' date_person_id %}" class="add-item date-add"
+        hx-post="{% url 'add_important_date' date_person_id %}"
+        hx-target="main"
+        hx-select="main"
+        hx-swap="outerHTML">
+    {% csrf_token %}
+    {% include "gifts/_important_date_fields.html" with form=date_form %}
+    <button class="button" type="submit">Add date</button>
+  </form>
+</section>

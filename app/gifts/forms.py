@@ -1,7 +1,11 @@
+import calendar
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
+
+_MONTH_CHOICES = [(month, calendar.month_abbr[month]) for month in range(1, 13)]
 
 _HTTPS_ONLY = URLValidator(schemes=["https"])
 _URL_ERROR = "Use a link that starts with https://"
@@ -140,3 +144,77 @@ class AddItemForm(forms.Form):
         if self.show_giver_note:
             kwargs["giver_note"] = self._optional("giver_note")
         return kwargs
+
+
+class ImportantDateForm(forms.Form):
+    """Label plus month/day. Year blank means the date repeats every year."""
+
+    label = forms.CharField(
+        max_length=100,
+        label="Label",
+        error_messages={"required": "Label is required"},
+        widget=forms.TextInput(
+            attrs={"autocomplete": "off", "placeholder": "Birthday"}
+        ),
+    )
+    month = forms.TypedChoiceField(
+        choices=_MONTH_CHOICES,
+        coerce=int,
+        label="Month",
+        error_messages={
+            "required": "Month must be 1–12",
+            "invalid_choice": "Month must be 1–12",
+        },
+        widget=forms.Select(),
+    )
+    day = forms.IntegerField(
+        min_value=1,
+        max_value=31,
+        label="Day",
+        error_messages={
+            "required": "Day must be 1–31",
+            "invalid": "Day must be 1–31",
+            "min_value": "Day must be 1–31",
+            "max_value": "Day must be 1–31",
+        },
+        widget=forms.NumberInput(attrs={"min": 1, "max": 31, "inputmode": "numeric"}),
+    )
+    year = forms.IntegerField(
+        required=False,
+        min_value=1,
+        max_value=9999,
+        label="Year",
+        error_messages={
+            "invalid": "Year is not valid",
+            "min_value": "Year is not valid",
+            "max_value": "Year is not valid",
+        },
+        widget=forms.NumberInput(
+            attrs={
+                "min": 1,
+                "max": 9999,
+                "inputmode": "numeric",
+                "placeholder": "optional",
+            }
+        ),
+    )
+
+    def __init__(self, *args, field_prefix: str = "date", **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            field.widget.attrs["id"] = f"{field_prefix}-{name}"
+
+    def clean_label(self) -> str:
+        label = self.cleaned_data["label"].strip()
+        if not label:
+            raise forms.ValidationError("Label is required")
+        return label
+
+    def date_kwargs(self) -> dict:
+        year = self.cleaned_data.get("year")
+        return {
+            "label": self.cleaned_data["label"],
+            "month": self.cleaned_data["month"],
+            "day": self.cleaned_data["day"],
+            "year": year,
+        }

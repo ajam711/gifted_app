@@ -173,9 +173,9 @@ class KeptListTests(DomainTestCase):
         store, ada, bea = two_people()
         grandma = store.keep_person(ada.id, "Grandma")
         cal = store.add_person("Cal", "cal@example.com", user_id=1003)
-        store.add_important_date(cal.id, "Cal day", month=9, day=4)
-        store.add_important_date(grandma.id, "Grandma day", month=9, day=5)
-        store.add_important_date(bea.id, "Birthday", month=9, day=15)
+        store.add_important_date(cal.id, cal.id, "Cal day", month=9, day=4)
+        store.add_important_date(ada.id, grandma.id, "Grandma day", month=9, day=5)
+        store.add_important_date(bea.id, bea.id, "Birthday", month=9, day=15)
         upcoming = store.next_partner_important_date(ada.id, on=date(2026, 9, 3))
         self.assertIsNotNone(upcoming)
         assert upcoming is not None
