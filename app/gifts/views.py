@@ -106,8 +106,16 @@ def _home_context(request, keep_form: KeepPersonForm) -> dict:
     }
 
 
-@person_required
 def home(request):
+    """Signed-in visitors see the app Home. Everyone else gets the public page."""
+
+    if request.user.is_authenticated:
+        return _signed_in_home(request)
+    return render(request, "gifts/landing.html")
+
+
+@person_required
+def _signed_in_home(request):
     return render(
         request, "gifts/home.html", _home_context(request, KeepPersonForm())
     )

@@ -1,0 +1,56 @@
+{% extends "gifts/base.html" %}
+{% block title %}Gifted{% endblock %}
+{% block content %}
+  <section class="landing-hero">
+    <p class="landing-beta">Private beta</p>
+    <h1>Gift lists that keep the surprise.</h1>
+    <p class="landing-lead">Build your wishlist, peek at your partner's list, and claim gifts secretly without spoiling anything.</p>
+    <a class="button" href="{% url 'login' %}">Sign in</a>
+  </section>
+
+  <figure class="landing-preview">
+    <figcaption class="group-title">Shopper view</figcaption>
+    <article class="item">
+      <h3>Ceramic pour-over kettle</h3>
+      <div class="item-meta">
+        <p class="meta">$48</p>
+        <p class="meta">Birthday</p>
+      </div>
+      <p class="claimed-chip">Claimed</p>
+      <p class="help">Only you see this. The list owner still sees an open gift.</p>
+    </article>
+  </figure>
+
+  <section class="landing-how" aria-labelledby="how-heading">
+    <h2 id="how-heading">How it works</h2>
+    <ol class="landing-pillars">
+      <li>
+        <span class="chip">{% include "gifts/_icon.html" with name="heart" %}</span>
+        <div>
+          <h3>Keep your wishlist</h3>
+          <p>Links, prices, and notes, all in one standing list.</p>
+        </div>
+      </li>
+      <li>
+        <span class="chip">{% include "gifts/_icon.html" with name="gift" %}</span>
+        <div>
+          <h3>Claim gifts in secret</h3>
+          <p>The list owner never sees what's claimed.</p>
+        </div>
+      </li>
+      <li>
+        <span class="chip">{% include "gifts/_icon.html" with name="calendar" %}</span>
+        <div>
+          <h3>Track important dates</h3>
+          <p>Birthdays, anniversaries, and holidays stay in view.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <p class="landing-pwa">Add Gifted to your phone's home screen and it opens like a native app.</p>
+
+  <footer class="landing-footer">
+    <a href="{% url 'login' %}">Sign in</a>
+  </footer>
+{% endblock %}
