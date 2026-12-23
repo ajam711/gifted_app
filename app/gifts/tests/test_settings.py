@@ -7,7 +7,9 @@ from django.test import Client, TestCase
 from gifts.tests.harness import PASSWORD, two_people
 
 _CSS = Path(__file__).resolve().parents[1] / "static" / "gifts" / "app.css"
+_JS = Path(__file__).resolve().parents[1] / "static" / "gifts" / "app.js"
 _ICON = Path(__file__).resolve().parents[1] / "templates" / "gifts" / "_icon.html"
+_BASE = Path(__file__).resolve().parents[1] / "templates" / "gifts" / "base.html"
 
 
 class SettingsPageTests(TestCase):
@@ -31,6 +33,10 @@ class SettingsPageTests(TestCase):
         self.assertContains(response, "Warm &amp; cozy")
         self.assertContains(response, "Minimal &amp; high-contrast")
         self.assertContains(response, 'data-theme-option="dark"')
+        self.assertContains(
+            response,
+            '<button type="button" class="theme-option" data-theme-option="retro" aria-pressed="false">Retro</button>',
+        )
         self.assertContains(response, 'data-accent-option="indigo"')
         self.assertContains(response, 'data-accent-option="terracotta"')
         self.assertContains(response, 'data-accent-option="forest"')
@@ -116,3 +122,85 @@ class ThemeAwareIconCssTests(TestCase):
         self.assertNotIn("stroke-linecap", markup)
         self.assertNotIn("stroke-linejoin", markup)
         self.assertIn('class="icon"', markup)
+
+
+class RetroThemeTests(TestCase):
+    def setUp(self) -> None:
+        two_people()
+        self.client = Client()
+        self.client.login(username="ada", password=PASSWORD)
+
+    def test_settings_offers_retro_theme(self) -> None:
+        response = self.client.get("/settings/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Retro")
+        self.assertContains(response, 'data-theme-option="retro"')
+
+    def test_css_defines_retro_palette_type_and_chrome(self) -> None:
+        css = _CSS.read_text()
+        self.assertIn('html[data-theme="retro"]', css)
+        self.assertIn("--canvas: #f4ecd8", css)
+        self.assertIn("--surface: #fbf6e8", css)
+        self.assertIn("--surface-soft: #e9dec3", css)
+        self.assertIn("--ink: #1f1a14", css)
+        self.assertIn("--muted: #5a4e3f", css)
+        self.assertIn("2px solid #1f1a14", css)
+        self.assertIn("2px 2px 0 #1f1a14", css)
+        self.assertIn("3px 3px 0 #1f1a14", css)
+        self.assertIn('"Trebuchet MS"', css)
+        self.assertIn('"IBM Plex Mono"', css)
+        self.assertIn('html[data-theme="retro"][data-accent="indigo"]', css)
+        self.assertIn('html[data-theme="retro"][data-accent="terracotta"]', css)
+        self.assertIn('html[data-theme="retro"][data-accent="forest"]', css)
+        self.assertIn('html[data-theme="retro"][data-accent="slate"]', css)
+
+    def test_retro_icon_markup_and_css_toggle(self) -> None:
+        markup = _ICON.read_text()
+        css = _CSS.read_text()
+        self.assertIn('class="icon-standard"', markup)
+        self.assertIn('class="icon-retro"', markup)
+        self.assertIn('shape-rendering="crispEdges"', markup)
+        for name in (
+            "home",
+            "heart",
+            "gift",
+            "calendar",
+            "people",
+            "settings",
+            "menu",
+            "close",
+            "plus",
+            "logout",
+            "chevron",
+        ):
+            self.assertIn(f'name == "{name}"', markup)
+        self.assertIn(".icon-retro { display: none; }", css)
+        self.assertIn('html[data-theme="retro"] .icon-standard { display: none; }', css)
+        self.assertIn('html[data-theme="retro"] .icon-retro { display: inline; }', css)
+        self.assertIn('html[data-theme="retro"] .icon', css)
+        self.assertIn("stroke-width: 2", css)
+        self.assertIn("stroke-linecap: square", css)
+        self.assertIn("stroke-linejoin: miter", css)
+
+    def test_theme_boot_allowlist_includes_retro(self) -> None:
+        base = _BASE.read_text()
+        js = _JS.read_text()
+        self.assertIn('retro: "#F4ECD8"', base)
+        self.assertIn("if (!colors[theme]) theme = \"clean\";", base)
+        self.assertIn('retro: "#F4ECD8"', js)
+        self.assertIn("function normalizeTheme(theme)", js)
+        self.assertIn("THEME_COLORS[theme] ? theme : \"clean\"", js)
+        response = self.client.get("/settings/")
+        self.assertContains(response, 'retro: "#F4ECD8"')
+        self.assertContains(response, "gifted-theme")
+
+    def test_logged_out_pages_stay_on_clean_without_theme_boot(self) -> None:
+        logged_out = Client()
+        for path in ("/", "/login/"):
+            with self.subTest(path=path):
+                response = logged_out.get(path)
+                body = response.content.decode()
+                self.assertIn('data-theme="clean"', body)
+                self.assertNotIn("gifted-theme", body)
+                self.assertNotIn("data-theme-option", body)
+                self.assertNotIn('retro: "#F4ECD8"', body)

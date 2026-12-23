@@ -17,11 +17,12 @@
   <script>
     (function () {
       try {
+        var colors = { clean: "#F5F6F8", warm: "#FAF6F0", contrast: "#FFFFFF", dark: "#0F1117", retro: "#F4ECD8" };
         var theme = localStorage.getItem("gifted-theme") || "clean";
+        if (!colors[theme]) theme = "clean";
         var accent = localStorage.getItem("gifted-accent") || "";
         document.documentElement.setAttribute("data-theme", theme);
         if (accent) document.documentElement.setAttribute("data-accent", accent);
-        var colors = { clean: "#F5F6F8", warm: "#FAF6F0", contrast: "#FFFFFF", dark: "#0F1117" };
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", colors[theme] || colors.clean);
       } catch (err) {}
