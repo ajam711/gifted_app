@@ -10,6 +10,21 @@ urlpatterns = [
         views.rename_person,
         name="rename_person",
     ),
+    path(
+        "people/<int:person_id>/dates/add/",
+        views.add_important_date,
+        name="add_important_date",
+    ),
+    path(
+        "dates/<int:date_id>/edit/",
+        views.edit_important_date,
+        name="edit_important_date",
+    ),
+    path(
+        "dates/<int:date_id>/delete/",
+        views.delete_important_date,
+        name="delete_important_date",
+    ),
     path("lists/<int:owner_id>/", views.their_list, name="shop_list"),
     path(
         "lists/<int:owner_id>/add/",

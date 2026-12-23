@@ -37,6 +37,11 @@ from domain.views import (
 _VALID_REACTIONS = frozenset({"liked", "disliked"})
 RECEIVED_FROM_MAX_LENGTH = 100
 PERSON_NAME_MAX_LENGTH = 100
+IMPORTANT_DATE_LABEL_MAX_LENGTH = 100
+IMPORTANT_DATE_YEAR_MIN = 1
+IMPORTANT_DATE_YEAR_MAX = 9999
+# Recurring dates have no year. 2024 is a leap year, so 29 Feb is allowed.
+_RECURRING_PROBE_YEAR = 2024
 
 
 def can_shop_pair(
@@ -140,6 +145,50 @@ def _clean_optional(value: str | None) -> str | None:
         return None
     cleaned = value.strip()
     return cleaned or None
+
+
+def _require_int(value: object, message: str) -> int:
+    """Ints only. ``bool`` is a subclass of ``int`` and is not a date part."""
+
+    if type(value) is not int:
+        raise Invalid(message)
+    return value
+
+
+def prepare_important_date(
+    label: str,
+    month: int,
+    day: int,
+    year: int | None = None,
+) -> dict:
+    """Validated columns for an ``ImportantDate``, minus ``id`` and ``person_id``.
+
+    ``label`` is stripped and required. ``month`` is 1–12 and ``day`` is
+    1–31, and together they must be a real calendar day. Recurring dates
+    (``year`` blank) may be 29 Feb. A one-off 29 Feb needs a leap year.
+    """
+
+    cleaned = label.strip()
+    if not cleaned:
+        raise Invalid("Label is required")
+    if len(cleaned) > IMPORTANT_DATE_LABEL_MAX_LENGTH:
+        raise Invalid("Label is too long")
+    month = _require_int(month, "Month must be 1–12")
+    day = _require_int(day, "Day must be 1–31")
+    if month < 1 or month > 12:
+        raise Invalid("Month must be 1–12")
+    if day < 1 or day > 31:
+        raise Invalid("Day must be 1–31")
+    if year is not None:
+        year = _require_int(year, "Year is not valid")
+        if year < IMPORTANT_DATE_YEAR_MIN or year > IMPORTANT_DATE_YEAR_MAX:
+            raise Invalid("Year is not valid")
+    probe_year = year if year is not None else _RECURRING_PROBE_YEAR
+    try:
+        date(probe_year, month, day)
+    except ValueError:
+        raise Invalid("That date is not on the calendar") from None
+    return {"label": cleaned, "month": month, "day": day, "year": year}
 
 
 def prepare_edit(
@@ -384,10 +433,11 @@ class InMemoryStore:
         self._people: dict[int, Person] = {}
         # Key is (person_a_id, person_b_id) with a < b, matching the CHECK.
         self._connections: dict[tuple[int, int], Connection] = {}
-        self._dates: list[ImportantDate] = []
+        self._dates: dict[int, ImportantDate] = {}
         self._items: dict[int, Item] = {}
         self._next_person_id = 1
         self._next_item_id = 1
+        self._next_date_id = 1
 
     def add_person(
         self, name: str, email: str, user_id: int | None = None
@@ -541,30 +591,67 @@ class InMemoryStore:
             connected=self._is_partner(actor.id, owner.id),
         )
 
+    def can_manage_dates(self, actor_id: int, person_id: int) -> bool:
+        """Own dates, or dates of someone this actor can shop."""
+
+        actor = self._require_person(actor_id)
+        self._require_person(person_id)
+        if actor.user_id is None:
+            return False
+        return actor_id == person_id or self.can_shop(actor_id, person_id)
+
     def add_important_date(
         self,
+        actor_id: int,
         person_id: int,
         label: str,
         month: int,
         day: int,
         year: int | None = None,
     ) -> ImportantDate:
-        """Attach a badge date to a person. Month/day required; year optional."""
+        """Attach a badge date. Actor is the owner, or someone who can shop."""
 
-        self._require_person(person_id)
-        if not label.strip():
-            raise Invalid()
-        if month < 1 or month > 12 or day < 1 or day > 31:
-            raise Invalid()
-        record = ImportantDate(
-            person_id=person_id,
-            label=label,
-            month=month,
-            day=day,
-            year=year,
-        )
-        self._dates.append(record)
+        self._require_date_manager(actor_id, person_id)
+        fields = prepare_important_date(label, month, day, year)
+        record = ImportantDate(id=self._next_date_id, person_id=person_id, **fields)
+        self._next_date_id += 1
+        self._dates[record.id] = record
         return record
+
+    def edit_important_date(
+        self,
+        actor_id: int,
+        date_id: int,
+        label: str,
+        month: int,
+        day: int,
+        year: int | None = None,
+    ) -> ImportantDate:
+        """Replace the label and calendar fields of one date."""
+
+        record = self._require_date(date_id)
+        self._require_date_manager(actor_id, record.person_id)
+        fields = prepare_important_date(label, month, day, year)
+        updated = replace(record, **fields)
+        self._dates[date_id] = updated
+        return updated
+
+    def delete_important_date(self, actor_id: int, date_id: int) -> None:
+        """Remove one date the actor is allowed to manage."""
+
+        record = self._require_date(date_id)
+        self._require_date_manager(actor_id, record.person_id)
+        del self._dates[date_id]
+
+    def important_dates(self, actor_id: int, person_id: int) -> list[ImportantDate]:
+        """Dates for one person, for a viewer who may manage them."""
+
+        self._require_date_manager(actor_id, person_id)
+        records = [
+            record for record in self._dates.values() if record.person_id == person_id
+        ]
+        records.sort(key=lambda record: (record.month, record.day, record.id))
+        return records
 
     def next_partner_important_date(self, viewer_id: int, on: date) -> UpcomingDate | None:
         """Soonest upcoming date among people this viewer is connected to.
@@ -578,7 +665,7 @@ class InMemoryStore:
         if not partners:
             raise NotFound()
         return soonest_upcoming(
-            (record for record in self._dates if record.person_id in partners),
+            (record for record in self._dates.values() if record.person_id in partners),
             on,
         )
 
@@ -587,7 +674,11 @@ class InMemoryStore:
 
         self._require_person(person_id)
         return soonest_upcoming(
-            (record for record in self._dates if record.person_id == person_id),
+            (
+                record
+                for record in self._dates.values()
+                if record.person_id == person_id
+            ),
             on,
         )
 
@@ -867,6 +958,16 @@ class InMemoryStore:
         if person is None:
             raise NotFound()
         return person
+
+    def _require_date(self, date_id: int) -> ImportantDate:
+        record = self._dates.get(date_id)
+        if record is None:
+            raise NotFound()
+        return record
+
+    def _require_date_manager(self, actor_id: int, person_id: int) -> None:
+        if not self.can_manage_dates(actor_id, person_id):
+            raise Forbidden()
 
     def _require_item(self, item_id: int) -> Item:
         item = self._items.get(item_id)

@@ -34,6 +34,7 @@ from domain import (
     prepare_claim,
     prepare_edit,
     prepare_give,
+    prepare_important_date,
     prepare_new_item,
     prepare_reaction,
     prepare_receive,
@@ -441,6 +442,68 @@ class DjangoStore:
             if needs_reaction(domain_item(row))
         )
 
+    def can_manage_dates(self, actor_id: int, person_id: int) -> bool:
+        """Own dates, or dates of someone this actor can shop."""
+
+        actor = self._require_person(actor_id)
+        self._require_person(person_id)
+        if actor.user_id is None:
+            return False
+        return actor_id == person_id or self.can_shop(actor_id, person_id)
+
+    def add_important_date(
+        self,
+        actor_id: int,
+        person_id: int,
+        label: str,
+        month: int,
+        day: int,
+        year: int | None = None,
+    ) -> DomainImportantDate:
+        """Attach a badge date. Actor is the owner, or someone who can shop."""
+
+        self._require_date_manager(actor_id, person_id)
+        fields = prepare_important_date(label, month, day, year)
+        row = ImportantDate.objects.create(person_id=person_id, **fields)
+        return self._domain_date(row)
+
+    def edit_important_date(
+        self,
+        actor_id: int,
+        date_id: int,
+        label: str,
+        month: int,
+        day: int,
+        year: int | None = None,
+    ) -> DomainImportantDate:
+        """Replace the label and calendar fields of one date."""
+
+        row = self._require_date_row(date_id)
+        self._require_date_manager(actor_id, row.person_id)
+        fields = prepare_important_date(label, month, day, year)
+        for column, value in fields.items():
+            setattr(row, column, value)
+        row.save(update_fields=list(fields))
+        return self._domain_date(row)
+
+    def delete_important_date(self, actor_id: int, date_id: int) -> None:
+        """Remove one date the actor is allowed to manage."""
+
+        row = self._require_date_row(date_id)
+        self._require_date_manager(actor_id, row.person_id)
+        row.delete()
+
+    def important_dates(
+        self, actor_id: int, person_id: int
+    ) -> list[DomainImportantDate]:
+        """Dates for one person, for a viewer who may manage them."""
+
+        self._require_date_manager(actor_id, person_id)
+        rows = ImportantDate.objects.filter(person_id=person_id).order_by(
+            "month", "day", "id"
+        )
+        return [self._domain_date(row) for row in rows]
+
     def next_partner_important_date(
         self, viewer_id: int, on: date
     ) -> UpcomingDate | None:
@@ -470,23 +533,37 @@ class DjangoStore:
 
     def _date_records(self, person_ids: list[int]) -> list[DomainImportantDate]:
         return [
-            DomainImportantDate(
-                person_id=row.person_id,
-                label=row.label,
-                month=row.month,
-                day=row.day,
-                year=row.year,
-            )
+            self._domain_date(row)
             for row in ImportantDate.objects.filter(person_id__in=person_ids).order_by(
                 "id"
             )
         ]
+
+    def _domain_date(self, row: ImportantDate) -> DomainImportantDate:
+        return DomainImportantDate(
+            id=row.id,
+            person_id=row.person_id,
+            label=row.label,
+            month=row.month,
+            day=row.day,
+            year=row.year,
+        )
 
     def _require_person(self, person_id: int) -> Person:
         try:
             return Person.objects.get(pk=person_id)
         except Person.DoesNotExist:
             raise NotFound() from None
+
+    def _require_date_row(self, date_id: int) -> ImportantDate:
+        try:
+            return ImportantDate.objects.get(pk=date_id)
+        except ImportantDate.DoesNotExist:
+            raise NotFound() from None
+
+    def _require_date_manager(self, actor_id: int, person_id: int) -> None:
+        if not self.can_manage_dates(actor_id, person_id):
+            raise Forbidden()
 
     def _require_item_row(self, item_id: int) -> Item:
         try:

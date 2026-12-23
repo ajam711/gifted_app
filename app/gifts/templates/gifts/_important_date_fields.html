@@ -1,0 +1,24 @@
+{{ form.non_field_errors }}
+<div class="field">
+  <label for="{{ form.label.id_for_label }}">Label</label>
+  {{ form.label }}
+  {{ form.label.errors }}
+</div>
+<div class="date-fields">
+  <div class="field">
+    <label for="{{ form.month.id_for_label }}">Month</label>
+    {{ form.month }}
+    {{ form.month.errors }}
+  </div>
+  <div class="field">
+    <label for="{{ form.day.id_for_label }}">Day</label>
+    {{ form.day }}
+    {{ form.day.errors }}
+  </div>
+  <div class="field">
+    <label for="{{ form.year.id_for_label }}">Year <span class="optional">(optional)</span></label>
+    {{ form.year }}
+    {{ form.year.errors }}
+  </div>
+</div>
+<p class="help">Leave year blank for a date that comes back every year.</p>

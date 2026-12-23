@@ -18,9 +18,25 @@ from domain import (
     recorded_name_is_unique,
 )
 from gifts.auth import person_required
-from gifts.forms import AddItemForm, KeepPersonForm
-from gifts.models import Item, Person
+from gifts.forms import AddItemForm, ImportantDateForm, KeepPersonForm
+from gifts.models import ImportantDate, Item, Person
 from gifts.store import DjangoStore
+
+_MONTH_ABBR = (
+    "",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+)
 
 
 def _names(person_ids) -> dict[int, str]:
@@ -138,26 +154,89 @@ def _grouped_owner_items(
     return pending, liked, disliked, received
 
 
-@person_required
-def my_list(request):
-    store = DjangoStore()
+def _date_when(record) -> str:
+    when = f"{record.day} {_MONTH_ABBR[record.month]}"
+    if record.year is None:
+        return f"{when} · every year"
+    return f"{when} {record.year}"
+
+
+def _date_rows(
+    records,
+    *,
+    edit_date_id: int | None = None,
+    edit_form: ImportantDateForm | None = None,
+) -> list[dict]:
+    rows = []
+    for record in records:
+        if edit_date_id == record.id and edit_form is not None:
+            form = edit_form
+        else:
+            form = ImportantDateForm(
+                field_prefix=f"edit-date-{record.id}",
+                initial={
+                    "label": record.label,
+                    "month": record.month,
+                    "day": record.day,
+                    "year": record.year,
+                },
+            )
+        rows.append({"date": record, "when": _date_when(record), "edit_form": form})
+    return rows
+
+
+def _dates_redirect(store: DjangoStore, actor_id: int, person_id: int):
+    if person_id == actor_id:
+        return redirect("my_list")
+    return redirect(_shop_location(store, actor_id, person_id))
+
+
+def _require_date_manager(store: DjangoStore, actor_id: int, person_id: int) -> None:
+    try:
+        allowed = store.can_manage_dates(actor_id, person_id)
+    except NotFound:
+        raise Http404("Not found") from None
+    if not allowed:
+        raise Forbidden()
+
+
+def _my_list_context(
+    request,
+    store: DjangoStore,
+    *,
+    date_form: ImportantDateForm | None = None,
+    edit_date_id: int | None = None,
+    edit_form: ImportantDateForm | None = None,
+) -> dict:
     items = store.owner_items(request.person.id)
     pending, liked, disliked, received = _grouped_owner_items(items)
+    dates = store.important_dates(request.person.id, request.person.id)
+    return {
+        "person": request.person,
+        "pending": pending,
+        "liked": liked,
+        "disliked": disliked,
+        "received": received,
+        "giver_names": _names(item.received_from_id for item in received),
+        "person_names": _names(
+            item.received_from_person_id for item in received
+        ),
+        "can_rename_self": store.can_rename(request.person.id, request.person.id),
+        "date_person_id": request.person.id,
+        "important_dates": _date_rows(
+            dates, edit_date_id=edit_date_id, edit_form=edit_form
+        ),
+        "date_form": date_form
+        or ImportantDateForm(field_prefix="my-date"),
+        "edit_date_id": edit_date_id,
+        "edit_form": edit_form,
+    }
+
+
+@person_required
+def my_list(request):
     return render(
-        request,
-        "gifts/my_list.html",
-        {
-            "person": request.person,
-            "pending": pending,
-            "liked": liked,
-            "disliked": disliked,
-            "received": received,
-            "giver_names": _names(item.received_from_id for item in received),
-            "person_names": _names(
-                item.received_from_person_id for item in received
-            ),
-            "can_rename_self": store.can_rename(request.person.id, request.person.id),
-        },
+        request, "gifts/my_list.html", _my_list_context(request, DjangoStore())
     )
 
 
@@ -256,10 +335,15 @@ def _grouped_shopper_items(
     return groups
 
 
-@person_required
-def their_list(request, owner_id: int | None = None):
-    store = DjangoStore()
-    owner_id = _resolve_shop_owner(store, request.person.id, owner_id)
+def _their_list_context(
+    request,
+    store: DjangoStore,
+    owner_id: int,
+    *,
+    date_form: ImportantDateForm | None = None,
+    edit_date_id: int | None = None,
+    edit_form: ImportantDateForm | None = None,
+) -> dict:
     partner = Person.objects.get(pk=owner_id)
     groups = _grouped_shopper_items(
         store.shopper_items(request.person.id, owner_id), request.person.id
@@ -272,29 +356,45 @@ def their_list(request, owner_id: int | None = None):
     from_them = _gifts_from(store, request.person.id, partner, kept_names)
     # ``?item=<id>`` after a claim / unclaim / give: briefly highlight that card.
     highlight = request.GET.get("item", "")
+    dates = store.important_dates(request.person.id, owner_id)
+    return {
+        "person": request.person,
+        "partner": partner,
+        "has_items": any(groups.values()),
+        "highlight": int(highlight) if highlight.isdigit() else None,
+        "names": _names(
+            item.claimed_by_id for group in groups.values() for item in group
+        ),
+        "from_them": from_them,
+        "can_rename": store.can_rename(request.person.id, owner_id),
+        "person_names": _names(
+            item.received_from_person_id
+            for item in (
+                *from_them,
+                *(item for group in groups.values() for item in group),
+            )
+        ),
+        "add_url": reverse("add_shop_item", args=[owner_id]),
+        "date_person_id": owner_id,
+        "important_dates": _date_rows(
+            dates, edit_date_id=edit_date_id, edit_form=edit_form
+        ),
+        "date_form": date_form
+        or ImportantDateForm(field_prefix=f"their-date-{owner_id}"),
+        "edit_date_id": edit_date_id,
+        "edit_form": edit_form,
+        **groups,
+    }
+
+
+@person_required
+def their_list(request, owner_id: int | None = None):
+    store = DjangoStore()
+    owner_id = _resolve_shop_owner(store, request.person.id, owner_id)
     return render(
         request,
         "gifts/their_list.html",
-        {
-            "person": request.person,
-            "partner": partner,
-            "has_items": any(groups.values()),
-            "highlight": int(highlight) if highlight.isdigit() else None,
-            "names": _names(
-                item.claimed_by_id for group in groups.values() for item in group
-            ),
-            "from_them": from_them,
-            "can_rename": store.can_rename(request.person.id, owner_id),
-            "person_names": _names(
-                item.received_from_person_id
-                for item in (
-                    *from_them,
-                    *(item for group in groups.values() for item in group),
-                )
-            ),
-            "add_url": reverse("add_shop_item", args=[owner_id]),
-            **groups,
-        },
+        _their_list_context(request, store, owner_id),
     )
 
 
@@ -630,3 +730,156 @@ def _rename_redirect(store: DjangoStore, actor_id: int, person: Person):
     if person.id == actor_id:
         return redirect("my_list")
     return redirect(_shop_location(store, actor_id, person.id))
+
+
+def _render_dates_page(
+    request,
+    store: DjangoStore,
+    person_id: int,
+    *,
+    date_form: ImportantDateForm | None = None,
+    edit_date_id: int | None = None,
+    edit_form: ImportantDateForm | None = None,
+):
+    if person_id == request.person.id:
+        return render(
+            request,
+            "gifts/my_list.html",
+            _my_list_context(
+                request,
+                store,
+                date_form=date_form,
+                edit_date_id=edit_date_id,
+                edit_form=edit_form,
+            ),
+        )
+    owner_id = _resolve_shop_owner(store, request.person.id, person_id)
+    return render(
+        request,
+        "gifts/their_list.html",
+        _their_list_context(
+            request,
+            store,
+            owner_id,
+            date_form=date_form,
+            edit_date_id=edit_date_id,
+            edit_form=edit_form,
+        ),
+    )
+
+
+def _date_form_from_post(request, field_prefix: str) -> ImportantDateForm:
+    return ImportantDateForm(request.POST, field_prefix=field_prefix)
+
+
+def _apply_date_error(form: ImportantDateForm, error: Invalid) -> None:
+    message = str(error)
+    if message == "Invalid":
+        message = "Could not save that."
+    if "Label" in message:
+        form.add_error("label", message)
+    elif "Month" in message:
+        form.add_error("month", message)
+    elif "Day" in message:
+        form.add_error("day", message)
+    elif "Year" in message:
+        form.add_error("year", message)
+    elif "calendar" in message:
+        form.add_error("day", message)
+    else:
+        form.add_error(None, message)
+
+
+@person_required
+@require_POST
+def add_important_date(request, person_id: int):
+    """Add a date for yourself or for someone you can shop."""
+
+    store = DjangoStore()
+    actor_id = request.person.id
+    try:
+        _require_date_manager(store, actor_id, person_id)
+    except Forbidden:
+        return HttpResponseForbidden("Not allowed")
+    prefix = "my-date" if person_id == actor_id else f"their-date-{person_id}"
+    form = _date_form_from_post(request, prefix)
+    if form.is_valid():
+        try:
+            saved = store.add_important_date(
+                actor_id, person_id, **form.date_kwargs()
+            )
+        except Invalid as error:
+            _apply_date_error(form, error)
+        except Forbidden:
+            return HttpResponseForbidden("Not allowed")
+        except NotFound:
+            raise Http404("Not found") from None
+        else:
+            messages.success(request, f"Saved {saved.label}.")
+            return _dates_redirect(store, actor_id, person_id)
+    return _render_dates_page(request, store, person_id, date_form=form)
+
+
+def _load_managed_date(store: DjangoStore, actor_id: int, date_id: int) -> ImportantDate:
+    try:
+        row = ImportantDate.objects.get(pk=date_id)
+    except ImportantDate.DoesNotExist:
+        raise Http404("Not found") from None
+    _require_date_manager(store, actor_id, row.person_id)
+    return row
+
+
+@person_required
+@require_POST
+def edit_important_date(request, date_id: int):
+    """Edit a date on your list or on a list you can shop."""
+
+    store = DjangoStore()
+    actor_id = request.person.id
+    try:
+        row = _load_managed_date(store, actor_id, date_id)
+    except Forbidden:
+        return HttpResponseForbidden("Not allowed")
+    prefix = f"edit-date-{date_id}"
+    form = _date_form_from_post(request, prefix)
+    if form.is_valid():
+        try:
+            saved = store.edit_important_date(
+                actor_id, date_id, **form.date_kwargs()
+            )
+        except Invalid as error:
+            _apply_date_error(form, error)
+        except Forbidden:
+            return HttpResponseForbidden("Not allowed")
+        except NotFound:
+            raise Http404("Not found") from None
+        else:
+            messages.success(request, f"Saved {saved.label}.")
+            return _dates_redirect(store, actor_id, saved.person_id)
+    return _render_dates_page(
+        request,
+        store,
+        row.person_id,
+        edit_date_id=date_id,
+        edit_form=form,
+    )
+
+
+@person_required
+@require_POST
+def delete_important_date(request, date_id: int):
+    """Delete a date on your list or on a list you can shop."""
+
+    store = DjangoStore()
+    actor_id = request.person.id
+    try:
+        row = _load_managed_date(store, actor_id, date_id)
+        label = row.label
+        person_id = row.person_id
+        store.delete_important_date(actor_id, date_id)
+    except Forbidden:
+        return HttpResponseForbidden("Not allowed")
+    except NotFound:
+        raise Http404("Not found") from None
+    messages.success(request, f"Deleted {label}.")
+    return _dates_redirect(store, actor_id, person_id)

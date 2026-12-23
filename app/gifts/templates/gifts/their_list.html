@@ -10,6 +10,7 @@
   {% if can_rename %}
     {% include "gifts/_rename_person.html" with person_id=partner.id field_id="rename-kept" label="Name" current_name=partner.name help="Gifts you already recorded keep the name from when you wrote them down. One tied to this person shows the old name beside the new one." %}
   {% endif %}
+  {% include "gifts/_important_dates.html" %}
   {% if has_items %}
     {% if yours %}
       <section class="item-group" aria-labelledby="yours-heading">
