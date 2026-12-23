@@ -2,7 +2,7 @@
 {% block title %}My list · Gifted{% endblock %}
 {% block content %}
   <div class="heading-row">
-    <h1>My list</h1>
+    <h1 class="list-heading"><span class="chip">{% include "gifts/_icon.html" with name="heart" %}</span> My list</h1>
     <a class="button" href="{% url 'add_my_item' %}">{% include "gifts/_icon.html" with name="plus" %} Add</a>
   </div>
   {% if can_rename_self %}

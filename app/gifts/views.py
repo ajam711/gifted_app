@@ -122,6 +122,13 @@ def _signed_in_home(request):
 
 
 @person_required
+def settings_page(request):
+    """Signed-in Appearance controls. Theme and accent stay in the browser."""
+
+    return render(request, "gifts/settings.html", {"person": request.person})
+
+
+@person_required
 @require_POST
 def keep_person(request):
     """Start a private list for someone who will not sign in."""

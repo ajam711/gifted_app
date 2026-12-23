@@ -15,6 +15,8 @@ def _section_for(path: str) -> str:
         return "theirs"
     if path in {"/", ""}:
         return "home"
+    if path.startswith("/settings"):
+        return "settings"
     return ""
 
 

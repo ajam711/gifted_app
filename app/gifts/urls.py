@@ -73,4 +73,5 @@ urlpatterns = [
     ),
     path("their-list/<int:item_id>/give/", views.give_item, name="give_item"),
     path("their-list/<int:item_id>/delete/", views.delete_item, name="delete_item"),
+    path("settings/", views.settings_page, name="settings"),
 ]

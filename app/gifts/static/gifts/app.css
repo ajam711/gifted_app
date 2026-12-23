@@ -22,6 +22,16 @@ html[data-theme="clean"] {
   --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font);
   --nav-h: 4.5rem;
+  --icon-stroke: 1.75;
+  --icon-linecap: round;
+  --icon-linejoin: round;
+  --icon-fill: none;
+  --icon-ink: var(--accent-soft-ink);
+  --icon-chip-bg: var(--accent-soft);
+  --icon-chip-ink: var(--accent-soft-ink);
+  --icon-chip-radius: 12px;
+  --icon-chip-border: transparent;
+  --icon-chip-border-width: 0px;
 }
 
 html[data-theme="warm"] {
@@ -40,8 +50,18 @@ html[data-theme="warm"] {
   --shadow: 0 10px 28px rgb(80 52 28 / 0.08);
   --radius-card: 18px;
   --radius-btn: 12px;
-  --radius-chip: 14px;
+  --radius-chip: 999px;
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --icon-stroke: 2;
+  --icon-linecap: round;
+  --icon-linejoin: round;
+  --icon-fill: color-mix(in srgb, var(--accent) 22%, transparent);
+  --icon-ink: var(--accent-soft-ink);
+  --icon-chip-bg: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --icon-chip-ink: var(--accent-soft-ink);
+  --icon-chip-radius: 999px;
+  --icon-chip-border: transparent;
+  --icon-chip-border-width: 0px;
 }
 
 html[data-theme="contrast"] {
@@ -60,8 +80,18 @@ html[data-theme="contrast"] {
   --shadow: none;
   --radius-card: 4px;
   --radius-btn: 4px;
-  --radius-chip: 4px;
+  --radius-chip: 2px;
   --border-width: 1.5px;
+  --icon-stroke: 2;
+  --icon-linecap: square;
+  --icon-linejoin: miter;
+  --icon-fill: none;
+  --icon-ink: #111111;
+  --icon-chip-bg: #ffffff;
+  --icon-chip-ink: #111111;
+  --icon-chip-radius: 2px;
+  --icon-chip-border: #111111;
+  --icon-chip-border-width: 1.5px;
 }
 
 html[data-theme="dark"] {
@@ -80,6 +110,16 @@ html[data-theme="dark"] {
   --error: #fca5a5;
   --error-tint: #3f1d1d;
   --shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+  --icon-stroke: 1.75;
+  --icon-linecap: round;
+  --icon-linejoin: round;
+  --icon-fill: none;
+  --icon-ink: var(--accent);
+  --icon-chip-bg: color-mix(in srgb, var(--accent) 24%, transparent);
+  --icon-chip-ink: var(--accent);
+  --icon-chip-radius: 12px;
+  --icon-chip-border: color-mix(in srgb, var(--accent) 38%, transparent);
+  --icon-chip-border-width: 1px;
 }
 
 html[data-accent="indigo"] { --accent: #4f46e5; --accent-soft: #eef2ff; --accent-soft-ink: #3730a3; --focus: #4f46e5; }
@@ -120,11 +160,20 @@ a { color: var(--accent); }
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
-  fill: none;
+  fill: var(--icon-fill);
   stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: var(--icon-linecap);
+  stroke-linejoin: var(--icon-linejoin);
+}
+
+.chip .icon,
+.nav-link .icon,
+.side-link .icon,
+.menu-btn .icon,
+.icon-btn .icon {
+  stroke: var(--icon-ink);
+  color: var(--icon-ink);
 }
 
 .topbar {
@@ -387,9 +436,29 @@ summary:focus-visible {
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-chip);
-  background: var(--accent-soft);
-  color: var(--accent-soft-ink);
+  border-radius: var(--icon-chip-radius);
+  background: var(--icon-chip-bg);
+  color: var(--icon-chip-ink);
+  border: var(--icon-chip-border-width) solid var(--icon-chip-border);
+}
+
+.list-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.nav-link .icon,
+.side-link .icon {
+  box-sizing: content-box;
+  padding: 0.28rem;
+  border-radius: var(--icon-chip-radius);
+  background: var(--icon-chip-bg);
+  border: var(--icon-chip-border-width) solid var(--icon-chip-border);
+}
+
+.nav-link.is-active .icon {
+  background: color-mix(in srgb, var(--icon-chip-bg) 70%, var(--surface));
 }
 
 .door-kicker {
@@ -892,4 +961,91 @@ body.sidebar-open { overflow: hidden; }
 
 .landing-footer a:hover {
   text-decoration: underline;
+}
+
+.settings-preview,
+.settings-block {
+  margin: 0 0 1.35rem;
+}
+
+.settings-block h2 {
+  margin: 0 0 0.65rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.preview-card {
+  margin: 0;
+}
+
+.preview-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0.9rem 0 0;
+}
+
+.preview-card .button {
+  pointer-events: none;
+}
+
+/* Theme-aware icon treatment. Stroke lives on .icon so every SVG follows. */
+html[data-theme="clean"] .icon {
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+html[data-theme="warm"] .icon {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+html[data-theme="contrast"] .icon {
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  fill: none;
+  stroke: #111111;
+}
+
+html[data-theme="dark"] .icon {
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+html[data-theme="clean"] .chip,
+html[data-theme="clean"] .nav-link .icon,
+html[data-theme="clean"] .side-link .icon {
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+html[data-theme="warm"] .chip,
+html[data-theme="warm"] .nav-link .icon,
+html[data-theme="warm"] .side-link .icon {
+  border-radius: 999px;
+}
+
+html[data-theme="contrast"] .chip,
+html[data-theme="contrast"] .nav-link .icon,
+html[data-theme="contrast"] .side-link .icon {
+  border-radius: 2px;
+  background: #ffffff;
+  border: 1.5px solid #111111;
+  color: #111111;
+}
+
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .nav-link .icon,
+html[data-theme="dark"] .side-link .icon {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--accent);
 }
