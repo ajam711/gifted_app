@@ -2,19 +2,40 @@
   var THEME_KEY = "gifted-theme";
   var ACCENT_KEY = "gifted-accent";
   var THEME_COLORS = {
-    clean: "#F5F6F8",
-    warm: "#FAF6F0",
-    contrast: "#FFFFFF",
+    tactile: "#FFF8EC",
+    editorial: "#F6F1E7",
     dark: "#0F1117",
     retro: "#F4ECD8",
   };
 
+  function readCookie(name) {
+    try {
+      var match = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+      return match ? decodeURIComponent(match[1]) : "";
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function writeCookie(name, value) {
+    try {
+      document.cookie = name + "=" + encodeURIComponent(value) + "; path=/; max-age=31536000; SameSite=Lax";
+    } catch (err) {}
+  }
+
+  function readStoredTheme() {
+    var stored = "";
+    try { stored = localStorage.getItem(THEME_KEY) || ""; } catch (err) {}
+    if (!stored) stored = readCookie(THEME_KEY);
+    return stored;
+  }
+
   function normalizeTheme(theme) {
-    return THEME_COLORS[theme] ? theme : "clean";
+    return THEME_COLORS[theme] ? theme : "tactile";
   }
 
   function currentTheme() {
-    return normalizeTheme(document.documentElement.getAttribute("data-theme") || "clean");
+    return normalizeTheme(document.documentElement.getAttribute("data-theme") || "tactile");
   }
 
   function currentAccent() {
@@ -23,7 +44,7 @@
 
   function setMetaTheme(theme) {
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", THEME_COLORS[theme] || THEME_COLORS.clean);
+    if (meta) meta.setAttribute("content", THEME_COLORS[theme] || THEME_COLORS.tactile);
   }
 
   function applyTheme(theme, accent) {
@@ -42,16 +63,24 @@
   }
 
   function persist(theme, accent) {
+    theme = normalizeTheme(theme);
     try {
-      localStorage.setItem(THEME_KEY, normalizeTheme(theme));
+      localStorage.setItem(THEME_KEY, theme);
       if (accent) localStorage.setItem(ACCENT_KEY, accent);
       else localStorage.removeItem(ACCENT_KEY);
     } catch (err) {}
+    writeCookie(THEME_KEY, theme);
+    if (accent) writeCookie(ACCENT_KEY, accent);
   }
 
   var signedIn = document.documentElement.hasAttribute("data-signed-in");
   if (signedIn) {
-    applyTheme(currentTheme(), currentAccent());
+    var storedTheme = readStoredTheme();
+    var theme = normalizeTheme(storedTheme || currentTheme());
+    var accent = currentAccent();
+    try { accent = localStorage.getItem(ACCENT_KEY) || accent; } catch (err) {}
+    applyTheme(theme, accent);
+    if (storedTheme && storedTheme !== theme) persist(theme, accent);
   }
 
   document.addEventListener("click", function (event) {
