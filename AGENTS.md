@@ -59,7 +59,14 @@ use these headings, in this order:
 - **Open questions:** anything Z needs to decide. Write "None" if there are none.
 - **Decisions:** links to any notes in `decisions/`.
 
-Open the PR as a draft until the checks pass. Only Z merges.
+Open the PR as a draft until the checks pass. Shipping and auto-merge follow Section 6a.
+
+## 6a. Shipping and auto-merge
+Routine PRs do not wait on Z to click Merge once CI is green.
+
+- **Auto-merge lane:** Changes limited to `domain/`, `app/gifts/` (excluding `migrations/`), templates, static assets, tests, and docs. Once all required CI checks pass, mark the PR Ready for Review and enable GitHub auto-merge.
+- **Human-gate lane (never auto-merge):** Any PR touching `app/gifts/migrations/`, `requirements.txt`, `.python-version`, `railway.json`, `railpack.json`, `start.sh`, `app/config/settings.py`, `.github/`, or `AGENTS.md`. Leave auto-merge off and ask Z to review (and back up Railway's SQLite volume before merging any migration).
+- **No bypass:** Branch protection on `main` applies to everyone. Never push directly to `main` or weaken checks to get green.
 
 ## 7. Decisions
 When a choice changes direction (a new dependency, a new structure, dropping a feature,
