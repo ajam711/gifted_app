@@ -504,24 +504,28 @@ def give_item(request, item_id: int):
 def delete_item(request, item_id: int):
     """Keeper removes an item from a no-login person's list.
 
-    A login owner can also delete their own unclaimed item. Missing,
-    not allowed, and claimed-on-a-login-list all look the same.
+    A login owner can also delete their own unclaimed item, from My list
+    or by posting the same action. Missing, not allowed, and
+    claimed-on-a-login-list all look the same.
     """
 
     store = DjangoStore()
+    # Failures from My list stay on My list. Their list keeps the old
+    # home redirect, so a claimed refusal still looks like any other miss.
+    refused = "my_list" if request.path.startswith("/my-list/") else "home"
     row = (
         Item.objects.filter(pk=item_id).only("id", "name", "owner_id").first()
     )
     if row is None:
         messages.error(request, "Could not delete that.")
-        return redirect("home")
+        return redirect(refused)
     owner_id = row.owner_id
     name = row.name
     try:
         store.delete(request.person.id, item_id)
     except Invalid:
         messages.error(request, "Could not delete that.")
-        return redirect("home")
+        return redirect(refused)
     messages.success(request, f"Deleted {name}.")
     if owner_id == request.person.id:
         return redirect("my_list")

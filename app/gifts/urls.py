@@ -52,6 +52,11 @@ urlpatterns = [
         views.unreceive_item,
         name="unreceive_item",
     ),
+    path(
+        "my-list/<int:item_id>/delete/",
+        views.delete_item,
+        name="delete_my_item",
+    ),
     path("their-list/", views.their_list, name="their_list"),
     path(
         "their-list/add/",
