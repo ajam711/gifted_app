@@ -6,10 +6,15 @@
     warm: "#FAF6F0",
     contrast: "#FFFFFF",
     dark: "#0F1117",
+    retro: "#F4ECD8",
   };
 
+  function normalizeTheme(theme) {
+    return THEME_COLORS[theme] ? theme : "clean";
+  }
+
   function currentTheme() {
-    return document.documentElement.getAttribute("data-theme") || "clean";
+    return normalizeTheme(document.documentElement.getAttribute("data-theme") || "clean");
   }
 
   function currentAccent() {
@@ -22,6 +27,7 @@
   }
 
   function applyTheme(theme, accent) {
+    theme = normalizeTheme(theme);
     document.documentElement.setAttribute("data-theme", theme);
     if (accent) document.documentElement.setAttribute("data-accent", accent);
     else document.documentElement.removeAttribute("data-accent");
@@ -37,7 +43,7 @@
 
   function persist(theme, accent) {
     try {
-      localStorage.setItem(THEME_KEY, theme);
+      localStorage.setItem(THEME_KEY, normalizeTheme(theme));
       if (accent) localStorage.setItem(ACCENT_KEY, accent);
       else localStorage.removeItem(ACCENT_KEY);
     } catch (err) {}
@@ -52,7 +58,7 @@
     if (!signedIn) return;
     var themeBtn = event.target.closest("[data-theme-option]");
     if (themeBtn) {
-      var theme = themeBtn.getAttribute("data-theme-option");
+      var theme = normalizeTheme(themeBtn.getAttribute("data-theme-option"));
       applyTheme(theme, currentAccent());
       persist(theme, currentAccent());
       return;
