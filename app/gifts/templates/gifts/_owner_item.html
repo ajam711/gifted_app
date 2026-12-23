@@ -48,7 +48,7 @@
           {% csrf_token %}
           <label for="received-from-{{ item.id }}">Who gave it? <span class="optional">(optional)</span></label>
           <input id="received-from-{{ item.id }}" name="received_from" maxlength="100" autocomplete="off">
-          <button type="submit" class="button">Move to Received</button>
+          <button type="submit" class="button">Move to <span data-hide-in="postmark">Received</span><span data-show-in="postmark">Delivered</span></button>
         </form>
       </details>
     </div>

@@ -1,5 +1,6 @@
 {% load gift_tags money %}
-<article class="item{% if item.id == highlight %} item-flash{% endif %}" id="item-{{ item.id }}">
+<article class="item{% if item.id == highlight %} item-flash{% endif %}{% if actions == "yours" %} item-claimed{% endif %}" id="item-{{ item.id }}">
+  {% if actions == "yours" %}{% include "gifts/_claim_mark.html" %}{% endif %}
   <h3>{{ item.name }}</h3>
   <div class="item-meta">
     {% if item.price_text %}<p class="meta">{{ item.price_text|dollars }}</p>{% endif %}
@@ -10,7 +11,7 @@
     <p class="meta"><a href="{% url 'edit_their_item' item.id %}">Edit</a></p>
   {% endif %}
   {% if item.giver_note %}<p class="note">Private note: {{ item.giver_note }}</p>{% endif %}
-  {% if actions == "yours" %}<p class="claimed-chip">Claimed</p>{% endif %}
+  {% if actions == "yours" %}<p class="claimed-chip"><span data-hide-in="forge">Claimed</span><span data-show-in="forge">Sealed by you</span></p>{% endif %}
   {% if item.claim_released_at and item.received_at and not item.given_at %}
     <p class="notice">{{ partner.name }} got this from someone else after you claimed it, so your claim was released.</p>
   {% elif item.claim_released_at and item.reaction == "disliked" %}
@@ -23,12 +24,12 @@
           hx-select="main"
           hx-swap="outerHTML">
       {% csrf_token %}
-      <button type="submit" class="button">{% include "gifts/_icon.html" with name="gift" %} Claim gift</button>
+      <button type="submit" class="button">{% include "gifts/_icon.html" with name="gift" %} <span data-hide-in="forge postmark">Claim gift</span><span data-show-in="forge">Seal it</span><span data-show-in="postmark">Stamp it</span></button>
     </form>
   {% elif actions == "yours" %}
     <div class="react-actions">
       <details class="confirm">
-        <summary class="button">{% include "gifts/_icon.html" with name="check" %} Mark given</summary>
+        <summary class="button">{% include "gifts/_icon.html" with name="check" %} <span data-hide-in="postmark">Mark given</span><span data-show-in="postmark">Mark sent</span></summary>
         <form method="post" action="{% url 'give_item' item.id %}" class="confirm-body"
               hx-post="{% url 'give_item' item.id %}"
               hx-target="main"
@@ -36,7 +37,7 @@
               hx-swap="outerHTML">
           {% csrf_token %}
           {% if partner.user_id %}
-            <p>Only confirm once {{ partner.name }} has it. It will show up in {{ partner.name }}'s Received list right away, from you.</p>
+            <p>Only confirm once {{ partner.name }} has it. It will show up in {{ partner.name }}'s <span data-hide-in="postmark">Received</span><span data-show-in="postmark">Delivered</span> list right away, from you.</p>
             <button type="submit" class="button">{{ partner.name }} has it</button>
           {% else %}
             <p>Record that you gave this to {{ partner.name }}. They aren't on the app, so they don't see it now.</p>
@@ -50,7 +51,7 @@
             hx-select="main"
             hx-swap="outerHTML">
         {% csrf_token %}
-        <button type="submit" class="button button-quiet">{% include "gifts/_icon.html" with name="close" %} Unclaim</button>
+        <button type="submit" class="button button-quiet">{% include "gifts/_icon.html" with name="close" %} <span data-hide-in="forge">Unclaim</span><span data-show-in="forge">Break seal</span></button>
       </form>
     </div>
   {% elif actions == "others" %}

@@ -32,7 +32,7 @@ class PWAEndpointTests(TestCase):
         self.assertIn("javascript", response["Content-Type"])
         self.assertEqual(response["Service-Worker-Allowed"], "/")
         body = response.content.decode()
-        self.assertIn("gifted-shell-v1", body)
+        self.assertIn("gifted-shell-v2", body)
         self.assertIn("isHTML", body)
         self.assertIn("event.respondWith(fetch(request))", body)
 

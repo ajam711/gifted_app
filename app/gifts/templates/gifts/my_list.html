@@ -32,7 +32,7 @@
     {% if received %}
       <details class="fold">
         <summary>
-          <span id="received-heading">Received ({{ received|length }})</span>
+          <span id="received-heading"><span data-hide-in="postmark">Received</span><span data-show-in="postmark">Delivered</span> ({{ received|length }})</span>
           <span class="show-label">Show {% include "gifts/_icon.html" with name="chevron" %}</span>
         </summary>
         <div class="fold-body">
