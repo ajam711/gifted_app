@@ -6,7 +6,7 @@ as US dollars (``$24.99``) without a second copy of the formatting rules.
 """
 
 import re
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 _CENTS = Decimal("0.01")
 

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest import TestCase
 
 from domain.errors import DomainError
@@ -21,7 +21,7 @@ from domain.views import OwnerItemView
 
 # Frozen clock. Matches the V1.md badge example: 3 Sep → birthday on the 15th
 # is "in 12 days".
-NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=UTC)
 
 # Substrings that must never appear in owner-facing error text.
 SECRET_SUBSTRINGS = (

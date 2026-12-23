@@ -5,6 +5,8 @@ No ``Claim`` table, no ``Reaction`` table, no stored ``status``.
 Auth lives on ``django.contrib.auth.User``; ``Person`` has no password.
 """
 
+from typing import ClassVar
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -54,7 +56,7 @@ class Connection(models.Model):
     created_at = models.DateTimeField()
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.CheckConstraint(
                 condition=Q(person_a_id__lt=F("person_b_id")),
                 name="connection_person_a_lt_b",
@@ -107,7 +109,7 @@ class ImportantDate(models.Model):
     year = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.CheckConstraint(
                 condition=Q(month__gte=1) & Q(month__lte=12),
                 name="importantdate_month_range",
@@ -169,7 +171,7 @@ class Item(models.Model):
     created_at = models.DateTimeField()
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.CheckConstraint(
                 condition=Q(reaction__isnull=True)
                 | Q(reaction__in=["liked", "disliked"]),

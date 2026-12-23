@@ -6,19 +6,18 @@ one value is normalized; everything else must match byte for byte.
 """
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest import mock
 
 from django.test import Client, TestCase
 from django.utils import timezone as dj_timezone
 
 from domain import Conflict, Forbidden, Invalid, NotFound, ShopperItemView
-
 from gifts.models import Item
 from gifts.store import DjangoStore
 from gifts.tests.harness import PASSWORD, two_people
 
-NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=UTC)
 _CSRF = re.compile(rb'name="csrfmiddlewaretoken" value="[^"]+"')
 
 
@@ -327,9 +326,11 @@ class StaleReadTests(TestCase):
         item = _liked(self.ada)
         stale = Item.objects.get(pk=item.pk)
         DjangoStore().claim(self.bea.id, item.id)
-        with mock.patch.object(self.store, "_require_item_row", return_value=stale):
-            with self.assertRaises(Invalid):
-                self.store.react(self.ada.id, item.id, "disliked")
+        with (
+            mock.patch.object(self.store, "_require_item_row", return_value=stale),
+            self.assertRaises(Invalid),
+        ):
+            self.store.react(self.ada.id, item.id, "disliked")
         item.refresh_from_db()
         self.assertEqual(item.reaction, "liked")
         self.assertEqual(item.claimed_by_id, self.bea.id)

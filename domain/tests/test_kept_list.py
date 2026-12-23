@@ -9,7 +9,12 @@ from dataclasses import asdict
 from datetime import date
 
 from domain.errors import Conflict, Forbidden, Invalid, NotFound
-from domain.tests.harness import SHOPPER_ONLY_FIELDS, DomainTestCase, owner_payload, two_people
+from domain.tests.harness import (
+    SHOPPER_ONLY_FIELDS,
+    DomainTestCase,
+    owner_payload,
+    two_people,
+)
 
 
 class KeptListTests(DomainTestCase):

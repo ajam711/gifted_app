@@ -1,19 +1,18 @@
 """Rename someone you keep a list for, without rewriting gift history."""
 
 import importlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from django.apps import apps
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
 
 from domain import Forbidden
-
 from gifts.models import Connection, Item, Person
 from gifts.store import DjangoStore
 from gifts.tests.harness import PASSWORD, two_people
 
-NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=UTC)
 backfill_kept_by = importlib.import_module(
     "gifts.migrations.0006_kept_by_and_received_from_person"
 ).backfill_kept_by

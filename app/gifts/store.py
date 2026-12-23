@@ -16,14 +16,13 @@ state, never a mix of two requests.
 """
 
 from collections.abc import Callable
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from django.contrib.auth import get_user_model
 
 from domain import (
     Forbidden,
     HomeBadges,
-    ImportantDate as DomainImportantDate,
     Invalid,
     NotFound,
     OwnerItemView,
@@ -44,11 +43,10 @@ from domain import (
     to_owner_view,
     to_shopper_view,
 )
-from domain.store import PERSON_NAME_MAX_LENGTH
+from domain import ImportantDate as DomainImportantDate
 from domain.models import Item as DomainItem
-
+from domain.store import PERSON_NAME_MAX_LENGTH
 from gifts.models import Connection, ImportantDate, Item, Person
-
 
 # State columns a mutation can change. Claim columns stay in this list so
 # an edit, which does not write them, still notices a claim that landed
@@ -79,7 +77,7 @@ _MAX_ATTEMPTS = 3
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def domain_item(row: Item) -> DomainItem:

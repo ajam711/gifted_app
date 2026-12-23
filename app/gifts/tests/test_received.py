@@ -6,18 +6,17 @@ response must look the same whether or not Bea had claimed the item.
 """
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from django.test import Client, TestCase
 from django.utils import timezone as dj_timezone
 
 from domain import Conflict, Invalid, OwnerItemView
-
 from gifts.models import Item
 from gifts.store import DjangoStore
 from gifts.tests.harness import PASSWORD, two_people
 
-NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=UTC)
 _CSRF = re.compile(rb'name="csrfmiddlewaretoken" value="[^"]+"')
 
 

@@ -5,7 +5,7 @@ the keeper's own list, via the existing receive action.
 """
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
@@ -13,12 +13,11 @@ from django.test import Client, TestCase
 from django.utils import timezone as dj_timezone
 
 from domain import Forbidden, Invalid, NotFound
-
 from gifts.models import Connection, ImportantDate, Item, Person
 from gifts.store import DjangoStore
 from gifts.tests.harness import PASSWORD, two_people
 
-NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=UTC)
 _CSRF = re.compile(rb'name="csrfmiddlewaretoken" value="[^"]+"')
 
 
@@ -97,9 +96,8 @@ class DjangoStoreKeptListTests(TestCase):
             ("rename", lambda: self.store.rename_person(cal.id, self.ada.id, "Nope"), Forbidden),
         ]
         for name, action, error in denied:
-            with self.subTest(action=name):
-                with self.assertRaises(error):
-                    action()
+            with self.subTest(action=name), self.assertRaises(error):
+                action()
         row = Item.objects.get(pk=item.id)
         self.assertEqual(row.claimed_by_id, self.bea.id)
         self.ada.refresh_from_db()
@@ -169,9 +167,8 @@ class DjangoStoreDeleteTests(TestCase):
         item = self.store.add_item(self.ada.id, self.ada.id, "Record")
         self.store.claim(self.bea.id, item.id)
         for actor in (self.bea, cal):
-            with self.subTest(actor=actor.name):
-                with self.assertRaises(Invalid):
-                    self.store.delete(actor.id, item.id)
+            with self.subTest(actor=actor.name), self.assertRaises(Invalid):
+                self.store.delete(actor.id, item.id)
         row = Item.objects.get(pk=item.id)
         self.assertEqual(row.claimed_by_id, self.bea.id)
 
@@ -411,7 +408,7 @@ class KeptListHTTPTests(TestCase):
 
 class SeveralShoppersHTTPTests(TestCase):
     def test_shoppers_see_each_others_claims(self) -> None:
-        ada, bea = two_people()
+        ada, _bea = two_people()
         cal_user = User.objects.create_user("cal", "cal@example.com", PASSWORD)
         cal = Person.objects.create(
             user=cal_user, name="Cal", email="cal@example.com"

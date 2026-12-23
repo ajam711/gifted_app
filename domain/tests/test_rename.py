@@ -10,7 +10,12 @@ the UI can show the recorded name beside the current one.
 from dataclasses import asdict
 
 from domain.errors import Forbidden, Invalid
-from domain.tests.harness import SHOPPER_ONLY_FIELDS, DomainTestCase, owner_payload, two_people
+from domain.tests.harness import (
+    SHOPPER_ONLY_FIELDS,
+    DomainTestCase,
+    owner_payload,
+    two_people,
+)
 from domain.views import gift_recorded_from, received_from_label
 
 

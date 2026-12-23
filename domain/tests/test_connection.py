@@ -25,7 +25,7 @@ class ConnectionTests(DomainTestCase):
         call ``connect`` with reversed ids without colliding with Ada/Bea.
         """
 
-        store, ada, bea = two_people()
+        store, _ada, _bea = two_people()
         cal = store.add_person("Cal", "cal@example.com")
         dee = store.add_person("Dee", "dee@example.com")
         conn = store.connect(dee.id, cal.id)
