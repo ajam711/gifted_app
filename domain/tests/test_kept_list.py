@@ -20,6 +20,7 @@ class KeptListTests(DomainTestCase):
         self.assertEqual(grandma.name, "Grandma")
         self.assertEqual(grandma.email, "")
         self.assertEqual(store.partner_ids(grandma.id), [ada.id])
+        self.assertEqual(grandma.kept_by_id, ada.id)
         self.assertIn(grandma.id, store.partner_ids(ada.id))
         self.assertTrue(store.can_shop(ada.id, grandma.id))
         self.assertFalse(store.can_shop(grandma.id, ada.id))
@@ -105,11 +106,14 @@ class KeptListTests(DomainTestCase):
         store, ada, _bea = two_people()
         grandma = store.keep_person(ada.id, "Grandma")
         added = store.add_item(ada.id, ada.id, "Teacup")
-        received = store.receive(ada.id, added.id, "Grandma")
+        received = store.receive(ada.id, added.id, "Grandma", grandma.id)
         self.assertEqual(received.received_from, "Grandma")
+        self.assertEqual(received.received_from_person_id, grandma.id)
         self.assertIsNone(received.received_from_id)
+        typed = store.add_item(ada.id, ada.id, "Spoon")
+        self.assertIsNone(store.receive(ada.id, typed.id, "Grandma").received_from_person_id)
         self.assertEqual(store._items[added.id].owner_id, ada.id)
-        self.assertEqual(len(store._items), 1)
+        self.assertEqual(len(store._items), 2)
         self.assertNotIn(added.id, {item.id for item in store.shopper_items(ada.id, grandma.id)})
 
     def test_linking_a_login_hides_open_claims_and_giver_notes(self) -> None:
@@ -174,6 +178,59 @@ class KeptListTests(DomainTestCase):
         self.assertEqual(upcoming.days, 2)
 
 
+class KeeperDeleteTests(DomainTestCase):
+    def test_keeper_deletes_items_on_a_no_login_list(self) -> None:
+        store, ada, _bea = two_people()
+        grandma = store.keep_person(ada.id, "Grandma")
+        open_item = store.add_item(ada.id, grandma.id, "Scarf")
+        claimed = store.add_item(ada.id, grandma.id, "Hat")
+        store.claim(ada.id, claimed.id)
+        before = owner_payload(
+            [item for item in store.owner_items(grandma.id) if item.id == open_item.id]
+        )
+        store.delete(ada.id, open_item.id)
+        store.delete(ada.id, claimed.id)
+        self.assertEqual(store.shopper_items(ada.id, grandma.id), [])
+        self.assertEqual(store.owner_items(grandma.id), [])
+        self.assertNotIn("claimed", before)
+
+    def test_keeper_cannot_delete_from_a_login_owners_list(self) -> None:
+        store, ada, bea = two_people()
+        store.keep_person(ada.id, "Grandma")
+        view = store.add_item(bea.id, bea.id, "Lamp")
+        with self.assertRaises(Invalid) as ctx:
+            store.delete(ada.id, view.id)
+        self.assertEqual(str(ctx.exception), "Invalid")
+        self.assert_silent(ctx.exception)
+        self.assertEqual(len(store.owner_items(bea.id)), 1)
+
+    def test_stranger_cannot_delete_a_login_owners_item(self) -> None:
+        store, ada, _bea = two_people()
+        cal = store.add_person("Cal", "cal@example.com", user_id=1003)
+        view = store.add_item(ada.id, ada.id, "Record")
+        with self.assertRaises(Invalid) as ctx:
+            store.delete(cal.id, view.id)
+        self.assertEqual(str(ctx.exception), "Invalid")
+        self.assert_silent(ctx.exception)
+        self.assertEqual(len(store.owner_items(ada.id)), 1)
+
+    def test_other_shopper_cannot_delete_a_login_owners_item(self) -> None:
+        store, ada, bea = two_people()
+        cal = store.add_person("Cal", "cal@example.com", user_id=1003)
+        store.connect(ada.id, cal.id)
+        view = store.add_item(ada.id, ada.id, "Record")
+        store.claim(bea.id, view.id)
+        for actor in (bea, cal):
+            with self.subTest(actor=actor.name):
+                with self.assertRaises(Invalid) as ctx:
+                    store.delete(actor.id, view.id)
+                self.assertEqual(str(ctx.exception), "Invalid")
+                self.assert_silent(ctx.exception)
+        self.assertEqual(store.shopper_item(bea.id, view.id).claimed_by_id, bea.id)
+        owner = asdict(store.owner_item(ada.id, view.id))
+        self.assertTrue(SHOPPER_ONLY_FIELDS.isdisjoint(owner))
+
+
 class StrangerDeniedTests(DomainTestCase):
     """Every action refuses someone with no Connection. The keeper's list too."""
 
@@ -192,6 +249,7 @@ class StrangerDeniedTests(DomainTestCase):
             ("receive", lambda: store.receive(cal.id, item.id, "X"), Forbidden),
             ("unreceive", lambda: store.unreceive(cal.id, item.id), Forbidden),
             ("delete", lambda: store.delete(cal.id, item.id), Invalid),
+            ("rename", lambda: store.rename_person(cal.id, ada.id, "Nope"), Forbidden),
         ]
         for name, action, error in denied:
             with self.subTest(action=name):
@@ -199,6 +257,7 @@ class StrangerDeniedTests(DomainTestCase):
                     action()
                 self.assert_silent(ctx.exception)
         self.assertEqual(store._items[item.id].claimed_by_id, bea.id)
+        self.assertEqual(store._people[ada.id].name, "Ada")
         with self.assertRaises(NotFound):
             store.shopper_item(cal.id, item.id)
         with self.assertRaises(NotFound):
@@ -219,6 +278,7 @@ class StrangerDeniedTests(DomainTestCase):
             ("receive", lambda: store.receive(bea.id, item.id, "X"), Forbidden),
             ("unreceive", lambda: store.unreceive(bea.id, item.id), Forbidden),
             ("delete", lambda: store.delete(bea.id, item.id), Invalid),
+            ("rename", lambda: store.rename_person(bea.id, grandma.id, "Nope"), Forbidden),
         ]
         for name, action, error in denied:
             with self.subTest(action=name):
@@ -227,6 +287,7 @@ class StrangerDeniedTests(DomainTestCase):
                 self.assert_silent(ctx.exception)
         self.assertEqual(store._items[item.id].name, "Scarf")
         self.assertEqual(store._items[item.id].claimed_by_id, ada.id)
+        self.assertEqual(store._people[grandma.id].name, "Grandma")
         with self.assertRaises(NotFound):
             store.shopper_item(bea.id, item.id)
         with self.assertRaises(NotFound):

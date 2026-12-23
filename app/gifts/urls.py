@@ -5,6 +5,11 @@ from gifts import views
 urlpatterns = [
     path("", views.home, name="home"),
     path("lists/keep/", views.keep_person, name="keep_person"),
+    path(
+        "people/<int:person_id>/rename/",
+        views.rename_person,
+        name="rename_person",
+    ),
     path("lists/<int:owner_id>/", views.their_list, name="shop_list"),
     path(
         "lists/<int:owner_id>/add/",
@@ -50,4 +55,5 @@ urlpatterns = [
         "their-list/<int:item_id>/unclaim/", views.unclaim_item, name="unclaim_item"
     ),
     path("their-list/<int:item_id>/give/", views.give_item, name="give_item"),
+    path("their-list/<int:item_id>/delete/", views.delete_item, name="delete_item"),
 ]
