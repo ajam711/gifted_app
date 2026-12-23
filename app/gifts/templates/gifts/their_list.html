@@ -2,19 +2,22 @@
 {% load gift_tags %}
 {% block title %}{{ partner.name }}'s list · Gifted{% endblock %}
 {% block content %}
-  <p class="crumb"><a href="{% url 'home' %}">Home</a></p>
   <div class="heading-row">
-    <h1>{{ partner.name }}'s list</h1>
-    <a class="button" href="{{ add_url }}">Add item</a>
+    <div>
+      <h1>{{ partner.name }}'s list</h1>
+      {% if upcoming %}
+        <p class="welcome">{{ upcoming.label }} in {{ upcoming.days }} days</p>
+      {% endif %}
+    </div>
+    <a class="button" href="{{ add_url }}">{% include "gifts/_icon.html" with name="plus" %} Suggest</a>
   </div>
   {% if can_rename %}
     {% include "gifts/_rename_person.html" with person_id=partner.id field_id="rename-kept" label="Name" current_name=partner.name help="Gifts you already recorded keep the name from when you wrote them down. One tied to this person shows the old name beside the new one." %}
   {% endif %}
-  {% include "gifts/_important_dates.html" %}
   {% if has_items %}
     {% if yours %}
       <section class="item-group" aria-labelledby="yours-heading">
-        <h2 id="yours-heading" class="group-title">Yours</h2>
+        <h2 id="yours-heading" class="group-title">Yours / claimed</h2>
         <ul class="items">
           {% for item in yours %}
             <li>{% include "gifts/_shopper_item.html" with actions="yours" %}</li>
@@ -34,7 +37,7 @@
     {% endif %}
     {% if open %}
       <section class="item-group" aria-labelledby="open-heading">
-        <h2 id="open-heading" class="group-title">Liked</h2>
+        <h2 id="open-heading" class="group-title">Liked — ready to claim</h2>
         <ul class="items">
           {% for item in open %}
             <li>{% include "gifts/_shopper_item.html" with actions="open" %}</li>
@@ -85,6 +88,7 @@
   {% else %}
     <p class="empty">Nothing here yet.</p>
   {% endif %}
+  {% include "gifts/_important_dates.html" %}
   {% if not partner.user_id %}
     <section class="item-group" aria-labelledby="from-them-heading">
       <h2 id="from-them-heading" class="group-title">Gifts from {{ partner.name }}</h2>

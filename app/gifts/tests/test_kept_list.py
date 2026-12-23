@@ -207,12 +207,12 @@ class KeptListHTTPTests(TestCase):
         self.assertEqual(grandma.name, "Grandma")
         self.assertEqual(grandma.email, "")
         home = self.keeper.get("/")
-        self.assertContains(home, "List for")
+        self.assertContains(home, "Kept list")
         self.assertContains(home, "Grandma")
         self.assertContains(home, f'href="/lists/{grandma.id}/"')
         other_home = self.other.get("/")
         self.assertNotContains(other_home, "Grandma")
-        self.assertNotContains(other_home, "List for")
+        self.assertNotContains(other_home, "Kept list")
         self.assertEqual(self.other.get(f"/lists/{grandma.id}/").status_code, 404)
         self.assertEqual(
             self.other.post(
@@ -367,7 +367,7 @@ class KeptListHTTPTests(TestCase):
         nav = home.content.split(b'<nav class="doors">', 1)[1].split(b"</nav>", 1)[0]
 
         def door_for(name: bytes) -> bytes:
-            for door in nav.split(b"</a>"):
+            for door in nav.split(b'<article class="door')[1:]:
                 if name in door:
                     return door
             self.fail(name.decode())

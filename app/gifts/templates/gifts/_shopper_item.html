@@ -1,13 +1,16 @@
 {% load gift_tags money %}
 <article class="item{% if item.id == highlight %} item-flash{% endif %}" id="item-{{ item.id }}">
   <h3>{{ item.name }}</h3>
-  {% if item.price_text %}<p class="meta">{{ item.price_text|dollars }}</p>{% endif %}
-  {% if item.tag %}<p class="meta">{{ item.tag }}</p>{% endif %}
+  <div class="item-meta">
+    {% if item.price_text %}<p class="meta">{{ item.price_text|dollars }}</p>{% endif %}
+    {% if item.tag %}<p class="meta">{{ item.tag }}</p>{% endif %}
+  </div>
   {% if item.url %}<p class="meta"><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Open link</a></p>{% endif %}
   {% if item.added_by_id == person.id %}
     <p class="meta"><a href="{% url 'edit_their_item' item.id %}">Edit</a></p>
   {% endif %}
-  {% if item.giver_note %}<p class="note">{{ item.giver_note }}</p>{% endif %}
+  {% if item.giver_note %}<p class="note">Private note: {{ item.giver_note }}</p>{% endif %}
+  {% if actions == "yours" %}<p class="claimed-chip">Claimed</p>{% endif %}
   {% if item.claim_released_at and item.received_at and not item.given_at %}
     <p class="notice">{{ partner.name }} got this from someone else after you claimed it, so your claim was released.</p>
   {% elif item.claim_released_at and item.reaction == "disliked" %}
@@ -20,12 +23,12 @@
           hx-select="main"
           hx-swap="outerHTML">
       {% csrf_token %}
-      <button type="submit" class="button">Claim</button>
+      <button type="submit" class="button">{% include "gifts/_icon.html" with name="gift" %} Claim gift</button>
     </form>
   {% elif actions == "yours" %}
     <div class="react-actions">
       <details class="confirm">
-        <summary class="button">Mark given</summary>
+        <summary class="button">{% include "gifts/_icon.html" with name="check" %} Mark given</summary>
         <form method="post" action="{% url 'give_item' item.id %}" class="confirm-body"
               hx-post="{% url 'give_item' item.id %}"
               hx-target="main"
@@ -47,7 +50,7 @@
             hx-select="main"
             hx-swap="outerHTML">
         {% csrf_token %}
-        <button type="submit" class="button button-quiet">Unclaim</button>
+        <button type="submit" class="button button-quiet">{% include "gifts/_icon.html" with name="close" %} Unclaim</button>
       </form>
     </div>
   {% elif actions == "others" %}

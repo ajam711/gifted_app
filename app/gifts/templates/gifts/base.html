@@ -1,22 +1,85 @@
-{% load static %}
+{% load static gift_tags %}
+{% shell_nav as nav %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="clean">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F6F8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Gifted">
   <title>{% block title %}Gifted{% endblock %}</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="{% static 'gifts/icons/apple-touch-icon.png' %}">
+  <link rel="icon" href="{% static 'gifts/icons/icon.svg' %}" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("gifted-theme") || "clean";
+        var accent = localStorage.getItem("gifted-accent") || "";
+        document.documentElement.setAttribute("data-theme", theme);
+        if (accent) document.documentElement.setAttribute("data-accent", accent);
+        var colors = { clean: "#F5F6F8", warm: "#FAF6F0", contrast: "#FFFFFF", dark: "#0F1117" };
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", colors[theme] || colors.clean);
+      } catch (err) {}
+    })();
+  </script>
   <link rel="stylesheet" href="{% static 'gifts/app.css' %}">
 </head>
-<body>
-  <header class="site">
+<body class="{% if nav.authenticated %}has-nav{% endif %}">
+  <header class="topbar">
+    <button type="button" class="menu-btn" id="menu-button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+      {% include "gifts/_icon.html" with name="menu" %}
+    </button>
     <a class="wordmark" href="{% url 'home' %}">Gifted</a>
-    {% if user.is_authenticated %}
-      <form method="post" action="{% url 'logout' %}" class="logout">
-        {% csrf_token %}
-        <button type="submit">Log out</button>
-      </form>
-    {% endif %}
+    <span class="topbar-spacer"></span>
   </header>
+
+  <div class="backdrop" id="sidebar-backdrop" hidden></div>
+  <aside class="sidebar" id="sidebar" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sidebar-title">
+    <div class="sidebar-head">
+      <strong id="sidebar-title">Gifted</strong>
+      <button type="button" class="icon-btn" id="sidebar-close" aria-label="Close menu">
+        {% include "gifts/_icon.html" with name="close" %}
+      </button>
+    </div>
+    {% if nav.authenticated %}
+      <nav class="side-nav" aria-label="App">
+        <a class="side-link" href="{% url 'home' %}">{% include "gifts/_icon.html" with name="home" %} Home</a>
+        <a class="side-link" href="{% url 'my_list' %}">{% include "gifts/_icon.html" with name="heart" %} My list</a>
+        <a class="side-link" href="{{ nav.their_list_url }}">{% include "gifts/_icon.html" with name="gift" %} Their list</a>
+        <a class="side-link" href="{% url 'my_list' %}#dates-heading">{% include "gifts/_icon.html" with name="calendar" %} Important dates</a>
+      </nav>
+    {% endif %}
+    <h2>Appearance</h2>
+    <div class="theme-grid" role="group" aria-label="Theme">
+      <button type="button" class="theme-option" data-theme-option="clean" aria-pressed="true">Clean &amp; modern</button>
+      <button type="button" class="theme-option" data-theme-option="warm" aria-pressed="false">Warm &amp; cozy</button>
+      <button type="button" class="theme-option" data-theme-option="contrast" aria-pressed="false">Minimal &amp; high-contrast</button>
+      <button type="button" class="theme-option" data-theme-option="dark" aria-pressed="false">Dark</button>
+    </div>
+    <h2>Accent</h2>
+    <div class="swatches" role="group" aria-label="Accent color">
+      <button type="button" class="swatch" data-accent-option="indigo" aria-pressed="false"><span class="swatch-dot" style="background:#4F46E5"></span> Indigo</button>
+      <button type="button" class="swatch" data-accent-option="terracotta" aria-pressed="false"><span class="swatch-dot" style="background:#C2593B"></span> Terracotta</button>
+      <button type="button" class="swatch" data-accent-option="forest" aria-pressed="false"><span class="swatch-dot" style="background:#2F5D50"></span> Forest</button>
+      <button type="button" class="swatch" data-accent-option="slate" aria-pressed="false"><span class="swatch-dot" style="background:#475569"></span> Slate</button>
+    </div>
+    <h2>More</h2>
+    <div class="side-nav">
+      <button type="button" class="side-disabled" disabled>Settings <span class="soon">Coming soon</span></button>
+      <button type="button" class="side-disabled" disabled>Feature request <span class="soon">Coming soon</span></button>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="side-link">{% include "gifts/_icon.html" with name="logout" %} Sign out</button>
+        </form>
+      {% endif %}
+    </div>
+  </aside>
+
   <main>
     {% if messages %}
       <ul class="messages" role="status" aria-live="polite">
@@ -27,6 +90,22 @@
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+
+  {% if nav.authenticated %}
+    <nav class="bottom-nav" aria-label="Primary">
+      <a class="nav-link{% if nav.section == 'home' %} is-active{% endif %}" href="{% url 'home' %}">
+        {% include "gifts/_icon.html" with name="home" %} Home
+      </a>
+      <a class="nav-link{% if nav.section == 'mine' %} is-active{% endif %}" href="{% url 'my_list' %}">
+        {% include "gifts/_icon.html" with name="heart" %} My list
+      </a>
+      <a class="nav-link{% if nav.section == 'theirs' %} is-active{% endif %}" href="{{ nav.their_list_url }}">
+        {% include "gifts/_icon.html" with name="gift" %} Their list
+      </a>
+    </nav>
+  {% endif %}
+
   <script src="{% static 'gifts/htmx.min.js' %}" defer></script>
+  <script src="{% static 'gifts/app.js' %}" defer></script>
 </body>
 </html>

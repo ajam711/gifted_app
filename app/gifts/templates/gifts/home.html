@@ -1,23 +1,56 @@
 {% extends "gifts/base.html" %}
 {% block title %}Home · Gifted{% endblock %}
 {% block content %}
-  <h1>Lists</h1>
+  <p class="welcome">Welcome back</p>
+  <h1>Gifted</h1>
   <nav class="doors">
-    <a class="door" href="{% url 'my_list' %}">
-      <span class="door-kicker">Your list</span>
-      <span class="door-name">{{ person.name }}</span>
-      {% if badges.needs_you %}
-        <span class="badge">{{ badges.needs_you }} need you</span>
-      {% endif %}
-    </a>
-    {% for door in shop_doors %}
-      <a class="door" href="{{ door.url }}">
-        <span class="door-kicker">{% if door.person.user_id %}Their list{% else %}List for{% endif %}</span>
-        <span class="door-name">{{ door.person.name }}</span>
-        {% if door.upcoming %}
-          <span class="badge">{{ door.upcoming.label }} in {{ door.upcoming.days }} days</span>
+    <article class="door">
+      <div class="door-head">
+        <span class="chip">{% include "gifts/_icon.html" with name="heart" %}</span>
+        <div>
+          <span class="door-kicker">Your list</span>
+          <span class="door-name">My list</span>
+        </div>
+        {% if badges.needs_you %}
+          <span class="badge">{{ badges.needs_you }} need you</span>
         {% endif %}
-      </a>
+      </div>
+      <p class="door-copy">See what you liked and react to new suggestions.</p>
+      <div class="door-actions">
+        <a class="button" href="{% url 'my_list' %}">Open My list</a>
+        <a class="button button-quiet" href="{% url 'add_my_item' %}">{% include "gifts/_icon.html" with name="plus" %} Quick add</a>
+      </div>
+    </article>
+    {% for door in shop_doors %}
+      <article class="door{% if not door.person.user_id %} kept-row{% endif %}">
+        {% if door.person.user_id %}
+          <div class="door-head">
+            <span class="chip">{% include "gifts/_icon.html" with name="gift" %}</span>
+            <div>
+              <span class="door-kicker">Their list</span>
+              <span class="door-name">{{ door.person.name }}'s list</span>
+            </div>
+            {% if door.upcoming %}
+              <span class="badge badge-success">{{ door.upcoming.label }} in {{ door.upcoming.days }} days</span>
+            {% endif %}
+          </div>
+          <p class="door-copy">Browse their likes and shop a gift.</p>
+          <div class="door-actions">
+            <a class="button" href="{{ door.url }}">{% include "gifts/_icon.html" with name="gift" %} Shop list</a>
+            <a class="button button-quiet" href="{{ door.url }}#dates-heading">{% include "gifts/_icon.html" with name="calendar" %} Dates</a>
+          </div>
+        {% else %}
+          <span class="chip">{% include "gifts/_icon.html" with name="people" %}</span>
+          <div>
+            <span class="door-name">{{ door.person.name }}</span>
+            <span class="door-kicker">Kept list</span>
+            {% if door.upcoming %}
+              <span class="badge badge-success">{{ door.upcoming.label }} in {{ door.upcoming.days }} days</span>
+            {% endif %}
+          </div>
+          <a class="button button-quiet" href="{{ door.url }}">Open {% include "gifts/_icon.html" with name="chevron" %}</a>
+        {% endif %}
+      </article>
     {% endfor %}
   </nav>
   <section class="keep">

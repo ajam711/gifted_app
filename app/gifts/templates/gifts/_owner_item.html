@@ -1,8 +1,10 @@
 {% load gift_tags money %}
 <article class="item">
   <h3>{{ item.name }}</h3>
-  {% if item.price_text %}<p class="meta">{{ item.price_text|dollars }}</p>{% endif %}
-  {% if item.tag %}<p class="meta">{{ item.tag }}</p>{% endif %}
+  <div class="item-meta">
+    {% if item.price_text %}<p class="meta">{{ item.price_text|dollars }}</p>{% endif %}
+    {% if item.tag %}<p class="meta">{{ item.tag }}</p>{% endif %}
+  </div>
   {% if item.url %}<p class="meta"><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Open link</a></p>{% endif %}
   {% if item.added_by_id == person.id %}
     <p class="meta"><a href="{% url 'edit_my_item' item.id %}">Edit</a></p>
@@ -30,14 +32,14 @@
             hx-swap="outerHTML">
         {% csrf_token %}
         {% if item.reaction != "liked" %}
-          <button type="submit" name="reaction" value="liked" class="button">Like</button>
+          <button type="submit" name="reaction" value="liked" class="button">{% include "gifts/_icon.html" with name="like" %} Like</button>
         {% endif %}
         {% if item.reaction != "disliked" %}
-          <button type="submit" name="reaction" value="disliked" class="button button-quiet">Dislike</button>
+          <button type="submit" name="reaction" value="disliked" class="button button-quiet">{% include "gifts/_icon.html" with name="dislike" %} Dislike</button>
         {% endif %}
       </form>
       <details class="confirm">
-        <summary class="button button-quiet">Got it elsewhere</summary>
+        <summary class="button button-soft">{% include "gifts/_icon.html" with name="check" %} Got it elsewhere</summary>
         <form method="post" action="{% url 'receive_item' item.id %}" class="confirm-body"
               hx-post="{% url 'receive_item' item.id %}"
               hx-target="main"

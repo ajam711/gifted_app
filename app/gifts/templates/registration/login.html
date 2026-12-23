@@ -1,7 +1,8 @@
 {% extends "gifts/base.html" %}
 {% block title %}Log in · Gifted{% endblock %}
 {% block content %}
-  <h1>Log in</h1>
+  <p class="welcome">Welcome back</p>
+  <h1>Gifted</h1>
   <form method="post" class="add-item">
     {% csrf_token %}
     {{ form.non_field_errors }}

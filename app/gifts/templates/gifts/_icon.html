@@ -1,0 +1,38 @@
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+  {% if name == "home" %}
+    <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>
+  {% elif name == "heart" %}
+    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>
+  {% elif name == "gift" %}
+    <rect x="4" y="11" width="16" height="9" rx="1.5"/>
+    <path d="M3 8h18v3H3zM12 8v12"/>
+    <path d="M12 8c0-2.2-1.4-4-3.2-4S6 5.6 7.2 7.2 12 8 12 8zm0 0c0-2.2 1.4-4 3.2-4S18 5.6 16.8 7.2 12 8 12 8z"/>
+  {% elif name == "plus" %}
+    <path d="M12 5v14M5 12h14"/>
+  {% elif name == "calendar" %}
+    <rect x="4" y="5" width="16" height="15" rx="2"/>
+    <path d="M8 3v4M16 3v4M4 10h16"/>
+  {% elif name == "menu" %}
+    <path d="M5 7h14M5 12h14M5 17h14"/>
+  {% elif name == "close" %}
+    <path d="M6 6l12 12M18 6 6 18"/>
+  {% elif name == "like" %}
+    <path d="M7 11v9H4v-9h3zm3 9h7.2a2 2 0 0 0 2-1.6l1.2-6A2 2 0 0 0 18.4 10H14l.6-3.2A2 2 0 0 0 12.6 4L10 11v9z"/>
+  {% elif name == "dislike" %}
+    <path d="M17 13V4h3v9h-3zm-3-9H6.8a2 2 0 0 0-2 1.6l-1.2 6A2 2 0 0 0 5.6 14H10l-.6 3.2A2 2 0 0 0 11.4 20L14 13V4z"/>
+  {% elif name == "check" %}
+    <path d="M5 12.5 9.5 17 19 7.5"/>
+  {% elif name == "logout" %}
+    <path d="M10 7V5a1 1 0 0 1 1-1h8v16h-8a1 1 0 0 1-1-1v-2 "/>
+    <path d="M4 12h11M12 8l4 4-4 4"/>
+  {% elif name == "people" %}
+    <circle cx="9" cy="8" r="3"/>
+    <path d="M3.5 19a5.5 5.5 0 0 1 11 0"/>
+    <circle cx="17" cy="9" r="2.4"/>
+    <path d="M16 19a4.5 4.5 0 0 1 4.5-4.2"/>
+  {% elif name == "chevron" %}
+    <path d="M9 6l6 6-6 6"/>
+  {% else %}
+    <circle cx="12" cy="12" r="8"/>
+  {% endif %}
+</svg>

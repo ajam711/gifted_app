@@ -1,10 +1,13 @@
+from pathlib import Path
+
 from django.contrib import messages
+from django.contrib.staticfiles.finders import find
 from django.db import transaction
-from django.http import Http404, HttpResponseForbidden
+from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from domain import (
     Conflict,
@@ -375,6 +378,7 @@ def _their_list_context(
             )
         ),
         "add_url": reverse("add_shop_item", args=[owner_id]),
+        "upcoming": store.next_important_date(owner_id, timezone.localdate()),
         "date_person_id": owner_id,
         "important_dates": _date_rows(
             dates, edit_date_id=edit_date_id, edit_form=edit_form
@@ -883,3 +887,35 @@ def delete_important_date(request, date_id: int):
         raise Http404("Not found") from None
     messages.success(request, f"Deleted {label}.")
     return _dates_redirect(store, actor_id, person_id)
+
+
+def _static_bytes(relative: str) -> bytes:
+    found = find(relative)
+    if not found:
+        raise Http404("Not found")
+    return Path(found).read_bytes()
+
+
+@require_GET
+def web_manifest(request):
+    """PWA manifest at the site root so install banners can find it."""
+
+    response = HttpResponse(
+        _static_bytes("gifts/manifest.webmanifest"),
+        content_type="application/manifest+json",
+    )
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
+@require_GET
+def service_worker(request):
+    """Root-scoped worker. HTML stays network-only; see gifts/static/gifts/sw.js."""
+
+    response = HttpResponse(
+        _static_bytes("gifts/sw.js"),
+        content_type="application/javascript",
+    )
+    response["Service-Worker-Allowed"] = "/"
+    response["Cache-Control"] = "no-cache"
+    return response

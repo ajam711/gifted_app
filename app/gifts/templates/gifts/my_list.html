@@ -1,15 +1,13 @@
 {% extends "gifts/base.html" %}
-{% block title %}Your list · Gifted{% endblock %}
+{% block title %}My list · Gifted{% endblock %}
 {% block content %}
-  <p class="crumb"><a href="{% url 'home' %}">Home</a></p>
   <div class="heading-row">
-    <h1>Your list</h1>
-    <a class="button" href="{% url 'add_my_item' %}">Add item</a>
+    <h1>My list</h1>
+    <a class="button" href="{% url 'add_my_item' %}">{% include "gifts/_icon.html" with name="plus" %} Add</a>
   </div>
   {% if can_rename_self %}
     {% include "gifts/_rename_person.html" with person_id=person.id field_id="rename-me" label="Your name" current_name=person.name help="This is the name other people see. Gifts already recorded keep the earlier name." %}
   {% endif %}
-  {% include "gifts/_important_dates.html" %}
   {% if pending or liked or disliked or received %}
     {% if pending %}
       <section class="item-group" aria-labelledby="pending-heading">
@@ -31,27 +29,38 @@
         </ul>
       </section>
     {% endif %}
-    {% if disliked %}
-      <section class="item-group" aria-labelledby="disliked-heading">
-        <h2 id="disliked-heading" class="group-title">Disliked</h2>
-        <ul class="items">
-          {% for item in disliked %}
-            <li>{% include "gifts/_owner_item.html" %}</li>
-          {% endfor %}
-        </ul>
-      </section>
-    {% endif %}
     {% if received %}
-      <section class="item-group" aria-labelledby="received-heading">
-        <h2 id="received-heading" class="group-title">Received</h2>
-        <ul class="items">
-          {% for item in received %}
-            <li>{% include "gifts/_owner_item.html" %}</li>
-          {% endfor %}
-        </ul>
-      </section>
+      <details class="fold">
+        <summary>
+          <span id="received-heading">Received ({{ received|length }})</span>
+          <span class="show-label">Show {% include "gifts/_icon.html" with name="chevron" %}</span>
+        </summary>
+        <div class="fold-body">
+          <ul class="items">
+            {% for item in received %}
+              <li>{% include "gifts/_owner_item.html" %}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </details>
+    {% endif %}
+    {% if disliked %}
+      <details class="fold">
+        <summary>
+          <span id="disliked-heading">Disliked ({{ disliked|length }})</span>
+          <span class="show-label">Show {% include "gifts/_icon.html" with name="chevron" %}</span>
+        </summary>
+        <div class="fold-body">
+          <ul class="items">
+            {% for item in disliked %}
+              <li>{% include "gifts/_owner_item.html" %}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </details>
     {% endif %}
   {% else %}
     <p class="empty">Nothing here yet.</p>
   {% endif %}
+  {% include "gifts/_important_dates.html" %}
 {% endblock %}

@@ -110,17 +110,18 @@ class HomeBadgeHTTPTests(TestCase):
     def _doors(self, content: bytes) -> tuple[bytes, bytes]:
         content = _CSRF.sub(b"CSRF", content)
         start = content.index(b'<nav class="doors">')
-        end = content.index(b"</nav>") + len(b"</nav>")
+        end = content.index(b"</nav>", start) + len(b"</nav>")
         nav = content[start:end]
-        my_door, their_door = nav.split(b"</a>")[:2]
-        return my_door, their_door
+        doors = nav.split(b'<article class="door')[1:]
+        return doors[0], doors[1]
 
     def test_home_without_a_partner_still_loads(self) -> None:
         Connection.objects.all().delete()
         response = self.owner.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Your list")
-        self.assertNotContains(response, "Their list")
+        doors = response.content.split(b'<nav class="doors">', 1)[1].split(b"</nav>", 1)[0]
+        self.assertNotIn(b"Their list", doors)
         self.assertNotContains(response, " days")
 
     def test_login_required(self) -> None:
