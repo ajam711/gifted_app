@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  domain-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: python -m unittest discover -s domain/tests -t . -v
+
+  django-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python app/manage.py test gifts --verbosity=2
+
+  migration-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python app/manage.py makemigrations --check --dry-run
+      - run: python app/manage.py check
+
+  lint-and-boundary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: pip install ruff
+      - run: ruff check .
+      - name: Enforce domain/ stays independent of Django and app/
+        run: |
+          if grep -rnE '^\s*(from|import)\s+(django|app)\b' domain/; then
+            echo "domain/ must not import django or app"
+            exit 1
+          fi
+
+  human-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Block auto-merge on sensitive paths until Z approves
+        env:
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          RISKY=$(echo "$CHANGED" | grep -E '^(app/gifts/migrations/|requirements\.txt|\.python-version|railway\.json|railpack\.json|start\.sh|app/config/settings\.py|\.github/|AGENTS\.md)' || true)
+          if [ -n "$RISKY" ]; then
+            echo "Human-gate files changed:"
+            echo "$RISKY"
+            if echo ",$PR_LABELS," | grep -q ",z-approved,"; then
+              echo "z-approved label present."
+            else
+              echo "Add the 'z-approved' label after review (and SQLite backup if migrations changed)."
+              exit 1
+            fi
+          fi
