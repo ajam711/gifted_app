@@ -17,7 +17,6 @@ from domain import (
     gift_recorded_from,
     recorded_name_is_unique,
 )
-
 from gifts.auth import person_required
 from gifts.forms import AddItemForm, KeepPersonForm
 from gifts.models import Item, Person

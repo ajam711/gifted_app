@@ -1,15 +1,14 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from django.contrib.auth.models import User
 from django.test import TestCase
 
 from domain import Forbidden, Invalid, NotFound, OwnerItemView, ShopperItemView
-
 from gifts.models import Item, Person
 from gifts.store import DjangoStore
 from gifts.tests.harness import two_people
 
-NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=UTC)
 
 
 class DjangoStoreAddTests(TestCase):

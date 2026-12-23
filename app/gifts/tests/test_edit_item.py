@@ -6,7 +6,7 @@ when the partner claims the item.
 """
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest import mock
 
 from django.contrib.auth.models import User
@@ -14,12 +14,11 @@ from django.test import Client, TestCase
 from django.utils import timezone as dj_timezone
 
 from domain import Forbidden, OwnerItemView, ShopperItemView
-
 from gifts.models import Connection, Item, Person
 from gifts.store import DjangoStore
 from gifts.tests.harness import PASSWORD, two_people
 
-NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=UTC)
 _CSRF = re.compile(rb'name="csrfmiddlewaretoken" value="[^"]+"')
 
 

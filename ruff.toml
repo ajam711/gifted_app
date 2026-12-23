@@ -1,0 +1,5 @@
+# Django-generated migrations declare mutable class attributes
+# (`dependencies`, `operations`) by design. Those files are applied
+# history and must not be edited, so RUF012 is ignored only there.
+[lint.per-file-ignores]
+"app/gifts/migrations/*.py" = ["RUF012"]

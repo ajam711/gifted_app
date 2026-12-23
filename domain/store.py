@@ -19,7 +19,7 @@ Leading underscore
 
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from domain.errors import Conflict, ConflictReason, Forbidden, Invalid, NotFound
 from domain.models import Connection, ImportantDate, Item, Person, Reaction
@@ -28,7 +28,6 @@ from domain.views import (
     OwnerItemView,
     ShopperItemView,
     UpcomingDate,
-    liked_open,
     needs_reaction,
     soonest_upcoming,
     to_owner_view,
@@ -56,9 +55,7 @@ def can_shop_pair(
     login may all shop that list.
     """
 
-    if not actor_has_login or actor_id == owner_id or not connected:
-        return False
-    return True
+    return actor_has_login and actor_id != owner_id and connected
 
 
 def can_rename_person(
@@ -372,7 +369,7 @@ def prepare_unreceive(item: Item, actor_id: int) -> Item:
 def _utc_now() -> datetime:
     """Default clock. Tests replace this with a lambda that returns a fixed instant."""
 
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class InMemoryStore:

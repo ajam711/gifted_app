@@ -7,7 +7,7 @@ change the badge text or the response size.
 import json
 import re
 from dataclasses import asdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
@@ -17,7 +17,7 @@ from gifts.models import Connection, ImportantDate, Item, Person
 from gifts.store import DjangoStore
 from gifts.tests.harness import PASSWORD, two_people
 
-NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 9, 3, 12, 0, 0, tzinfo=UTC)
 ON = NOW.date()
 _CSRF = re.compile(rb'name="csrfmiddlewaretoken" value="[^"]+"')
 
