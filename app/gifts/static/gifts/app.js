@@ -127,6 +127,7 @@
   var openBtn = document.getElementById("menu-button");
   var closeBtn = document.getElementById("sidebar-close");
   var lastFocus = null;
+  var hideSidebarTimer = null;
 
   function focusables() {
     if (!sidebar) return [];
@@ -135,12 +136,27 @@
     );
   }
 
+  function finishCloseSidebar() {
+    if (!sidebar || sidebar.classList.contains("is-open")) return;
+    sidebar.hidden = true;
+    if (hideSidebarTimer) {
+      clearTimeout(hideSidebarTimer);
+      hideSidebarTimer = null;
+    }
+  }
+
   function openSidebar() {
     if (!sidebar) return;
+    if (hideSidebarTimer) {
+      clearTimeout(hideSidebarTimer);
+      hideSidebarTimer = null;
+    }
     lastFocus = document.activeElement;
-    sidebar.classList.add("is-open");
     sidebar.hidden = false;
+    sidebar.inert = false;
     sidebar.setAttribute("aria-hidden", "false");
+    void sidebar.offsetWidth;
+    sidebar.classList.add("is-open");
     if (backdrop) backdrop.hidden = false;
     if (openBtn) openBtn.setAttribute("aria-expanded", "true");
     document.body.classList.add("sidebar-open");
@@ -151,11 +167,26 @@
   function closeSidebar() {
     if (!sidebar) return;
     sidebar.classList.remove("is-open");
+    sidebar.inert = true;
     sidebar.setAttribute("aria-hidden", "true");
     if (backdrop) backdrop.hidden = true;
     if (openBtn) openBtn.setAttribute("aria-expanded", "false");
     document.body.classList.remove("sidebar-open");
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      finishCloseSidebar();
+    } else {
+      hideSidebarTimer = setTimeout(finishCloseSidebar, 250);
+    }
+  }
+
+  if (sidebar) {
+    sidebar.addEventListener("transitionend", function (event) {
+      if (event.target === sidebar && event.propertyName === "transform") {
+        finishCloseSidebar();
+      }
+    });
   }
 
   if (openBtn) openBtn.addEventListener("click", openSidebar);
