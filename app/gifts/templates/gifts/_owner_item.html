@@ -5,9 +5,11 @@
     {% if item.price_text %}<p class="meta">{{ item.price_text|dollars }}</p>{% endif %}
     {% if item.tag %}<p class="meta">{{ item.tag }}</p>{% endif %}
   </div>
-  {% if item.url %}<p class="meta"><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Open link</a></p>{% endif %}
-  {% if item.added_by_id == person.id %}
-    <p class="meta"><a href="{% url 'edit_my_item' item.id %}">Edit</a></p>
+  {% if item.url or item.added_by_id == person.id %}
+    <div class="item-links">
+      {% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Open link</a>{% endif %}
+      {% if item.added_by_id == person.id %}<a href="{% url 'edit_my_item' item.id %}">Edit</a>{% endif %}
+    </div>
   {% endif %}
   {% if item.received_at %}
     <p class="meta">

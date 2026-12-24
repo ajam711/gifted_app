@@ -6,9 +6,11 @@
     {% if item.price_text %}<p class="meta">{{ item.price_text|dollars }}</p>{% endif %}
     {% if item.tag %}<p class="meta">{{ item.tag }}</p>{% endif %}
   </div>
-  {% if item.url %}<p class="meta"><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Open link</a></p>{% endif %}
-  {% if item.added_by_id == person.id %}
-    <p class="meta"><a href="{% url 'edit_their_item' item.id %}">Edit</a></p>
+  {% if item.url or item.added_by_id == person.id %}
+    <div class="item-links">
+      {% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Open link</a>{% endif %}
+      {% if item.added_by_id == person.id %}<a href="{% url 'edit_their_item' item.id %}">Edit</a>{% endif %}
+    </div>
   {% endif %}
   {% if item.giver_note %}<p class="note">Private note: {{ item.giver_note }}</p>{% endif %}
   {% if actions == "yours" %}<p class="claimed-chip"><span data-hide-in="forge">Claimed</span><span data-show-in="forge">Sealed by you</span></p>{% endif %}
@@ -45,7 +47,7 @@
           {% endif %}
         </form>
       </details>
-      <form method="post" action="{% url 'unclaim_item' item.id %}"
+      <form method="post" action="{% url 'unclaim_item' item.id %}" class="inline-form"
             hx-post="{% url 'unclaim_item' item.id %}"
             hx-target="main"
             hx-select="main"

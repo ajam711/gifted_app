@@ -455,12 +455,15 @@ h3 { font-size: 1.05rem; margin: 0 0 0.2rem; }
   margin: 0.85rem 0 0;
 }
 
-.react-actions .button { flex: 1 1 8rem; }
+.react-actions .button { flex: 1 1 8rem; padding-inline: 0.75rem; }
+.react-actions > .confirm { flex: 1 1 8rem; }
+.react-actions > .confirm > summary { width: 100%; }
 
 .inline-form { display: contents; }
 
 .confirm > summary { list-style: none; }
 .confirm > summary::-webkit-details-marker { display: none; }
+.react-actions > .confirm[open],
 .confirm[open] { flex-basis: 100%; }
 .confirm[open] > summary { opacity: 0.7; }
 
@@ -616,6 +619,7 @@ summary:focus-visible {
 .kept-row .button { margin-left: auto; min-width: 5.5rem; }
 
 .items { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.add-item + .items { margin-top: 0.9rem; }
 
 .item {
   background: var(--surface);
@@ -632,6 +636,14 @@ summary:focus-visible {
   margin: 0.15rem 0 0;
 }
 
+.item-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0.15rem 0 0;
+}
+
 .meta, .flag, .help, .optional, .empty, .note { color: var(--muted); }
 .optional { font-size: 0.85rem; }
 .meta { margin: 0.2rem 0 0; }
@@ -644,6 +656,7 @@ summary:focus-visible {
   min-width: 44px;
   min-height: 44px;
 }
+.item-links a { justify-content: flex-start; }
 .note {
   margin: 0.55rem 0 0;
   padding: 0.55rem 0.7rem;
