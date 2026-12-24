@@ -246,7 +246,11 @@ a { color: var(--accent); }
 
 .chip .icon,
 .nav-link .icon,
-.side-link .icon,
+.side-link .icon {
+  stroke: var(--icon-chip-ink);
+  color: var(--icon-chip-ink);
+}
+
 .menu-btn .icon,
 .icon-btn .icon {
   stroke: var(--icon-ink);
@@ -1786,8 +1790,12 @@ html[data-theme="forge"] .bottom-nav {
 }
 
 html[data-theme="forge"] .nav-link { color: #b7ad98; border-radius: 2px; }
-html[data-theme="forge"] .nav-link .icon { stroke: currentColor; }
+html[data-theme="forge"] .nav-link .icon { color: inherit; stroke: currentColor; }
 html[data-theme="forge"] .nav-link.is-active { background: transparent; color: var(--brass-light); }
+html[data-theme="forge"] .nav-link.is-active .icon {
+  background: var(--iron);
+  border-color: var(--brass-light);
+}
 
 html[data-theme="forge"] .item,
 html[data-theme="forge"] .door,
