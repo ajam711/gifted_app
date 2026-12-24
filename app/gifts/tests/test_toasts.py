@@ -33,9 +33,35 @@ class ToastCssTests(SimpleTestCase):
 
     def test_theme_rules_do_not_override_toast_status_backgrounds(self) -> None:
         css = _CSS.read_text()
+        # Themes frame toasts through --toast-border; no theme rule targets
+        # toasts, so none can override their status backgrounds.
+        self.assertEqual(_rules_matching(css, "] .messages li"), [])
+        base = _rules_matching(css, ".messages li")
+        frame = [
+            body
+            for selector, body in base
+            if selector == ".messages li" and "border" in body
+        ]
+        self.assertEqual(len(frame), 1)
+        self.assertIn("border: var(--toast-border);", frame[0])
         for theme in ("tactile", "retro", "postmark", "forge"):
-            rules = _rules_matching(css, f'html[data-theme="{theme}"] .messages li')
+            blocks = [
+                body
+                for selector, body in _rules_matching(
+                    css, f'html[data-theme="{theme}"]'
+                )
+                if selector.endswith(f'html[data-theme="{theme}"]')
+            ]
             with self.subTest(theme=theme):
-                self.assertTrue(rules, f"expected themed frame rule for {theme} toasts")
-                for _selector, body in rules:
-                    self.assertNotIn("background", body)
+                self.assertTrue(
+                    any("--toast-border: var(--card-border);" in b for b in blocks)
+                )
+        for selector, body in base:
+            if (
+                "error" in selector
+                or "warning" in selector
+                or selector == ".messages li"
+            ):
+                continue
+            with self.subTest(selector=selector):
+                self.assertNotIn("background", body)
