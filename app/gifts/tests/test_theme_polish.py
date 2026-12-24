@@ -19,7 +19,7 @@ class ThemePolishCssAndJsTests(SimpleTestCase):
         self.assertIn('<meta name="color-scheme" content="light dark">', base)
         dark_block = css.split('html[data-theme="dark"] {', 1)[1].split("}", 1)[0]
         self.assertIn("color-scheme: dark;", dark_block)
-        self.assertIn("--surface-soft: #222736;", dark_block)
+        self.assertIn("--surface-soft: #272a33;", dark_block)
         self.assertNotIn("--surface-soft: #1e1b4b;", dark_block)
 
     def test_swatch_dots_follow_theme_tokens(self) -> None:
@@ -31,9 +31,9 @@ class ThemePolishCssAndJsTests(SimpleTestCase):
                     css,
                 )
         dark_block = css.split('html[data-theme="dark"] {', 1)[1].split("}", 1)[0]
-        self.assertIn("--swatch-coral: #f0a090;", dark_block)
-        self.assertIn("--swatch-forest: #7dbaa8;", dark_block)
-        self.assertIn("--swatch-indigo: #818cf8;", dark_block)
+        self.assertIn("--swatch-coral: #ff9d8c;", dark_block)
+        self.assertIn("--swatch-forest: #86cbae;", dark_block)
+        self.assertIn("--swatch-indigo: #a3acfa;", dark_block)
 
     def test_deselecting_accent_clears_cookie(self) -> None:
         js = _JS.read_text()

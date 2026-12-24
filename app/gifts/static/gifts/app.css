@@ -51,46 +51,65 @@ html[data-theme="tactile"] {
 html[data-theme="dark"] {
   --mark: url("icons/peek/mark.svg");
   color-scheme: dark;
-  --canvas: #0f1117;
-  --surface: #181b24;
-  --surface-soft: #222736;
-  --line: #2a2f3d;
-  --ink: #f3f4f6;
-  --muted: #9ca3af;
-  --accent: #818cf8;
-  --accent-ink: #0f1117;
-  --accent-soft: #1e1b4b;
-  --accent-soft-ink: #c7d2fe;
-  --success-soft: #052e1c;
-  --success-ink: #6ee7b7;
-  --focus: #818cf8;
+  --canvas: #0b0c10;
+  --surface: #181a21;
+  --surface-soft: #272a33;
+  --line: #2c2f39;
+  --ink: #f2f3f7;
+  --muted: #a4a9b6;
+  --accent: #a3acfa;
+  --accent-ink: #11132a;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --accent-soft-ink: var(--ink);
+  --success-soft: var(--surface-soft);
+  --success-ink: var(--ink);
+  --focus: var(--accent);
   --error: #fca5a5;
   --error-tint: #3f1d1d;
-  --shadow: 0 12px 32px rgb(0 0 0 / 0.35);
-  --shadow-press: var(--shadow);
-  --radius-card: 14px;
-  --radius-btn: 10px;
+  --shadow: var(--edge), 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 28px -14px rgb(0 0 0 / 0.7);
+  --shadow-press: none;
+  --radius-card: 20px;
+  --radius-btn: 12px;
   --radius-chip: 12px;
   --border-width: 1px;
-  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font);
+  --font: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Sans", var(--font);
   --font-stamp: var(--font);
-  --icon-stroke: 1.75;
+  --icon-stroke: 1.6;
   --icon-linecap: round;
   --icon-linejoin: round;
   --icon-fill: none;
-  --icon-ink: var(--accent);
-  --icon-chip-bg: color-mix(in srgb, var(--accent) 24%, transparent);
-  --icon-chip-ink: var(--accent);
+  --icon-ink: var(--ink);
+  --icon-chip-bg: var(--surface-soft);
+  --icon-chip-ink: var(--ink);
   --icon-chip-radius: 12px;
-  --icon-chip-border: color-mix(in srgb, var(--accent) 38%, transparent);
-  --icon-chip-border-width: 1px;
-  --swatch-coral: #f0a090;
-  --swatch-terracotta: #e8a090;
-  --swatch-forest: #7dbaa8;
-  --swatch-indigo: #818cf8;
-  --swatch-slate: #94a3b8;
+  --icon-chip-border: transparent;
+  --icon-chip-border-width: 0px;
+  --swatch-coral: #ff9d8c;
+  --swatch-terracotta: #dc9468;
+  --swatch-forest: #86cbae;
+  --swatch-indigo: #a3acfa;
+  --swatch-slate: #b9c5d6;
   --nav-active-icon-bg: var(--icon-chip-bg);
+  --well: #0f1015;
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.075);
+  --icon-chip-shadow: var(--edge);
+  --card-border: 0;
+  --sidebar-edge: 0;
+  --confirm-bg: var(--well);
+  --control-shadow: inset 0 0 0 1px var(--line);
+  --icon-btn-shadow: none;
+  --button-weight: 600;
+  --button-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  --button-soft-bg: transparent;
+  --button-soft-ink: var(--muted);
+  --note-bg: var(--well);
+  --note-ink: var(--ink);
+  --badge-bg: var(--accent-soft);
+  --badge-ink: var(--accent);
+  --bar-bg: color-mix(in srgb, var(--canvas) 86%, transparent);
+  --bar-border: 0;
+  --bar-blur: blur(20px) saturate(1.4);
 }
 
 html[data-accent="coral"] { --accent: #e85d3f; --accent-ink: #ffffff; --accent-soft: #fde8e2; --accent-soft-ink: #9a3412; --focus: #e85d3f; }
@@ -99,18 +118,22 @@ html[data-accent="terracotta"] { --accent: #c2593b; --accent-ink: #ffffff; --acc
 html[data-accent="forest"] { --accent: #2f5d50; --accent-ink: #ffffff; --accent-soft: #e7f2ee; --accent-soft-ink: #1f4339; --focus: #2f5d50; }
 html[data-accent="slate"] { --accent: #475569; --accent-ink: #ffffff; --accent-soft: #f1f5f9; --accent-soft-ink: #334155; --focus: #475569; }
 
-html[data-theme="dark"][data-accent="indigo"] { --accent: #818cf8; --accent-ink: #0f1117; --accent-soft: #1e1b4b; --accent-soft-ink: #c7d2fe; --focus: #818cf8; }
-html[data-theme="dark"][data-accent="terracotta"] { --accent: #e8a090; --accent-ink: #0f1117; --accent-soft: #3f2420; --accent-soft-ink: #f3d2c8; --focus: #e8a090; }
-html[data-theme="dark"][data-accent="forest"] { --accent: #7dbaa8; --accent-ink: #0f1117; --accent-soft: #16352d; --accent-soft-ink: #c5e6db; --focus: #7dbaa8; }
-html[data-theme="dark"][data-accent="slate"] { --accent: #94a3b8; --accent-ink: #0f1117; --accent-soft: #1e293b; --accent-soft-ink: #e2e8f0; --focus: #94a3b8; }
-
-html[data-theme="dark"][data-accent="coral"] { --accent: #f0a090; --accent-ink: #0f1117; --accent-soft: #3f2420; --accent-soft-ink: #f3d2c8; --focus: #f0a090; }
+html[data-theme="dark"][data-accent="indigo"] { --accent: #a3acfa; --accent-ink: #11132a; }
+html[data-theme="dark"][data-accent="coral"] { --accent: #ff9d8c; --accent-ink: #2b0d08; }
+html[data-theme="dark"][data-accent="terracotta"] { --accent: #dc9468; --accent-ink: #261005; }
+html[data-theme="dark"][data-accent="forest"] { --accent: #86cbae; --accent-ink: #06231a; }
+html[data-theme="dark"][data-accent="slate"] { --accent: #b9c5d6; --accent-ink: #131a24; }
+html[data-theme="dark"][data-accent] {
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --accent-soft-ink: var(--ink);
+  --focus: var(--accent);
+}
 
 /* ------------------------------------------------------------------
    Component tokens. Cards, buttons, inputs, chips and badges read these
    instead of theme-specific selector lists, so a theme restyles them by
-   setting tokens in its own block. The defaults below are the flat look
-   (Dark uses them as they are). A token set to `initial` is opt-in: the
+   setting tokens in its own block. The defaults below are the flat look.
+   A token set to `initial` is opt-in: the
    rule that reads it falls back to its plain value.
    ------------------------------------------------------------------ */
 :root {
@@ -1451,6 +1474,149 @@ html[data-theme="tactile"] .side-link.is-active {
   border: var(--border-width) solid var(--line);
   box-shadow: var(--control-shadow);
 }
+
+/* ------------------------------------------------------------------
+   Dark: light comes from above. Depth is tone and a lit top edge, not
+   outlines, and the accent is kept for the main button, the open tab
+   and a gift the shopper claimed. Colors and frames come from the
+   tokens in its palette block above.
+   ------------------------------------------------------------------ */
+/* Type: larger and lighter, sentence case labels */
+html[data-theme="dark"] .wordmark { font-weight: 600; font-size: 1.2rem; }
+html[data-theme="dark"] h1 { font-weight: 500; font-size: 2.3rem; line-height: 1.1; letter-spacing: -0.035em; }
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.012em; }
+html[data-theme="dark"] h3 { font-size: 1.14rem; line-height: 1.3; }
+html[data-theme="dark"] .door-name { font-weight: 600; }
+html[data-theme="dark"] .group-title,
+html[data-theme="dark"] .sidebar h2,
+html[data-theme="dark"] .settings-block h2 {
+  font-family: var(--font);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-theme="dark"] .item-group,
+html[data-theme="dark"] .settings-preview,
+html[data-theme="dark"] .settings-block { margin-bottom: 2rem; }
+html[data-theme="dark"] .meta { font-variant-numeric: tabular-nums; }
+html[data-theme="dark"] .item-meta .meta + .meta::before { content: "·"; margin-right: 0.55rem; }
+
+/* Top bar and heading: no boxes */
+html[data-theme="dark"] .topbar { border-bottom: 0; background: color-mix(in srgb, var(--canvas) 95%, transparent); backdrop-filter: var(--bar-blur); }
+html[data-theme="dark"] .topbar-inner { gap: 0.15rem; }
+html[data-theme="dark"] .menu-btn,
+html[data-theme="dark"] .sidebar-head .icon-btn { border: 0; background: none; }
+html[data-theme="dark"] .menu-btn { margin-left: -0.7rem; }
+html[data-theme="dark"] .list-heading > span:first-child { display: none; }
+html[data-theme="dark"] .heading-row { margin: 0.6rem 0 1.6rem; }
+
+/* Cards */
+html[data-theme="dark"] .item { padding: 1.15rem 1.2rem 1.2rem; }
+html[data-theme="dark"] .door { padding: 1.2rem; }
+html[data-theme="dark"] .item-links a,
+html[data-theme="dark"] .crumb a { color: var(--ink); font-weight: 500; text-decoration-thickness: 1px; text-underline-offset: 0.28em; text-decoration-color: #5d6271; }
+html[data-theme="dark"] .note { padding: 0.7rem 0.85rem; margin-top: 0.35rem; }
+
+/* Buttons: one lit, the rest quiet */
+html[data-theme="dark"] .button { min-height: 46px; }
+html[data-theme="dark"] .button-quiet { background: var(--surface-soft); border: 0; box-shadow: var(--edge); }
+html[data-theme="dark"] .button-soft { box-shadow: none; white-space: nowrap; font-weight: 500; }
+html[data-theme="dark"] .react-actions { margin-top: 1rem; }
+html[data-theme="dark"] .item-links + .react-actions { margin-top: 0.55rem; }
+
+/* Fields sink into the page */
+html[data-theme="dark"] .rename input,
+html[data-theme="dark"] .add-item input,
+html[data-theme="dark"] .add-item textarea,
+html[data-theme="dark"] .add-item select,
+html[data-theme="dark"] .confirm-body input { border: 0; background: var(--well); min-height: 46px; }
+html[data-theme="dark"] ::placeholder { color: #8b909e; opacity: 1; }
+
+/* Folded lists are rows, not more cards */
+html[data-theme="dark"] .fold { background: none; box-shadow: none; border-radius: 0; margin: 0; border-top: 1px solid #22252d; }
+html[data-theme="dark"] .fold:not(:has(+ .fold)) { border-bottom: 1px solid #22252d; margin-bottom: 1.6rem; }
+html[data-theme="dark"] .fold > summary { min-height: 56px; padding: 0.7rem 0.1rem; font-weight: 500; }
+html[data-theme="dark"] .fold .fold-body { padding: 0.2rem 0 1.2rem; }
+html[data-theme="dark"] .fold .show-label { display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 500; }
+
+/* Claimed: the only card with its own light. data-claim is only on the
+   shopper's own claims, so the list owner never sees it. */
+html[data-theme="dark"] .item[data-claim="yours"] {
+  position: relative;
+  background:
+    radial-gradient(18rem 9rem at 100% 0, color-mix(in srgb, var(--accent) 22%, transparent), transparent) no-repeat,
+    var(--surface);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 60%, transparent), 0 14px 28px -14px rgb(0 0 0 / 0.7);
+}
+html[data-theme="dark"] .item[data-claim="yours"] h3 { padding-right: 6.2rem; }
+html[data-theme="dark"] .claimed-chip {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+html[data-theme="dark"] .claimed-chip::before {
+  content: "";
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm6.6 8.9-8 8.2-4.8-4.7 1.7-1.7 3.1 3 6.3-6.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm6.6 8.9-8 8.2-4.8-4.7 1.7-1.7 3.1 3 6.3-6.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Bottom bar: the open tab is lit from above */
+html[data-theme="dark"] .bottom-nav { padding-top: 0; box-shadow: inset 0 1px 0 #22252d; }
+html[data-theme="dark"] .nav-link,
+html[data-theme="dark"] .side-link { --icon-chip-bg: transparent; --icon-chip-shadow: none; --icon-chip-ink: currentColor; --nav-active-icon-bg: transparent; }
+html[data-theme="dark"] .nav-link { position: relative; min-height: 58px; gap: 0; border-radius: 0; font-size: 0.8rem; font-weight: 500; }
+html[data-theme="dark"] .nav-link.is-active {
+  color: var(--ink);
+  background: radial-gradient(4.2rem 2.6rem at 50% 0, color-mix(in srgb, var(--accent) 24%, transparent), transparent);
+}
+html[data-theme="dark"] .nav-link.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 2.4rem;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--accent);
+}
+
+/* Settings: one grouped list, and round color samples */
+html[data-theme="dark"] .theme-grid { gap: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+html[data-theme="dark"] .theme-option { min-height: 52px; padding: 0 1.2rem; border: 0; border-radius: 0; background: none; box-shadow: none; justify-content: space-between; }
+html[data-theme="dark"] .theme-option + .theme-option { box-shadow: inset 0 1px 0 #262932; }
+html[data-theme="dark"] .theme-option[aria-pressed="true"] { font-weight: 600; }
+html[data-theme="dark"] .theme-option[aria-pressed="true"]::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.85rem;
+  margin-right: 0.3rem;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(42deg);
+}
+html[data-theme="dark"] .swatches { grid-template-columns: repeat(auto-fit, minmax(4.1rem, 1fr)); gap: 0.5rem 0; padding: 1.05rem 0.3rem 0.85rem; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow); }
+html[data-theme="dark"] .swatch { flex-direction: column; gap: 0.55rem; padding: 0.25rem 0; border: 0; background: none; box-shadow: none; font-size: 0.84rem; color: var(--muted); }
+html[data-theme="dark"] .swatch-dot { width: 34px; height: 34px; border: 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4); }
+html[data-theme="dark"] .swatch[aria-pressed="true"] { color: var(--ink); background: none; box-shadow: none; }
+html[data-theme="dark"] .swatch[aria-pressed="true"] .swatch-dot { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Empty lists get a quiet place of their own */
+html[data-theme="dark"] .empty { margin: 0 0 1.5rem; padding: 2.2rem 1.2rem; border-radius: var(--radius-card); background: var(--well); box-shadow: inset 0 0 0 1px #1d2027; text-align: center; }
+html[data-theme="dark"] form + .empty { margin-top: 1.25rem; }
+html[data-theme="dark"] .confirm[open] > .button-soft { opacity: 1; color: var(--ink); }
 
 /* ------------------------------------------------------------------
    Theme-specific wording. An element with data-show-in only shows in

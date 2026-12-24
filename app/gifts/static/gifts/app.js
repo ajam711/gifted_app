@@ -7,7 +7,7 @@
   var THEME_COLORS = {
     swallowtail: "#6D1717",
     tactile: "#FFF8EC",
-    dark: "#0F1117",
+    dark: "#0B0C10",
     retro: "#F4ECD8",
     postmark: "#F4ECD8",
     forge: "#1B1916",
@@ -21,6 +21,7 @@
   };
   // Web fonts load only for the themes that need them.
   var THEME_FONTS = {
+    dark: "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Instrument+Sans:wght@400..700&display=swap",
     postmark: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap",
     forge: "https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap",
   };
