@@ -123,9 +123,17 @@ def _signed_in_home(request):
 
 @person_required
 def settings_page(request):
-    """Signed-in Appearance controls. Theme and accent stay in the browser."""
+    """Signed-in settings: appearance controls and self-rename."""
 
-    return render(request, "gifts/settings.html", {"person": request.person})
+    store = DjangoStore()
+    return render(
+        request,
+        "gifts/settings.html",
+        {
+            "person": request.person,
+            "can_rename_self": store.can_rename(request.person.id, request.person.id),
+        },
+    )
 
 
 @person_required
@@ -239,7 +247,6 @@ def _my_list_context(
         "person_names": _names(
             item.received_from_person_id for item in received
         ),
-        "can_rename_self": store.can_rename(request.person.id, request.person.id),
         "date_person_id": request.person.id,
         "important_dates": _date_rows(
             dates, edit_date_id=edit_date_id, edit_form=edit_form
@@ -374,12 +381,22 @@ def _their_list_context(
     from_them = _gifts_from(store, request.person.id, partner, kept_names)
     # ``?item=<id>`` after a claim / unclaim / give: briefly highlight that card.
     highlight = request.GET.get("item", "")
+    highlight_id = int(highlight) if highlight.isdigit() else None
     dates = store.important_dates(request.person.id, owner_id)
     return {
         "person": request.person,
         "partner": partner,
         "has_items": any(groups.values()),
-        "highlight": int(highlight) if highlight.isdigit() else None,
+        "highlight": highlight_id,
+        "disliked_open": any(
+            item.claim_released_at is not None or item.id == highlight_id
+            for item in groups["disliked"]
+        ),
+        "elsewhere_open": any(
+            item.claim_released_at is not None or item.id == highlight_id
+            for item in groups["elsewhere"]
+        ),
+        "given_open": any(item.id == highlight_id for item in groups["given"]),
         "names": _names(
             item.claimed_by_id for group in groups.values() for item in group
         ),
@@ -747,7 +764,7 @@ def rename_person(request, person_id: int):
 
 def _rename_redirect(store: DjangoStore, actor_id: int, person: Person):
     if person.id == actor_id:
-        return redirect("my_list")
+        return redirect("settings")
     return redirect(_shop_location(store, actor_id, person.id))
 
 

@@ -12,7 +12,15 @@
     <a class="button" href="{{ add_url }}">{% include "gifts/_icon.html" with name="plus" %} Suggest</a>
   </div>
   {% if can_rename %}
-    {% include "gifts/_rename_person.html" with person_id=partner.id field_id="rename-kept" label="Name" current_name=partner.name help="Gifts you already recorded keep the name from when you wrote them down. One tied to this person shows the old name beside the new one." %}
+    <details class="fold">
+      <summary>
+        <span>Rename {{ partner.name }}</span>
+        <span class="show-label">Show {% include "gifts/_icon.html" with name="chevron" %}</span>
+      </summary>
+      <div class="fold-body">
+        {% include "gifts/_rename_person.html" with person_id=partner.id field_id="rename-kept" label="Name" current_name=partner.name help="Gifts you already recorded keep the name from when you wrote them down. One tied to this person shows the old name beside the new one." %}
+      </div>
+    </details>
   {% endif %}
   {% if has_items %}
     {% if yours %}
@@ -56,34 +64,49 @@
       </section>
     {% endif %}
     {% if disliked %}
-      <section class="item-group" aria-labelledby="disliked-heading">
-        <h2 id="disliked-heading" class="group-title">Not for {{ partner.name }}</h2>
-        <ul class="items">
-          {% for item in disliked %}
-            <li>{% include "gifts/_shopper_item.html" with actions="" %}</li>
-          {% endfor %}
-        </ul>
-      </section>
+      <details class="fold"{% if disliked_open %} open{% endif %}>
+        <summary>
+          <span id="disliked-heading">Not for {{ partner.name }} ({{ disliked|length }})</span>
+          <span class="show-label">Show {% include "gifts/_icon.html" with name="chevron" %}</span>
+        </summary>
+        <div class="fold-body">
+          <ul class="items">
+            {% for item in disliked %}
+              <li>{% include "gifts/_shopper_item.html" with actions="" %}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </details>
     {% endif %}
     {% if elsewhere %}
-      <section class="item-group" aria-labelledby="elsewhere-heading">
-        <h2 id="elsewhere-heading" class="group-title">{{ partner.name }} already has</h2>
-        <ul class="items">
-          {% for item in elsewhere %}
-            <li>{% include "gifts/_shopper_item.html" with actions="elsewhere" %}</li>
-          {% endfor %}
-        </ul>
-      </section>
+      <details class="fold"{% if elsewhere_open %} open{% endif %}>
+        <summary>
+          <span id="elsewhere-heading">{{ partner.name }} already has ({{ elsewhere|length }})</span>
+          <span class="show-label">Show {% include "gifts/_icon.html" with name="chevron" %}</span>
+        </summary>
+        <div class="fold-body">
+          <ul class="items">
+            {% for item in elsewhere %}
+              <li>{% include "gifts/_shopper_item.html" with actions="elsewhere" %}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </details>
     {% endif %}
     {% if given %}
-      <section class="item-group" aria-labelledby="given-heading">
-        <h2 id="given-heading" class="group-title">Gifts given to {{ partner.name }}</h2>
-        <ul class="items">
-          {% for item in given %}
-            <li>{% include "gifts/_shopper_item.html" with actions="given" %}</li>
-          {% endfor %}
-        </ul>
-      </section>
+      <details class="fold"{% if given_open %} open{% endif %}>
+        <summary>
+          <span id="given-heading">Gifts given to {{ partner.name }} ({{ given|length }})</span>
+          <span class="show-label">Show {% include "gifts/_icon.html" with name="chevron" %}</span>
+        </summary>
+        <div class="fold-body">
+          <ul class="items">
+            {% for item in given %}
+              <li>{% include "gifts/_shopper_item.html" with actions="given" %}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </details>
     {% endif %}
   {% else %}
     <p class="empty">Nothing here yet.</p>
