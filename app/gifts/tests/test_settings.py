@@ -46,7 +46,7 @@ class SettingsPageTests(TestCase):
             response,
             '<button type="button" class="theme-option" data-theme-option="retro" aria-pressed="false">Retro</button>',
         )
-        self.assertEqual(response.content.decode().count("data-theme-option="), 6)
+        self.assertEqual(response.content.decode().count("data-theme-option="), 7)
         self.assertNotContains(response, "Warm Editorial Stationery")
         self.assertNotContains(response, "Clean &amp; modern")
         self.assertNotContains(response, "Warm &amp; cozy")

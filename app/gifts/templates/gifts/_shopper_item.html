@@ -13,7 +13,7 @@
     </div>
   {% endif %}
   {% if item.giver_note %}<p class="note">Private note: {{ item.giver_note }}</p>{% endif %}
-  {% if actions == "yours" %}<p class="claimed-chip"><span data-hide-in="forge">Claimed</span><span data-show-in="forge">Sealed by you</span></p>{% endif %}
+  {% if actions == "yours" %}<p class="claimed-chip"><span data-hide-in="forge christmas">Claimed</span><span data-show-in="forge">Sealed by you</span><span data-show-in="christmas">Wrapped by you</span></p>{% endif %}
   {% if item.claim_released_at and item.received_at and not item.given_at %}
     <p class="notice">{{ partner.name }} got this from someone else after you claimed it, so your claim was released.</p>
   {% elif item.claim_released_at and item.reaction == "disliked" %}
@@ -26,7 +26,7 @@
           hx-select="main"
           hx-swap="outerHTML">
       {% csrf_token %}
-      <button type="submit" class="button">{% include "gifts/_icon.html" with name="gift" %} <span data-hide-in="forge postmark">Claim gift</span><span data-show-in="forge">Seal it</span><span data-show-in="postmark">Stamp it</span></button>
+      <button type="submit" class="button">{% include "gifts/_icon.html" with name="gift" %} <span data-hide-in="forge postmark christmas">Claim gift</span><span data-show-in="forge">Seal it</span><span data-show-in="postmark">Stamp it</span><span data-show-in="christmas">Wrap it</span></button>
     </form>
   {% elif actions == "yours" %}
     <div class="react-actions">
@@ -53,7 +53,7 @@
             hx-select="main"
             hx-swap="outerHTML">
         {% csrf_token %}
-        <button type="submit" class="button button-quiet">{% include "gifts/_icon.html" with name="close" %} <span data-hide-in="forge">Unclaim</span><span data-show-in="forge">Break seal</span></button>
+        <button type="submit" class="button button-quiet">{% include "gifts/_icon.html" with name="close" %} <span data-hide-in="forge christmas">Unclaim</span><span data-show-in="forge">Break seal</span><span data-show-in="christmas">Unwrap</span></button>
       </form>
     </div>
   {% elif actions == "others" %}

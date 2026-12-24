@@ -157,7 +157,7 @@ class ClaimMarkSecrecyTests(TestCase):
         self.assertIn('<span data-show-in="postmark">Mark sent</span>', body)
         self.assertIn('<span data-show-in="forge">Seal it</span>', body)
         self.assertIn('<span data-show-in="postmark">Stamp it</span>', body)
-        self.assertIn('<span data-hide-in="forge postmark">Claim gift</span>', body)
+        self.assertIn('<span data-hide-in="forge postmark christmas">Claim gift</span>', body)
 
     def test_owner_pages_carry_no_mark_or_claim_wording(self) -> None:
         for path in ("/my-list/", "/"):
