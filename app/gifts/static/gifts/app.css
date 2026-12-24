@@ -41,44 +41,6 @@ html[data-theme="tactile"] {
   --claimed: #3c8d6b;
 }
 
-html[data-theme="editorial"] {
-  --canvas: #f6f1e7;
-  --surface: #fcf9f2;
-  --surface-soft: #efe7d8;
-  --line: #d9cebc;
-  --ink: #1f1b16;
-  --muted: #6e6355;
-  --accent: #1e4d3b;
-  --accent-ink: #fcf9f2;
-  --accent-soft: #e4efe8;
-  --accent-soft-ink: #1e4d3b;
-  --success-soft: #e4efe8;
-  --success-ink: #1e4d3b;
-  --focus: #1e4d3b;
-  --error: #9a3412;
-  --error-tint: #f6e4dc;
-  --shadow: none;
-  --shadow-press: none;
-  --radius-card: 8px;
-  --radius-btn: 6px;
-  --radius-chip: 6px;
-  --border-width: 1px;
-  --font: system-ui, -apple-system, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
-  --font-stamp: var(--font);
-  --icon-stroke: 1.75;
-  --icon-linecap: round;
-  --icon-linejoin: round;
-  --icon-fill: none;
-  --icon-ink: #1e4d3b;
-  --icon-chip-bg: #efe7d8;
-  --icon-chip-ink: #1e4d3b;
-  --icon-chip-radius: 6px;
-  --icon-chip-border: transparent;
-  --icon-chip-border-width: 0px;
-  --eyebrow: #b85334;
-}
-
 html[data-theme="dark"] {
   --canvas: #0f1117;
   --surface: #181b24;
@@ -128,46 +90,6 @@ html[data-theme="dark"][data-accent="forest"] { --accent: #7dbaa8; --accent-ink:
 html[data-theme="dark"][data-accent="slate"] { --accent: #94a3b8; --accent-ink: #0f1117; --accent-soft: #1e293b; --accent-soft-ink: #e2e8f0; --focus: #94a3b8; }
 
 html[data-theme="dark"][data-accent="coral"] { --accent: #f0a090; --accent-ink: #0f1117; --accent-soft: #3f2420; --accent-soft-ink: #f3d2c8; --focus: #f0a090; }
-
-html[data-theme="editorial"][data-accent="coral"] {
-  --accent: #e85d3f;
-  --accent-ink: #fcf9f2;
-  --accent-soft: #f6e4dc;
-  --accent-soft-ink: #9a3412;
-  --focus: #e85d3f;
-}
-
-html[data-theme="editorial"][data-accent="indigo"] {
-  --accent: #4f46e5;
-  --accent-ink: #fcf9f2;
-  --accent-soft: #eceaf8;
-  --accent-soft-ink: #3730a3;
-  --focus: #4f46e5;
-}
-
-html[data-theme="editorial"][data-accent="terracotta"] {
-  --accent: #b85334;
-  --accent-ink: #fcf9f2;
-  --accent-soft: #f6e4dc;
-  --accent-soft-ink: #9a3412;
-  --focus: #b85334;
-}
-
-html[data-theme="editorial"][data-accent="forest"] {
-  --accent: #1e4d3b;
-  --accent-ink: #fcf9f2;
-  --accent-soft: #e4efe8;
-  --accent-soft-ink: #1e4d3b;
-  --focus: #1e4d3b;
-}
-
-html[data-theme="editorial"][data-accent="slate"] {
-  --accent: #475569;
-  --accent-ink: #fcf9f2;
-  --accent-soft: #efe7d8;
-  --accent-soft-ink: #334155;
-  --focus: #475569;
-}
 
 html[data-theme="tactile"][data-accent="coral"] {
   --accent: #e85d3f;
@@ -1195,13 +1117,6 @@ html[data-theme="tactile"] .icon {
   fill: none;
 }
 
-html[data-theme="editorial"] .icon {
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-}
-
 html[data-theme="dark"] .icon {
   stroke-width: 1.75;
   stroke-linecap: round;
@@ -1217,14 +1132,6 @@ html[data-theme="tactile"] .side-link .icon {
   border: 2px solid #1a1917;
   color: #1a1917;
   box-shadow: 2px 2px 0 #1a1917;
-}
-
-html[data-theme="editorial"] .chip,
-html[data-theme="editorial"] .nav-link .icon,
-html[data-theme="editorial"] .side-link .icon {
-  border-radius: 6px;
-  background: #efe7d8;
-  color: #1e4d3b;
 }
 
 html[data-theme="dark"] .chip,
@@ -1571,115 +1478,4 @@ html[data-theme="tactile"] .note {
 
 html[data-theme="tactile"] .side-link:hover {
   background: #fff3d6;
-}
-
-/* Warm Editorial Stationery: paper, hairlines, serif display. */
-html[data-theme="editorial"] h1,
-html[data-theme="editorial"] h2,
-html[data-theme="editorial"] h3,
-html[data-theme="editorial"] .door-name,
-html[data-theme="editorial"] .wordmark {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-html[data-theme="editorial"] .group-title,
-html[data-theme="editorial"] .door-kicker,
-html[data-theme="editorial"] .welcome,
-html[data-theme="editorial"] .settings-block h2,
-html[data-theme="editorial"] .sidebar h2,
-html[data-theme="editorial"] .landing-beta,
-html[data-theme="editorial"] .landing-stamp {
-  font-variant: all-small-caps;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #b85334;
-}
-
-html[data-theme="editorial"] .door,
-html[data-theme="editorial"] .keep,
-html[data-theme="editorial"] .fold,
-html[data-theme="editorial"] .confirm-body,
-html[data-theme="editorial"] .landing-preview .item,
-html[data-theme="editorial"] .landing-steps li,
-html[data-theme="editorial"] .messages li,
-html[data-theme="editorial"] .sidebar {
-  border: 1px solid #d9cebc;
-  border-radius: 8px;
-  box-shadow: none;
-  background: #fcf9f2;
-}
-
-html[data-theme="editorial"] .items {
-  gap: 0;
-  background: #fcf9f2;
-  border: 1px solid #d9cebc;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-html[data-theme="editorial"] .item {
-  border: 0;
-  border-bottom: 1px solid #d9cebc;
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-}
-
-html[data-theme="editorial"] .items li:last-child .item {
-  border-bottom: 0;
-}
-
-html[data-theme="editorial"] .button,
-html[data-theme="editorial"] .button-quiet,
-html[data-theme="editorial"] .menu-btn,
-html[data-theme="editorial"] .icon-btn,
-html[data-theme="editorial"] .theme-option,
-html[data-theme="editorial"] .swatch {
-  box-shadow: none;
-  border-radius: 6px;
-}
-
-html[data-theme="editorial"] .button {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border: 1px solid var(--accent);
-}
-
-html[data-theme="editorial"] .button-quiet {
-  background: #fcf9f2;
-  color: #1f1b16;
-  border: 1px solid #d9cebc;
-}
-
-html[data-theme="editorial"] .theme-option[aria-pressed="true"],
-html[data-theme="editorial"] .swatch[aria-pressed="true"] {
-  border-color: #1e4d3b;
-  background: #efe7d8;
-  box-shadow: none;
-}
-
-html[data-theme="editorial"] .topbar,
-html[data-theme="editorial"] .bottom-nav,
-html[data-theme="editorial"] .landing-footer {
-  border-color: #d9cebc;
-  background: #f6f1e7;
-  backdrop-filter: none;
-}
-
-html[data-theme="editorial"] .step-stamp {
-  box-shadow: none;
-  border-width: 1px;
-  border-color: #d9cebc;
-}
-
-html[data-theme="editorial"] .claimed-chip {
-  background: #e4efe8;
-  color: #1e4d3b;
-  border-radius: 6px;
-}
-
-html[data-theme="editorial"] .side-link:hover {
-  background: #efe7d8;
 }
