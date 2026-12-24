@@ -28,7 +28,8 @@ lowercase in branch names.
 ## 3. Setup and checks
 - Install: `python3 -m venv .venv` then `.venv/bin/python -m pip install -r requirements.txt`
 - Run tests: domain tests `.venv/bin/python -m unittest discover -s domain/tests -t . -v`; Django `gifts` tests `.venv/bin/python app/manage.py test gifts`. Run them all with `.venv/bin/python -m unittest discover -s domain/tests -t . -v && .venv/bin/python app/manage.py test gifts`
-- Lint and format: None configured
+- Lint and format: `ruff check .` (configured in `ruff.toml`); also `python app/manage.py check` and `python app/manage.py makemigrations --check --dry-run`.
+- UI/CSS/template changes: take a quick `390px` mobile screenshot and inspect it before opening the PR, or note in `How tested` if the environment has no browser.
 
 Run tests and lint before you open or update a PR. If they fail and you can't fix
 them within your task, say so in the PR.
@@ -41,7 +42,7 @@ them within your task, say so in the PR.
 - A PR targets `main`. If it truly has to build on another open PR, say so in the first line of the description ('Stacked on #N, merge after it'), and before it is merged it must be retargeted to `main`. Merging a stacked PR into another PR's branch does not ship it.
 
 ## 4a. Deploys and data (this repo)
-- Every merge to `main` deploys straight to production on Railway (https://giftedapp-production.up.railway.app). There is no staging. Treat merging as shipping.
+- Every merge to `main` deploys straight to production on Railway (https://getgiftedapp.com). There is no staging. Treat merging as shipping.
 - Production data is a SQLite database on a Railway volume. Any PR that adds or changes a migration must say so at the top of the PR description and list the migration files, so Z can back up the database before merging.
 - Migrations must be additive where possible; a migration that drops or rewrites existing data goes on the ask-first list.
 
