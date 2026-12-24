@@ -111,7 +111,7 @@ class ClaimMarkSecrecyTests(TestCase):
     def test_shopper_sees_mark_and_themed_wording_on_own_claim(self) -> None:
         body = self.shopper.get("/their-list/").content.decode()
         self.assertEqual(body.count('class="claim-mark"'), 1)
-        self.assertIn("item-claimed", body)
+        self.assertIn('data-claim="yours"', body)
         self.assertIn('<span data-show-in="forge">Sealed by you</span>', body)
         self.assertIn('<span data-show-in="forge">Break seal</span>', body)
         self.assertIn('<span data-show-in="postmark">Mark sent</span>', body)
@@ -124,7 +124,7 @@ class ClaimMarkSecrecyTests(TestCase):
             with self.subTest(path=path):
                 body = self.owner.get(path).content.decode()
                 self.assertNotIn("claim-mark", body)
-                self.assertNotIn("item-claimed", body)
+                self.assertNotIn("data-claim", body)
                 self.assertNotIn("Sealed by you", body)
                 self.assertNotIn("Break seal", body)
                 self.assertNotIn("Claimed<br>by you", body)

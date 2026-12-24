@@ -1,5 +1,5 @@
 {% load gift_tags money %}
-<article class="item{% if item.id == highlight %} item-flash{% endif %}{% if actions == "yours" %} item-claimed{% endif %}" id="item-{{ item.id }}">
+<article class="item{% if item.id == highlight %} item-flash{% endif %}" id="item-{{ item.id }}"{% if actions == "yours" %} data-claim="yours"{% endif %}>
   {% if actions == "yours" %}{% include "gifts/_claim_mark.html" %}{% endif %}
   <h3>{{ item.name }}</h3>
   <div class="item-meta">
