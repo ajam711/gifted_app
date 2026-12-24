@@ -103,6 +103,20 @@ class ThemeCssTests(TestCase):
             if any(s.strip().endswith(".fold summary") for s in selectors.split(",")):
                 self.assertNotIn("border", declarations)
 
+    def test_forge_section_headings_are_large_and_not_in_capitals(self) -> None:
+        # Blackletter is hard to read when it is small or set in capitals.
+        css = _CSS.read_text()
+        rule = re.search(
+            r'html\[data-theme="forge"\] '
+            r":is\(\.group-title, \.settings-block h2, \.sidebar h2, \.keep h2\) "
+            r"\{([^}]*)\}",
+            css,
+        )
+        self.assertIsNotNone(rule)
+        self.assertIn("text-transform: none;", rule.group(1))
+        size = re.search(r"font-size: ([\d.]+)rem;", rule.group(1))
+        self.assertGreaterEqual(float(size.group(1)), 1.4)
+
     def test_forge_icons_use_contrasting_chip_and_nav_colors(self) -> None:
         css = _CSS.read_text()
         self.assertIn(

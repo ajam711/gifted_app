@@ -1819,6 +1819,7 @@ html[data-theme="postmark"] .claim-mark-emblem { display: none; }
    everything else, square buttons, and a wax-seal claim.
    ------------------------------------------------------------------ */
 html[data-theme="forge"] {
+  --label-size: 0.95rem;
   --mark: url("icons/sealed/mark.svg");
   --canvas: #ede3cc;
   --surface: #f6eedb;
@@ -1903,8 +1904,24 @@ html[data-theme="forge"] .sidebar-head strong {
 }
 
 html[data-theme="forge"] h1 { font-size: 2.2rem; line-height: 1.05; }
-html[data-theme="forge"] h3 { font-size: 1.3rem; line-height: 1.1; }
+html[data-theme="forge"] h3 { font-size: 1.35rem; line-height: 1.15; }
 html[data-theme="forge"] .wordmark { font-size: 1.6rem; color: #ede3cc; }
+html[data-theme="forge"] .door-name { font-size: 1.4rem; line-height: 1.15; }
+html[data-theme="forge"] .sidebar-head strong { font-size: 1.6rem; }
+
+/* Alegreya Sans draws small for its size, so the quieter text runs a step
+   larger here than in the other themes. */
+html[data-theme="forge"] :is(.help, .optional, .show-label, .door-kicker) { font-size: 1rem; }
+html[data-theme="forge"] :is(.welcome, .door-copy, .crumb) { font-size: 1.05rem; }
+html[data-theme="forge"] .fold > summary { font-size: 1.1rem; }
+
+/* Room for the larger text on a narrow phone: a long date label drops
+   under the name instead of squeezing it, and icon squares keep their shape. */
+html[data-theme="forge"] .door-head { flex-wrap: wrap; }
+html[data-theme="forge"] .door-head > div { flex: 1 1 6rem; }
+html[data-theme="forge"] .door-head .badge { margin-left: 0; }
+html[data-theme="forge"] .kept-row .door-name { overflow-wrap: anywhere; }
+html[data-theme="forge"] .chip { flex: none; }
 
 /* Iron chrome with a brass rule, top and bottom (the bottom bar comes
    from the --bar-* tokens). */
@@ -1924,7 +1941,7 @@ html[data-theme="forge"] .topbar .menu-btn {
 
 html[data-theme="forge"] .topbar .menu-btn .icon { stroke: var(--brass-light); color: var(--brass-light); }
 
-html[data-theme="forge"] .nav-link { color: #b7ad98; border-radius: 2px; }
+html[data-theme="forge"] .nav-link { color: #b7ad98; border-radius: 2px; font-size: 0.95rem; }
 html[data-theme="forge"] .nav-link .icon { color: inherit; stroke: currentColor; }
 html[data-theme="forge"] .nav-link.is-active { background: transparent; color: var(--brass-light); }
 html[data-theme="forge"] .nav-link.is-active .icon {
@@ -1940,14 +1957,20 @@ html[data-theme="forge"] .side-link.is-active {
 
 html[data-theme="forge"] .item { position: relative; }
 
-html[data-theme="forge"] .group-title,
-html[data-theme="forge"] .door-kicker {
+/* Section headings: large and in sentence case, because blackletter is
+   hard to read when it is small or set in capitals. */
+html[data-theme="forge"] :is(.group-title, .settings-block h2, .sidebar h2, .keep h2) {
+  font-size: 1.55rem;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+html[data-theme="forge"] .group-title {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.14em;
-  color: var(--muted);
 }
 
 html[data-theme="forge"] .group-title::after {
