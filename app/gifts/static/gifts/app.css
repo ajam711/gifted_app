@@ -1671,7 +1671,7 @@ html[data-theme="postmark"] .swatch[aria-pressed="true"] {
 html[data-theme="postmark"] .fold summary { border-top: 0; }
 
 /* The claim: a red double-ringed rubber stamp, shopper's view only. */
-html[data-theme="postmark"] .item[data-claim="yours"] h3 { padding-right: 5rem; }
+html[data-theme="postmark"] .item[data-claim="yours"] h3 { padding-right: 6.2rem; }
 
 html[data-theme="postmark"] .claim-mark {
   position: absolute;
@@ -1876,7 +1876,7 @@ html[data-theme="forge"] .claimed-chip {
 /* The claim: a wax seal pressed onto the corner of the card, with a
    cream gift-box emblem so it reads at a glance. Shopper's view only. */
 html[data-theme="forge"] .item[data-claim="yours"] { margin-top: 0.9rem; }
-html[data-theme="forge"] .item[data-claim="yours"] h3 { padding-right: 4.2rem; }
+html[data-theme="forge"] .item[data-claim="yours"] h3 { padding-right: 5.4rem; }
 
 html[data-theme="forge"] .claim-mark {
   position: absolute;
