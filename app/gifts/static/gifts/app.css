@@ -1566,10 +1566,6 @@ html[data-theme="postmark"] .claimed-chip {
   text-transform: uppercase;
 }
 
-/* This also drops the top border of any button-style summary inside a
-   fold, such as "Got it elsewhere". Kept as it was; see issue 44. */
-html[data-theme="postmark"] .fold summary { border-top: 0; }
-
 /* Airmail stripe across the top of the bar. */
 html[data-theme="postmark"] .topbar {
   padding-top: calc(0.7rem + 8px + env(safe-area-inset-top));

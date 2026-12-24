@@ -5,6 +5,7 @@ shopper's own claim mark. It must appear only on the shopper's view of
 their own claims, never anywhere on the list owner's pages.
 """
 
+import re
 from pathlib import Path
 
 from django.test import Client, TestCase
@@ -93,6 +94,14 @@ class ThemeCssTests(TestCase):
         self.assertIn("[data-show-in] { display: none; }", css)
         self.assertIn('html[data-theme="forge"] .claim-mark {', css)
         self.assertIn('html[data-theme="postmark"] .claim-mark {', css)
+
+    def test_no_rule_strips_borders_from_buttons_inside_folds(self) -> None:
+        # Buttons such as "Got it elsewhere" are <summary> elements inside a
+        # fold, so a border reset on ".fold summary" cuts their outline.
+        css = _CSS.read_text()
+        for selectors, declarations in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+            if any(s.strip().endswith(".fold summary") for s in selectors.split(",")):
+                self.assertNotIn("border", declarations)
 
     def test_forge_icons_use_contrasting_chip_and_nav_colors(self) -> None:
         css = _CSS.read_text()
