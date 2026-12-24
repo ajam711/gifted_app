@@ -64,15 +64,17 @@ Every night after 08:00 UTC the running app copies its database, checks the copy
 
 It is off until these variables are set on the Railway service. Never commit them or paste them anywhere else.
 
-| Variable | Backblaze B2 | Railway bucket |
-| --- | --- | --- |
-| `BACKUP_S3_ENDPOINT` | the bucket's Endpoint, `s3.<region>.backblazeb2.com` | the bucket's endpoint |
-| `BACKUP_S3_REGION` | the `<region>` part of it | leave out |
-| `BACKUP_S3_BUCKET` | the bucket's name, with no periods in it | the bucket's name |
-| `BACKUP_S3_KEY_ID` | the application key's keyID | the access key ID |
-| `BACKUP_S3_SECRET` | the application key | the secret access key |
+Any S3-compatible service works, by changing only these settings:
 
-The bucket must be **private**: a copy holds everyone's lists and secret claims. On Backblaze, make the application key **Write Only** and limit it to this one bucket, and set the bucket's lifecycle to keep prior versions for 30 days.
+| Variable | Backblaze B2 | Cloudflare R2 | Railway bucket |
+| --- | --- | --- | --- |
+| `BACKUP_S3_ENDPOINT` | the bucket's Endpoint, `s3.<region>.backblazeb2.com` | `https://<account id>.r2.cloudflarestorage.com` | the bucket's endpoint |
+| `BACKUP_S3_REGION` | the `<region>` part of it | leave out | leave out |
+| `BACKUP_S3_BUCKET` | the bucket's name, with no periods in it | the bucket's name | the bucket's name |
+| `BACKUP_S3_KEY_ID` | the application key's keyID | the API token's Access Key ID | the access key ID |
+| `BACKUP_S3_SECRET` | the application key | the API token's Secret Access Key | the secret access key |
+
+The bucket must be **private**: a copy holds everyone's lists and secret claims. Limit the key to this one bucket. On Backblaze, make it **Write Only** and set the bucket's lifecycle to keep prior versions for 30 days. On Cloudflare the narrowest key that can upload is **Object Read & Write**.
 
 The first copy is made as soon as the app starts with the variables set. The Railway log then shows `Backup saved: …, integrity ok.` A line that starts with `Backup problem` means a copy failed.
 

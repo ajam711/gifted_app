@@ -14,7 +14,7 @@
 **Consequences.**
 - Up to a day of changes can be lost, never more than that if the copies are running.
 - A failed copy is retried every hour and leaves a `Backup problem` line in Railway's log. Nobody is told unless something reads that log.
-- With a write-only key, someone who got into the app could not read or list old copies.
+- With a write-only key (Backblaze offers one, Cloudflare and Railway don't), someone who got into the app could not read or list old copies.
 - Whoever can open the bucket can read everything in the database, secret claims included.
 
 Quark

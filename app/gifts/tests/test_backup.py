@@ -237,6 +237,42 @@ class PrivacyTests(BackupTestCase):
             for private in (SECRET, "made-up-key-id", "scarf", "Bea"):
                 self.assertNotIn(private, text)
 
+    def test_any_s3_compatible_service_by_settings_alone(self) -> None:
+        for endpoint, region, host, signed_for in (
+            (
+                "s3.us-east-005.backblazeb2.com",
+                "us-east-005",
+                "made-up-bucket.s3.us-east-005.backblazeb2.com",
+                "us-east-005",
+            ),
+            (
+                "https://abc123.r2.cloudflarestorage.com/made-up-bucket",
+                "",
+                "made-up-bucket.abc123.r2.cloudflarestorage.com",
+                "auto",
+            ),
+            (
+                "https://t3.storageapi.dev",
+                "",
+                "made-up-bucket.t3.storageapi.dev",
+                "auto",
+            ),
+        ):
+            with (
+                self.subTest(endpoint),
+                mock.patch("http.client.HTTPSConnection") as connection,
+            ):
+                connection.return_value.getresponse.return_value.status = 200
+                self.env["BACKUP_S3_ENDPOINT"] = endpoint
+                self.env["BACKUP_S3_REGION"] = region
+                self.run_backup(only_if_due=False)
+
+                self.assertEqual(connection.call_args.args, (host,))
+                method, path = connection.return_value.request.call_args_list[0].args
+                headers = connection.return_value.request.call_args.kwargs["headers"]
+                self.assertEqual((method, path), ("PUT", "/daily/24.sqlite3.gz"))
+                self.assertIn(f"/20261224/{signed_for}/s3/", headers["authorization"])
+
     def test_only_https_buckets(self) -> None:
         self.env["BACKUP_S3_ENDPOINT"] = "http://bucket.example.com"
         with self.assertRaisesRegex(backup.BackupError, "https"):
