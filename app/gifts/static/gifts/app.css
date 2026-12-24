@@ -278,12 +278,18 @@ a { color: var(--accent); }
   position: sticky;
   top: 0;
   z-index: 20;
+  padding: calc(0.7rem + env(safe-area-inset-top)) 0 0.7rem;
+  background: var(--canvas);
+  border-bottom: var(--border-width) solid var(--line);
+}
+
+.topbar-inner {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: calc(0.7rem + env(safe-area-inset-top)) 1rem 0.7rem;
-  background: var(--canvas);
-  border-bottom: var(--border-width) solid var(--line);
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 0 1rem;
 }
 
 .menu-btn,
@@ -864,6 +870,12 @@ summary:focus-visible {
 
 .side-link:hover { background: var(--accent-soft); }
 
+.side-link.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+  font-weight: 700;
+}
+
 .side-disabled {
   color: var(--muted);
   cursor: not-allowed;
@@ -928,13 +940,19 @@ summary:focus-visible {
   right: 0;
   bottom: 0;
   z-index: 25;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.25rem;
-  padding: 0.4rem 0.6rem calc(0.45rem + env(safe-area-inset-bottom));
+  padding: 0.4rem 0 calc(0.45rem + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   border-top: var(--border-width) solid var(--line);
   backdrop-filter: blur(14px);
+}
+
+.bottom-nav-inner {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 0 0.6rem;
 }
 
 .nav-link {
@@ -985,7 +1003,8 @@ body.sidebar-open { overflow: hidden; }
   main { padding-top: 1rem; }
 }
 
-main:has(.landing-hero) {
+main:has(.landing-hero),
+body:has(.landing-hero) .topbar-inner {
   max-width: 56rem;
 }
 
@@ -1373,6 +1392,19 @@ html[data-theme="retro"] .side-link:hover {
   background: var(--surface-soft);
 }
 
+html[data-theme="retro"] .side-link.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid #1f1a14;
+  box-shadow: 2px 2px 0 #1f1a14;
+}
+
+html[data-theme="retro"] .side-link.is-active .icon {
+  background: var(--accent-ink);
+  color: var(--accent);
+  stroke: var(--accent);
+}
+
 /* Playful Tactile: ink borders, hard offset shadows, stamped labels. */
 html[data-theme="tactile"] h1,
 html[data-theme="tactile"] h2,
@@ -1529,6 +1561,13 @@ html[data-theme="tactile"] .side-link:hover {
   background: #fff3d6;
 }
 
+html[data-theme="tactile"] .side-link.is-active {
+  background: #f4c44e;
+  color: #1a1917;
+  border: 2px solid #1a1917;
+  box-shadow: 2px 2px 0 #1a1917;
+}
+
 /* ------------------------------------------------------------------
    Theme-specific wording. An element with data-show-in only shows in
    the listed themes; one with data-hide-in hides in them. Used for the
@@ -1655,6 +1694,12 @@ html[data-theme="postmark"] .bottom-nav {
 html[data-theme="postmark"] .nav-link.is-active {
   background: transparent;
   color: var(--accent);
+}
+
+html[data-theme="postmark"] .side-link.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+  border: 2px solid #1f1a14;
 }
 
 html[data-theme="postmark"] .messages {
@@ -1859,6 +1904,12 @@ html[data-theme="forge"] .nav-link.is-active { background: transparent; color: v
 html[data-theme="forge"] .nav-link.is-active .icon {
   background: var(--iron);
   border-color: var(--brass-light);
+}
+
+html[data-theme="forge"] .side-link.is-active {
+  background: var(--iron);
+  color: var(--brass-light);
+  border: 2px solid var(--brass);
 }
 
 html[data-theme="forge"] .item,
