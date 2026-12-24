@@ -49,7 +49,7 @@ class ThemePickerTests(TestCase):
             response,
             '<button type="button" class="theme-option" data-theme-option="forge" aria-pressed="false">Forge &amp; Seal</button>',
         )
-        for theme in ("tactile", "editorial", "dark", "retro"):
+        for theme in ("tactile", "dark", "retro"):
             with self.subTest(theme=theme):
                 self.assertContains(response, f'data-theme-option="{theme}"')
 

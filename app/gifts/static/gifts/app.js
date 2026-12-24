@@ -3,7 +3,6 @@
   var ACCENT_KEY = "gifted-accent";
   var THEME_COLORS = {
     tactile: "#FFF8EC",
-    editorial: "#F6F1E7",
     dark: "#0F1117",
     retro: "#F4ECD8",
     postmark: "#F4ECD8",
