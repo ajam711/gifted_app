@@ -94,6 +94,23 @@ class ThemeCssTests(TestCase):
         self.assertIn('html[data-theme="forge"] .claim-mark {', css)
         self.assertIn('html[data-theme="postmark"] .claim-mark {', css)
 
+    def test_forge_icons_use_contrasting_chip_and_nav_colors(self) -> None:
+        css = _CSS.read_text()
+        self.assertIn(
+            ".chip .icon,\n.nav-link .icon,\n.side-link .icon {\n"
+            "  stroke: var(--icon-chip-ink);\n  color: var(--icon-chip-ink);\n}",
+            css,
+        )
+        self.assertIn(
+            'html[data-theme="forge"] .nav-link .icon { color: inherit; stroke: currentColor; }',
+            css,
+        )
+        self.assertIn(
+            'html[data-theme="forge"] .nav-link.is-active .icon {\n'
+            "  background: var(--iron);\n  border-color: var(--brass-light);\n}",
+            css,
+        )
+
 
 class ClaimMarkSecrecyTests(TestCase):
     def setUp(self) -> None:
