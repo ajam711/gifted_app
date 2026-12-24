@@ -17,7 +17,7 @@
   <script>
     (function () {
       try {
-        var colors = { tactile: "#FFF8EC", dark: "#0F1117", retro: "#F4ECD8" };
+        var colors = { tactile: "#FFF8EC", dark: "#0F1117", retro: "#F4ECD8", postmark: "#F4ECD8", forge: "#1B1916" };
         var theme = "";
         try { theme = localStorage.getItem("gifted-theme") || ""; } catch (err) {}
         if (!theme) {
@@ -25,6 +25,17 @@
           if (match) theme = decodeURIComponent(match[1]);
         }
         if (!colors[theme]) theme = "tactile";
+        var fonts = {
+          postmark: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap",
+          forge: "https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap"
+        };
+        if (fonts[theme]) {
+          var link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.id = "theme-fonts";
+          link.href = fonts[theme];
+          document.head.appendChild(link);
+        }
         var accent = "";
         try { accent = localStorage.getItem("gifted-accent") || ""; } catch (err) {}
         document.documentElement.setAttribute("data-theme", theme);

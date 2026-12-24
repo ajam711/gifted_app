@@ -5,7 +5,28 @@
     tactile: "#FFF8EC",
     dark: "#0F1117",
     retro: "#F4ECD8",
+    postmark: "#F4ECD8",
+    forge: "#1B1916",
   };
+  // Web fonts load only for the themes that need them.
+  var THEME_FONTS = {
+    postmark: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap",
+    forge: "https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap",
+  };
+
+  function loadThemeFonts(theme) {
+    var href = THEME_FONTS[theme];
+    if (!href) return;
+    var link = document.getElementById("theme-fonts");
+    if (link && link.getAttribute("href") === href) return;
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.id = "theme-fonts";
+      document.head.appendChild(link);
+    }
+    link.setAttribute("href", href);
+  }
 
   function readCookie(name) {
     try {
@@ -52,6 +73,7 @@
     if (accent) document.documentElement.setAttribute("data-accent", accent);
     else document.documentElement.removeAttribute("data-accent");
     setMetaTheme(theme);
+    loadThemeFonts(theme);
     document.querySelectorAll("[data-theme-option]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-option") === theme ? "true" : "false");
     });
