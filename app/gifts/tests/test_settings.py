@@ -29,14 +29,22 @@ class SettingsPageTests(TestCase):
         self.assertContains(response, "Settings")
         self.assertContains(response, "Theme")
         self.assertContains(response, "Accent")
-        self.assertContains(response, "Clean &amp; modern")
-        self.assertContains(response, "Warm &amp; cozy")
-        self.assertContains(response, "Minimal &amp; high-contrast")
+        self.assertContains(response, "Playful Tactile")
+        self.assertContains(response, "Warm Editorial Stationery")
+        self.assertContains(response, 'data-theme-option="tactile"')
+        self.assertContains(response, 'data-theme-option="editorial"')
         self.assertContains(response, 'data-theme-option="dark"')
         self.assertContains(
             response,
             '<button type="button" class="theme-option" data-theme-option="retro" aria-pressed="false">Retro</button>',
         )
+        self.assertNotContains(response, "Clean &amp; modern")
+        self.assertNotContains(response, "Warm &amp; cozy")
+        self.assertNotContains(response, "Minimal &amp; high-contrast")
+        self.assertNotContains(response, 'data-theme-option="clean"')
+        self.assertNotContains(response, 'data-theme-option="warm"')
+        self.assertNotContains(response, 'data-theme-option="contrast"')
+        self.assertContains(response, 'data-accent-option="coral"')
         self.assertContains(response, 'data-accent-option="indigo"')
         self.assertContains(response, 'data-accent-option="terracotta"')
         self.assertContains(response, 'data-accent-option="forest"')
@@ -60,7 +68,7 @@ class LoggedOutChromeTests(TestCase):
         self.assertNotIn("gifted-theme", body)
         self.assertNotIn("gifted-accent", body)
         self.assertNotIn("data-signed-in", body)
-        self.assertIn('data-theme="clean"', body)
+        self.assertIn('data-theme="tactile"', body)
 
     def test_login_hides_drawer_menu_and_theme_boot(self) -> None:
         response = Client().get("/login/")
@@ -74,7 +82,7 @@ class LoggedOutChromeTests(TestCase):
         self.assertNotIn("gifted-theme", body)
         self.assertNotIn("gifted-accent", body)
         self.assertNotIn("data-signed-in", body)
-        self.assertIn('data-theme="clean"', body)
+        self.assertIn('data-theme="tactile"', body)
 
 
 class SignedInShellTests(TestCase):
@@ -98,23 +106,26 @@ class SignedInShellTests(TestCase):
         self.assertNotContains(response, "data-accent-option")
         self.assertContains(response, "gifted-theme")
         self.assertContains(response, "data-signed-in")
+        self.assertContains(response, 'data-theme="tactile"')
 
 
 class ThemeAwareIconCssTests(TestCase):
     def test_icon_css_covers_all_four_themes(self) -> None:
         css = _CSS.read_text()
-        self.assertIn('html[data-theme="clean"] .icon', css)
-        self.assertIn('html[data-theme="warm"] .icon', css)
-        self.assertIn('html[data-theme="contrast"] .icon', css)
+        self.assertIn('html[data-theme="tactile"] .icon', css)
+        self.assertIn('html[data-theme="editorial"] .icon', css)
         self.assertIn('html[data-theme="dark"] .icon', css)
+        self.assertIn('html[data-theme="retro"] .icon', css)
+        self.assertNotIn('html[data-theme="clean"] .icon', css)
+        self.assertNotIn('html[data-theme="warm"] .icon', css)
+        self.assertNotIn('html[data-theme="contrast"] .icon', css)
         self.assertIn("stroke-width: 1.75", css)
         self.assertIn("stroke-linecap: round", css)
         self.assertIn("stroke-linejoin: round", css)
         self.assertIn("stroke-linecap: square", css)
         self.assertIn("stroke-linejoin: miter", css)
-        self.assertIn("color-mix(in srgb, var(--accent) 22%, transparent)", css)
-        self.assertIn("--icon-chip-radius: 999px", css)
-        self.assertIn("border: 1.5px solid #111111", css)
+        self.assertIn('html[data-theme="tactile"] .chip', css)
+        self.assertIn('html[data-theme="editorial"] .chip', css)
 
     def test_icon_template_leaves_stroke_to_css(self) -> None:
         markup = _ICON.read_text()
@@ -122,6 +133,67 @@ class ThemeAwareIconCssTests(TestCase):
         self.assertNotIn("stroke-linecap", markup)
         self.assertNotIn("stroke-linejoin", markup)
         self.assertIn('class="icon"', markup)
+
+
+class ThemeLineupTests(TestCase):
+    def setUp(self) -> None:
+        two_people()
+        self.client = Client()
+        self.client.login(username="ada", password=PASSWORD)
+
+    def test_css_defines_tactile_and_editorial_palettes(self) -> None:
+        css = _CSS.read_text()
+        self.assertIn('html[data-theme="tactile"]', css)
+        self.assertIn("--canvas: #fff8ec", css)
+        self.assertIn("--surface: #ffffff", css)
+        self.assertIn("--ink: #1a1917", css)
+        self.assertIn("--muted: #555048", css)
+        self.assertIn("2px solid #1a1917", css)
+        self.assertIn("3px 3px 0 #1a1917", css)
+        self.assertIn("2px 2px 0 #1a1917", css)
+        self.assertIn("#e85d3f", css)
+        self.assertIn("#f4c44e", css)
+        self.assertIn("#3c8d6b", css)
+        self.assertIn('"Trebuchet MS"', css)
+        self.assertIn('"Avenir Next"', css)
+        self.assertIn('html[data-theme="editorial"]', css)
+        self.assertIn("--canvas: #f6f1e7", css)
+        self.assertIn("--surface: #fcf9f2", css)
+        self.assertIn("--surface-soft: #efe7d8", css)
+        self.assertIn("--ink: #1f1b16", css)
+        self.assertIn("--muted: #6e6355", css)
+        self.assertIn("1px solid #d9cebc", css)
+        self.assertIn("#1e4d3b", css)
+        self.assertIn("#b85334", css)
+        self.assertIn('Georgia, "Times New Roman", serif', css)
+        self.assertIn("letter-spacing: 0.12em", css)
+
+    def test_legacy_theme_values_fall_back_to_tactile(self) -> None:
+        base = _BASE.read_text()
+        js = _JS.read_text()
+        self.assertIn('if (!colors[theme]) theme = "tactile";', base)
+        self.assertIn("function normalizeTheme(theme)", js)
+        self.assertIn('THEME_COLORS[theme] ? theme : "tactile"', js)
+        self.assertIn("gifted-theme", base)
+        self.assertIn("document.cookie", base)
+        self.assertIn("document.cookie", js)
+        for legacy in ("clean", "warm", "minimal", "contrast"):
+            self.assertNotIn(f"{legacy}:", base.split("var colors =", 1)[1].split(";", 1)[0])
+            self.assertNotIn(f"{legacy}:", js.split("THEME_COLORS =", 1)[1].split(";", 1)[0])
+        response = self.client.get("/settings/")
+        self.assertContains(response, 'tactile: "#FFF8EC"')
+        self.assertContains(response, "gifted-theme")
+
+    def test_logged_out_pages_stay_on_tactile_without_theme_boot(self) -> None:
+        logged_out = Client()
+        for path in ("/", "/login/"):
+            with self.subTest(path=path):
+                response = logged_out.get(path)
+                body = response.content.decode()
+                self.assertIn('data-theme="tactile"', body)
+                self.assertNotIn("gifted-theme", body)
+                self.assertNotIn("data-theme-option", body)
+                self.assertNotIn('retro: "#F4ECD8"', body)
 
 
 class RetroThemeTests(TestCase):
@@ -153,6 +225,7 @@ class RetroThemeTests(TestCase):
         self.assertIn('html[data-theme="retro"][data-accent="terracotta"]', css)
         self.assertIn('html[data-theme="retro"][data-accent="forest"]', css)
         self.assertIn('html[data-theme="retro"][data-accent="slate"]', css)
+        self.assertIn('html[data-theme="retro"][data-accent="coral"]', css)
 
     def test_retro_icon_markup_and_css_toggle(self) -> None:
         markup = _ICON.read_text()
@@ -186,21 +259,10 @@ class RetroThemeTests(TestCase):
         base = _BASE.read_text()
         js = _JS.read_text()
         self.assertIn('retro: "#F4ECD8"', base)
-        self.assertIn("if (!colors[theme]) theme = \"clean\";", base)
+        self.assertIn('if (!colors[theme]) theme = "tactile";', base)
         self.assertIn('retro: "#F4ECD8"', js)
         self.assertIn("function normalizeTheme(theme)", js)
-        self.assertIn("THEME_COLORS[theme] ? theme : \"clean\"", js)
+        self.assertIn('THEME_COLORS[theme] ? theme : "tactile"', js)
         response = self.client.get("/settings/")
         self.assertContains(response, 'retro: "#F4ECD8"')
         self.assertContains(response, "gifted-theme")
-
-    def test_logged_out_pages_stay_on_clean_without_theme_boot(self) -> None:
-        logged_out = Client()
-        for path in ("/", "/login/"):
-            with self.subTest(path=path):
-                response = logged_out.get(path)
-                body = response.content.decode()
-                self.assertIn('data-theme="clean"', body)
-                self.assertNotIn("gifted-theme", body)
-                self.assertNotIn("data-theme-option", body)
-                self.assertNotIn('retro: "#F4ECD8"', body)

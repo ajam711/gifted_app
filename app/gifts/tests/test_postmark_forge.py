@@ -49,7 +49,7 @@ class ThemePickerTests(TestCase):
             response,
             '<button type="button" class="theme-option" data-theme-option="forge" aria-pressed="false">Forge &amp; Seal</button>',
         )
-        for theme in ("clean", "warm", "contrast", "dark", "retro"):
+        for theme in ("tactile", "editorial", "dark", "retro"):
             with self.subTest(theme=theme):
                 self.assertContains(response, f'data-theme-option="{theme}"')
 
@@ -69,7 +69,7 @@ class ThemePickerTests(TestCase):
         for path in ("/", "/login/"):
             with self.subTest(path=path):
                 body = logged_out.get(path).content.decode()
-                self.assertIn('data-theme="clean"', body)
+                self.assertIn('data-theme="tactile"', body)
                 self.assertNotIn(_FORGE_FONTS, body)
                 self.assertNotIn(_POSTMARK_FONTS, body)
 
@@ -83,7 +83,7 @@ class ThemeCssTests(TestCase):
         self.assertIn('"Alegreya Sans"', css)
         self.assertIn('"IBM Plex Mono"', css)
         for theme in ("postmark", "forge"):
-            for accent in ("indigo", "terracotta", "forest", "slate"):
+            for accent in ("coral", "indigo", "terracotta", "forest", "slate"):
                 with self.subTest(theme=theme, accent=accent):
                     self.assertIn(f'html[data-theme="{theme}"][data-accent="{accent}"]', css)
 
