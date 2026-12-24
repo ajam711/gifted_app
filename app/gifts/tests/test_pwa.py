@@ -1,4 +1,4 @@
-"""PWA endpoints and the Clean & modern shell markup."""
+"""PWA endpoints and the Playful Tactile shell markup."""
 
 import json
 import re
@@ -20,8 +20,8 @@ class PWAEndpointTests(TestCase):
         self.assertEqual(payload["short_name"], "Gifted")
         self.assertEqual(payload["display"], "standalone")
         self.assertEqual(payload["start_url"], "/")
-        self.assertEqual(payload["theme_color"], "#4F46E5")
-        self.assertEqual(payload["background_color"], "#F5F6F8")
+        self.assertEqual(payload["theme_color"], "#E85D3F")
+        self.assertEqual(payload["background_color"], "#FFF8EC")
         sizes = {icon["sizes"] for icon in payload["icons"]}
         self.assertIn("192x192", sizes)
         self.assertIn("512x512", sizes)
@@ -32,7 +32,7 @@ class PWAEndpointTests(TestCase):
         self.assertIn("javascript", response["Content-Type"])
         self.assertEqual(response["Service-Worker-Allowed"], "/")
         body = response.content.decode()
-        self.assertIn("gifted-shell-v1", body)
+        self.assertIn("gifted-shell-v2", body)
         self.assertIn("isHTML", body)
         self.assertIn("event.respondWith(fetch(request))", body)
 
@@ -48,7 +48,7 @@ class PWAEndpointTests(TestCase):
         self.assertContains(page, "apple-touch-icon")
         self.assertContains(page, 'id="sidebar"')
         self.assertContains(page, 'href="/settings/"')
-        self.assertNotContains(page, "Clean &amp; modern")
+        self.assertNotContains(page, "Playful Tactile")
         self.assertNotContains(page, 'data-theme-option="dark"')
         self.assertContains(page, "Feature request")
         self.assertContains(page, "Coming soon")
