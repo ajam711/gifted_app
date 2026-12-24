@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from django.contrib import messages
@@ -20,6 +21,7 @@ from domain import (
     gift_recorded_from,
     recorded_name_is_unique,
 )
+from gifts.app_icons import icon_key, manifest_icons
 from gifts.auth import person_required
 from gifts.forms import AddItemForm, ImportantDateForm, KeepPersonForm
 from gifts.models import ImportantDate, Item, Person
@@ -930,13 +932,19 @@ def _static_bytes(relative: str) -> bytes:
 
 @require_GET
 def web_manifest(request):
-    """PWA manifest at the site root so install banners can find it."""
+    """PWA manifest at the site root so install banners can find it.
 
+    The icons follow the theme cookies, so a home screen icon saved from
+    Android or desktop Chrome matches the theme in use.
+    """
+
+    manifest = json.loads(_static_bytes("gifts/manifest.webmanifest"))
+    manifest["icons"] = manifest_icons(icon_key(request))
     response = HttpResponse(
-        _static_bytes("gifts/manifest.webmanifest"),
-        content_type="application/manifest+json",
+        json.dumps(manifest), content_type="application/manifest+json"
     )
     response["Cache-Control"] = "no-cache"
+    response["Vary"] = "Cookie"
     return response
 
 

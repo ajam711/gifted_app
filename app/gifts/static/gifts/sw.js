@@ -1,18 +1,14 @@
 /* Gifted shell service worker.
    Static assets may be cached. HTML and HTMX stay network-only so
    authenticated pages, CSRF tokens, and claim secrecy never leak
-   across sessions from Cache Storage. */
+   across sessions from Cache Storage. The manifest is network-only too,
+   because its icons follow the theme. */
 
-const CACHE = "gifted-shell-v14";
+const CACHE = "gifted-shell-v15";
 const SHELL = [
-  "/manifest.webmanifest",
   "/static/gifts/app.css",
   "/static/gifts/app.js",
   "/static/gifts/htmx.min.js",
-  "/static/gifts/icons/icon.svg",
-  "/static/gifts/icons/icon-192.png",
-  "/static/gifts/icons/icon-512.png",
-  "/static/gifts/icons/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -43,7 +39,6 @@ function isHTML(request) {
 function isStatic(url) {
   return (
     url.pathname.startsWith("/static/") ||
-    url.pathname === "/manifest.webmanifest" ||
     url.pathname === "/sw.js"
   );
 }
