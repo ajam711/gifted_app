@@ -40,6 +40,16 @@ def shell_nav(context):
     partners = store.partner_ids(person.id)
     if len(partners) == 1:
         their_url = reverse("their_list")
+    elif len(partners) > 1:
+        app_partners = list(
+            Person.objects.filter(
+                pk__in=partners, user__isnull=False
+            ).values_list("id", flat=True)
+        )
+        if len(app_partners) == 1:
+            their_url = reverse("shop_list", args=[app_partners[0]])
+        else:
+            their_url = reverse("home")
     else:
         their_url = reverse("home")
     return {
