@@ -51,13 +51,15 @@
 </head>
 <body class="{% if nav.authenticated %}has-nav{% endif %}">
   <header class="topbar">
-    {% if nav.authenticated %}
-      <button type="button" class="menu-btn" id="menu-button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
-        {% include "gifts/_icon.html" with name="menu" %}
-      </button>
-    {% endif %}
-    <a class="wordmark" href="{% url 'home' %}">Gifted</a>
-    <span class="topbar-spacer"></span>
+    <div class="topbar-inner">
+      {% if nav.authenticated %}
+        <button type="button" class="menu-btn" id="menu-button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+          {% include "gifts/_icon.html" with name="menu" %}
+        </button>
+      {% endif %}
+      <a class="wordmark" href="{% url 'home' %}">Gifted</a>
+      <span class="topbar-spacer"></span>
+    </div>
   </header>
 
   {% if nav.authenticated %}
@@ -70,14 +72,14 @@
       </button>
     </div>
     <nav class="side-nav" aria-label="App">
-      <a class="side-link" href="{% url 'home' %}">{% include "gifts/_icon.html" with name="home" %} Home</a>
-      <a class="side-link" href="{% url 'my_list' %}">{% include "gifts/_icon.html" with name="heart" %} My list</a>
-      <a class="side-link" href="{{ nav.their_list_url }}">{% include "gifts/_icon.html" with name="gift" %} Their list</a>
+      <a class="side-link{% if nav.section == 'home' %} is-active{% endif %}" href="{% url 'home' %}"{% if nav.section == 'home' %} aria-current="page"{% endif %}>{% include "gifts/_icon.html" with name="home" %} Home</a>
+      <a class="side-link{% if nav.section == 'mine' %} is-active{% endif %}" href="{% url 'my_list' %}"{% if nav.section == 'mine' %} aria-current="page"{% endif %}>{% include "gifts/_icon.html" with name="heart" %} My list</a>
+      <a class="side-link{% if nav.section == 'theirs' %} is-active{% endif %}" href="{{ nav.their_list_url }}"{% if nav.section == 'theirs' %} aria-current="page"{% endif %}>{% include "gifts/_icon.html" with name="gift" %} Their list</a>
       <a class="side-link" href="{% url 'my_list' %}#dates-heading">{% include "gifts/_icon.html" with name="calendar" %} Important dates</a>
     </nav>
     <h2>More</h2>
     <div class="side-nav">
-      <a class="side-link" href="{% url 'settings' %}">{% include "gifts/_icon.html" with name="settings" %} Settings</a>
+      <a class="side-link{% if nav.section == 'settings' %} is-active{% endif %}" href="{% url 'settings' %}"{% if nav.section == 'settings' %} aria-current="page"{% endif %}>{% include "gifts/_icon.html" with name="settings" %} Settings</a>
       <button type="button" class="side-disabled" disabled>Feature request <span class="soon">Coming soon</span></button>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
@@ -100,15 +102,17 @@
 
   {% if nav.authenticated %}
     <nav class="bottom-nav" aria-label="Primary">
-      <a class="nav-link{% if nav.section == 'home' %} is-active{% endif %}" href="{% url 'home' %}">
-        {% include "gifts/_icon.html" with name="home" %} Home
-      </a>
-      <a class="nav-link{% if nav.section == 'mine' %} is-active{% endif %}" href="{% url 'my_list' %}">
-        {% include "gifts/_icon.html" with name="heart" %} My list
-      </a>
-      <a class="nav-link{% if nav.section == 'theirs' %} is-active{% endif %}" href="{{ nav.their_list_url }}">
-        {% include "gifts/_icon.html" with name="gift" %} Their list
-      </a>
+      <div class="bottom-nav-inner">
+        <a class="nav-link{% if nav.section == 'home' %} is-active{% endif %}" href="{% url 'home' %}"{% if nav.section == 'home' %} aria-current="page"{% endif %}>
+          {% include "gifts/_icon.html" with name="home" %} Home
+        </a>
+        <a class="nav-link{% if nav.section == 'mine' %} is-active{% endif %}" href="{% url 'my_list' %}"{% if nav.section == 'mine' %} aria-current="page"{% endif %}>
+          {% include "gifts/_icon.html" with name="heart" %} My list
+        </a>
+        <a class="nav-link{% if nav.section == 'theirs' %} is-active{% endif %}" href="{{ nav.their_list_url }}"{% if nav.section == 'theirs' %} aria-current="page"{% endif %}>
+          {% include "gifts/_icon.html" with name="gift" %} Their list
+        </a>
+      </div>
     </nav>
   {% endif %}
 
