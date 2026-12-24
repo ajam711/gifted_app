@@ -12,7 +12,7 @@ Pair it with the tool you run on, so the history stays traceable.
 
 | Coding name | Runs on |
 | --- | --- |
-| Scribe | claude |
+| Quark | claude |
 | Rook | grok |
 | Graviton | antigravity |
 
@@ -37,7 +37,7 @@ them within your task, say so in the PR.
 
 ## 4. Branches
 - One task = one branch = one PR.
-- Name branches `<coding-name>/<short-task>`, e.g. `scribe/add-csv-export`.
+- Name branches `<coding-name>/<short-task>`, e.g. `quark/add-csv-export`.
 - Branch from `main`. Never push to `main`.
 - Keep the PR to the task. Unrelated fixes get their own branch.
 - A PR targets `main`. If it truly has to build on another open PR, say so in the first line of the description ('Stacked on #N, merge after it'), and before it is merged it must be retargeted to `main`. Merging a stacked PR into another PR's branch does not ship it.
