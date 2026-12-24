@@ -11,7 +11,7 @@ html[data-theme="tactile"] {
   --accent-soft: #fde8e2;
   --accent-soft-ink: #9a3412;
   --success-soft: #dcefe6;
-  --success-ink: #3c8d6b;
+  --success-ink: #1f5e43;
   --focus: #1a1917;
   --error: #b42318;
   --error-tint: #fef3f2;
@@ -700,7 +700,7 @@ summary:focus-visible {
 .messages {
   position: fixed;
   left: 50%;
-  top: calc(7.4rem + env(safe-area-inset-top));
+  top: calc(4.75rem + env(safe-area-inset-top));
   transform: translateX(-50%);
   width: min(28rem, calc(100% - 2rem));
   z-index: 30;
@@ -710,10 +710,6 @@ summary:focus-visible {
   display: grid;
   gap: 0.5rem;
   pointer-events: none;
-}
-
-body:not(.has-nav) .messages {
-  top: calc(7.4rem + env(safe-area-inset-top));
 }
 
 .messages li {
@@ -1186,12 +1182,17 @@ html[data-theme="retro"] .keep,
 html[data-theme="retro"] .fold,
 html[data-theme="retro"] .confirm-body,
 html[data-theme="retro"] .landing-steps li,
-html[data-theme="retro"] .messages li,
 html[data-theme="retro"] .sidebar {
   border: 2px solid #1f1a14;
   border-radius: 6px;
   box-shadow: 3px 3px 0 #1f1a14;
   background: var(--surface);
+}
+
+html[data-theme="retro"] .messages li {
+  border: 2px solid #1f1a14;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 #1f1a14;
 }
 
 html[data-theme="retro"] .button,
@@ -1348,11 +1349,15 @@ html[data-theme="tactile"] .keep,
 html[data-theme="tactile"] .fold,
 html[data-theme="tactile"] .confirm-body,
 html[data-theme="tactile"] .landing-steps li,
-html[data-theme="tactile"] .messages li,
 html[data-theme="tactile"] .sidebar {
   border: 2px solid #1a1917;
   box-shadow: 3px 3px 0 #1a1917;
   background: #ffffff;
+}
+
+html[data-theme="tactile"] .messages li {
+  border: 2px solid #1a1917;
+  box-shadow: 3px 3px 0 #1a1917;
 }
 
 html[data-theme="tactile"] .button,
@@ -1607,17 +1612,26 @@ html[data-theme="postmark"] .nav-link.is-active {
   color: var(--accent);
 }
 
+html[data-theme="postmark"] .messages {
+  top: calc(5.25rem + env(safe-area-inset-top));
+}
+
 html[data-theme="postmark"] .item,
 html[data-theme="postmark"] .door,
 html[data-theme="postmark"] .keep,
 html[data-theme="postmark"] .fold,
 html[data-theme="postmark"] .confirm-body,
-html[data-theme="postmark"] .messages li,
 html[data-theme="postmark"] .sidebar {
   border: 2px solid #1f1a14;
   border-radius: 4px;
   box-shadow: 3px 3px 0 #1f1a14;
   background-color: var(--surface);
+}
+
+html[data-theme="postmark"] .messages li {
+  border: 2px solid #1f1a14;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 #1f1a14;
 }
 
 /* Index cards: faint blue rules under a red title line. */
@@ -1801,12 +1815,17 @@ html[data-theme="forge"] .item,
 html[data-theme="forge"] .door,
 html[data-theme="forge"] .keep,
 html[data-theme="forge"] .fold,
-html[data-theme="forge"] .confirm-body,
-html[data-theme="forge"] .messages li {
+html[data-theme="forge"] .confirm-body {
   border: 3px double #24211d;
   border-radius: 2px;
   box-shadow: none;
   background: var(--surface);
+}
+
+html[data-theme="forge"] .messages li {
+  border: 3px double #24211d;
+  border-radius: 2px;
+  box-shadow: none;
 }
 
 html[data-theme="forge"] .item { position: relative; }
