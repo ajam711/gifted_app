@@ -2,6 +2,7 @@ from django import template
 from django.urls import reverse
 
 from domain.views import received_from_label as _received_from_label
+from gifts.app_icons import DEFAULT_ICON, ICON_SETS, icon_key, page_icons
 from gifts.models import Person
 from gifts.store import DjangoStore
 
@@ -18,6 +19,23 @@ def _section_for(path: str) -> str:
     if path.startswith("/settings"):
         return "settings"
     return ""
+
+
+@register.simple_tag(takes_context=True)
+def app_icons(context):
+    """Tab and home screen icons for the page head.
+
+    Signed-in pages also carry every theme's icons, so app.js can swap them
+    when the theme changes. Logged-out pages always use the default theme.
+    """
+
+    request = context.get("request")
+    if request is None or not getattr(request.user, "is_authenticated", False):
+        return {"current": page_icons(DEFAULT_ICON)}
+    return {
+        "current": page_icons(icon_key(request)),
+        "by_theme": {key: page_icons(key) for key in ICON_SETS},
+    }
 
 
 @register.simple_tag(takes_context=True)
