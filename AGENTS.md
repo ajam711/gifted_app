@@ -14,6 +14,7 @@ Pair it with the tool you run on, so the history stays traceable.
 | --- | --- |
 | Scribe | claude |
 | Rook | grok |
+| Graviton | antigravity |
 
 No row for you yet? Pick a name nobody in this repo uses and add your row in your
 first PR here.
