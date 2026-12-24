@@ -1,5 +1,6 @@
 """Signed-in settings, logged-out chrome, and theme-aware icon CSS."""
 
+import re
 from pathlib import Path
 
 from django.test import Client, TestCase
@@ -7,6 +8,15 @@ from django.test import Client, TestCase
 from gifts.tests.harness import PASSWORD, two_people
 
 _CSS = Path(__file__).resolve().parents[1] / "static" / "gifts" / "app.css"
+
+
+def _block(css: str, selector: str) -> str:
+    """Body of the rule whose whole selector list is exactly ``selector``."""
+
+    match = re.search(r"(?<!,)\n" + re.escape(selector) + r" \{\n(.*?)\n\}", "\n" + css, re.DOTALL)
+    if not match:
+        raise AssertionError(f"missing CSS rule for {selector}")
+    return match.group(1)
 _JS = Path(__file__).resolve().parents[1] / "static" / "gifts" / "app.js"
 _ICON = Path(__file__).resolve().parents[1] / "templates" / "gifts" / "_icon.html"
 _BASE = Path(__file__).resolve().parents[1] / "templates" / "gifts" / "base.html"
@@ -113,20 +123,34 @@ class SignedInShellTests(TestCase):
 class ThemeAwareIconCssTests(TestCase):
     def test_icon_css_covers_all_three_themes(self) -> None:
         css = _CSS.read_text()
-        self.assertIn('html[data-theme="tactile"] .icon', css)
-        self.assertIn('html[data-theme="dark"] .icon', css)
-        self.assertIn('html[data-theme="retro"] .icon', css)
+        icon = _block(css, ".icon")
+        self.assertIn("stroke-width: var(--icon-stroke);", icon)
+        self.assertIn("stroke-linecap: var(--icon-linecap);", icon)
+        self.assertIn("stroke-linejoin: var(--icon-linejoin);", icon)
+        self.assertIn("fill: var(--icon-fill);", icon)
+        tactile = _block(css, ':root,\nhtml[data-theme="tactile"]')
+        dark = _block(css, 'html[data-theme="dark"]')
+        retro = _block(css, 'html[data-theme="retro"]')
+        self.assertIn("--icon-stroke: 2;", tactile)
+        self.assertIn("--icon-linecap: round;", tactile)
+        self.assertIn("--icon-stroke: 1.75;", dark)
+        self.assertIn("--icon-linejoin: round;", dark)
+        self.assertIn("--icon-linecap: square;", retro)
+        self.assertIn("--icon-linejoin: miter;", retro)
+        # Themes set icon tokens instead of repeating .icon and .chip rules.
+        self.assertNotIn('html[data-theme="tactile"] .icon', css)
+        self.assertNotIn('html[data-theme="dark"] .icon', css)
+        self.assertNotIn('html[data-theme="tactile"] .chip', css)
+        self.assertNotIn('html[data-theme="dark"] .chip', css)
+        self.assertIn("box-shadow: var(--icon-chip-shadow);", _block(css, ".chip"))
+        self.assertIn(
+            "--icon-chip-shadow: 2px 2px 0 var(--line);",
+            _block(css, 'html[data-theme="tactile"]'),
+        )
         self.assertNotIn('html[data-theme="editorial"]', css)
         self.assertNotIn('html[data-theme="clean"] .icon', css)
         self.assertNotIn('html[data-theme="warm"] .icon', css)
         self.assertNotIn('html[data-theme="contrast"] .icon', css)
-        self.assertIn("stroke-width: 1.75", css)
-        self.assertIn("stroke-linecap: round", css)
-        self.assertIn("stroke-linejoin: round", css)
-        self.assertIn("stroke-linecap: square", css)
-        self.assertIn("stroke-linejoin: miter", css)
-        self.assertIn('html[data-theme="tactile"] .chip', css)
-        self.assertIn('html[data-theme="dark"] .chip', css)
         self.assertNotIn('html[data-theme="editorial"] .chip', css)
 
     def test_icon_template_leaves_stroke_to_css(self) -> None:
@@ -150,9 +174,13 @@ class ThemeLineupTests(TestCase):
         self.assertIn("--surface: #ffffff", css)
         self.assertIn("--ink: #1a1917", css)
         self.assertIn("--muted: #555048", css)
-        self.assertIn("2px solid #1a1917", css)
+        self.assertIn("--line: #1a1917", css)
+        self.assertIn("--border-width: 2px", css)
         self.assertIn("3px 3px 0 #1a1917", css)
-        self.assertIn("2px 2px 0 #1a1917", css)
+        tactile = _block(css, 'html[data-theme="tactile"]')
+        self.assertIn("--button-border: var(--border-width) solid var(--line);", tactile)
+        self.assertIn("--control-shadow: 2px 2px 0 var(--line);", tactile)
+        self.assertIn("--badge-bg: var(--mustard);", tactile)
         self.assertIn("#e85d3f", css)
         self.assertIn("#f4c44e", css)
         self.assertIn("#3c8d6b", css)
@@ -216,9 +244,12 @@ class RetroThemeTests(TestCase):
         self.assertIn("--surface-soft: #e9dec3", css)
         self.assertIn("--ink: #1f1a14", css)
         self.assertIn("--muted: #5a4e3f", css)
-        self.assertIn("2px solid #1f1a14", css)
-        self.assertIn("2px 2px 0 #1f1a14", css)
-        self.assertIn("3px 3px 0 #1f1a14", css)
+        retro = _block(css, 'html[data-theme="retro"]')
+        self.assertIn("--line: #1f1a14;", retro)
+        self.assertIn("--border-width: 2px;", retro)
+        self.assertIn("--shadow: 3px 3px 0 #1f1a14;", retro)
+        self.assertIn("--control-shadow: 2px 2px 0 var(--line);", retro)
+        self.assertIn("--button-border: var(--border-width) solid var(--line);", retro)
         self.assertIn('"Trebuchet MS"', css)
         self.assertIn('"IBM Plex Mono"', css)
         self.assertIn('html[data-theme="retro"][data-accent="indigo"]', css)
@@ -247,13 +278,14 @@ class RetroThemeTests(TestCase):
             "chevron",
         ):
             self.assertIn(f'name == "{name}"', markup)
-        self.assertIn(".icon-retro { display: none; }", css)
+        retro_icon = _block(css, ".icon-retro")
+        self.assertIn("display: none;", retro_icon)
+        self.assertIn("stroke: none;", retro_icon)
         self.assertIn('html[data-theme="retro"] .icon-standard { display: none; }', css)
         self.assertIn('html[data-theme="retro"] .icon-retro { display: inline; }', css)
-        self.assertIn('html[data-theme="retro"] .icon', css)
-        self.assertIn("stroke-width: 2", css)
-        self.assertIn("stroke-linecap: square", css)
-        self.assertIn("stroke-linejoin: miter", css)
+        retro = _block(css, 'html[data-theme="retro"]')
+        self.assertIn("--icon-stroke: 2;", retro)
+        self.assertIn("--icon-fill: currentColor;", retro)
 
     def test_theme_boot_allowlist_includes_retro(self) -> None:
         base = _BASE.read_text()

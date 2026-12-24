@@ -88,6 +88,7 @@ html[data-theme="dark"] {
   --swatch-forest: #7dbaa8;
   --swatch-indigo: #818cf8;
   --swatch-slate: #94a3b8;
+  --nav-active-icon-bg: var(--icon-chip-bg);
 }
 
 html[data-accent="coral"] { --accent: #e85d3f; --accent-ink: #ffffff; --accent-soft: #fde8e2; --accent-soft-ink: #9a3412; --focus: #e85d3f; }
@@ -102,6 +103,107 @@ html[data-theme="dark"][data-accent="forest"] { --accent: #7dbaa8; --accent-ink:
 html[data-theme="dark"][data-accent="slate"] { --accent: #94a3b8; --accent-ink: #0f1117; --accent-soft: #1e293b; --accent-soft-ink: #e2e8f0; --focus: #94a3b8; }
 
 html[data-theme="dark"][data-accent="coral"] { --accent: #f0a090; --accent-ink: #0f1117; --accent-soft: #3f2420; --accent-soft-ink: #f3d2c8; --focus: #f0a090; }
+
+/* ------------------------------------------------------------------
+   Component tokens. Cards, buttons, inputs, chips and badges read these
+   instead of theme-specific selector lists, so a theme restyles them by
+   setting tokens in its own block. The defaults below are the flat look
+   (Dark uses them as they are). A token set to `initial` is opt-in: the
+   rule that reads it falls back to its plain value.
+   ------------------------------------------------------------------ */
+:root {
+  /* Cards, toasts, confirm panels, notes, the sidebar */
+  --card-border: var(--border-width) solid var(--line);
+  --confirm-bg: var(--canvas);
+  --confirm-shadow: none;
+  --toast-border: 0;
+  --note-border: 0;
+  --note-bg: var(--accent-soft);
+  --note-ink: var(--accent-soft-ink);
+  --sidebar-border: 0;
+  --sidebar-edge: var(--card-border);
+  --sidebar-radius: 0;
+
+  /* Buttons, inputs and pickers */
+  --control-shadow: none;
+  --icon-btn-shadow: var(--shadow);
+  --button-border: 0;
+  --button-shadow: none;
+  --button-weight: 600;
+  --button-soft-border: 0;
+  --button-soft-bg: var(--accent-soft);
+  --button-soft-ink: var(--accent-soft-ink);
+  --press-shift: none;
+  --press-shadow: initial;
+  --option-pressed-border: var(--accent);
+  --option-pressed-bg: var(--canvas);
+  --option-pressed-ink: var(--ink);
+  --option-pressed-shadow: 0 0 0 2px var(--accent-soft);
+
+  /* Labels: badges, the claimed chip, "Coming soon", landing stamps */
+  --label-font: initial;
+  --label-size: initial;
+  --label-tracking: normal;
+  --label-case: none;
+  --label-border: initial;
+  --label-radius: 999px;
+  --label-shadow: none;
+  --label-bg: var(--accent-soft);
+  --label-ink: var(--accent-soft-ink);
+  --badge-border: var(--label-border);
+  --badge-radius: var(--label-radius);
+  --badge-pad-start: initial;
+  --badge-bg: var(--accent-soft);
+  --badge-ink: var(--accent-soft-ink);
+  --badge-success-bg: var(--success-soft);
+  --badge-success-ink: var(--success-ink);
+
+  /* Icon chips and the bottom bar */
+  --icon-chip-shadow: none;
+  --nav-active-icon-bg: color-mix(in srgb, var(--icon-chip-bg) 70%, var(--surface));
+  --bar-bg: color-mix(in srgb, var(--surface) 92%, transparent);
+  --bar-border: var(--border-width) solid var(--line);
+  --bar-blur: blur(14px);
+}
+
+/* Playful Tactile: ink borders, hard offset shadows, stamped labels. */
+html[data-theme="tactile"] {
+  --confirm-bg: var(--surface);
+  --confirm-shadow: var(--shadow);
+  --toast-border: var(--card-border);
+  --note-border: var(--card-border);
+  --note-bg: var(--surface-soft);
+  --note-ink: var(--ink);
+  --sidebar-border: var(--card-border);
+  --control-shadow: 2px 2px 0 var(--line);
+  --icon-btn-shadow: var(--control-shadow);
+  --button-border: var(--border-width) solid var(--line);
+  --button-shadow: var(--shadow);
+  --button-weight: 800;
+  --button-soft-border: var(--border-width) solid var(--line);
+  --press-shift: translate(2px, 2px);
+  --press-shadow: var(--shadow-press);
+  --option-pressed-border: var(--line);
+  --option-pressed-bg: var(--surface-soft);
+  --option-pressed-shadow: var(--control-shadow);
+  --label-font: var(--font-stamp);
+  --label-size: 0.72rem;
+  --label-tracking: 0.06em;
+  --label-case: uppercase;
+  --label-border: var(--border-width) solid var(--line);
+  --label-radius: 6px;
+  --label-shadow: 2px 2px 0 var(--line);
+  --label-bg: var(--surface);
+  --label-ink: var(--ink);
+  --badge-bg: var(--mustard);
+  --badge-ink: var(--ink);
+  --badge-success-bg: var(--claimed);
+  --badge-success-ink: #ffffff;
+  --icon-chip-shadow: 2px 2px 0 var(--line);
+  --nav-active-icon-bg: var(--icon-chip-bg);
+  --bar-bg: var(--canvas);
+  --bar-blur: none;
+}
 
 html[data-theme="tactile"][data-accent="coral"] {
   --accent: #e85d3f;
@@ -182,6 +284,29 @@ html[data-theme="retro"] {
   --swatch-forest: #1f4339;
   --swatch-indigo: #3730a3;
   --swatch-slate: #334155;
+  --confirm-bg: var(--surface);
+  --confirm-shadow: var(--shadow);
+  --toast-border: var(--card-border);
+  --note-border: var(--card-border);
+  --note-bg: var(--surface-soft);
+  --note-ink: var(--ink);
+  --sidebar-border: var(--card-border);
+  --sidebar-radius: var(--radius-card);
+  --control-shadow: 2px 2px 0 var(--line);
+  --icon-btn-shadow: var(--control-shadow);
+  --button-border: var(--border-width) solid var(--line);
+  --button-shadow: var(--control-shadow);
+  --button-soft-border: var(--border-width) solid var(--line);
+  --option-pressed-border: var(--line);
+  --option-pressed-bg: var(--accent-soft);
+  --option-pressed-ink: var(--accent-soft-ink);
+  --option-pressed-shadow: var(--control-shadow);
+  --label-border: var(--border-width) solid var(--line);
+  --label-radius: var(--radius-chip);
+  --label-shadow: 2px 2px 0 var(--line);
+  --icon-chip-shadow: 2px 2px 0 var(--line);
+  --bar-bg: var(--canvas);
+  --bar-blur: none;
 }
 
 html[data-theme="retro"][data-accent="indigo"] {
@@ -303,7 +428,7 @@ a { color: var(--accent); }
   border-radius: var(--radius-btn);
   background: var(--surface);
   color: var(--ink);
-  box-shadow: var(--shadow);
+  box-shadow: var(--icon-btn-shadow);
   cursor: pointer;
 }
 
@@ -394,6 +519,7 @@ h3 { font-size: 1.05rem; margin: 0 0 0.2rem; }
   border-radius: var(--radius-btn);
   background: var(--surface);
   color: inherit;
+  box-shadow: var(--control-shadow);
 }
 
 .rename input {
@@ -433,12 +559,13 @@ h3 { font-size: 1.05rem; margin: 0 0 0.2rem; }
   background: var(--accent);
   color: var(--accent-ink);
   text-decoration: none;
-  border: 0;
+  border: var(--button-border);
   border-radius: var(--radius-btn);
+  box-shadow: var(--button-shadow);
   padding: 0.55rem 1rem;
   font: inherit;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: var(--button-weight);
   cursor: pointer;
 }
 
@@ -449,10 +576,25 @@ h3 { font-size: 1.05rem; margin: 0 0 0.2rem; }
 }
 
 .button-soft {
-  background: var(--accent-soft);
-  color: var(--accent-soft-ink);
-  border: 0;
+  background: var(--button-soft-bg);
+  color: var(--button-soft-ink);
+  border: var(--button-soft-border);
 }
+
+/* Pressed controls. Only themes that set --press-shift move. */
+.button:active,
+.menu-btn:active,
+.icon-btn:active,
+.theme-option:active,
+.swatch:active {
+  transform: var(--press-shift);
+}
+
+.button:active { box-shadow: var(--press-shadow, var(--button-shadow)); }
+.menu-btn:active,
+.icon-btn:active { box-shadow: var(--press-shadow, var(--icon-btn-shadow)); }
+.theme-option:active,
+.swatch:active { box-shadow: var(--press-shadow, var(--control-shadow)); }
 
 .react-actions {
   display: flex;
@@ -476,9 +618,10 @@ h3 { font-size: 1.05rem; margin: 0 0 0.2rem; }
 .confirm-body {
   margin: 0.6rem 0 0;
   padding: 0.85rem;
-  border: var(--border-width) solid var(--line);
+  border: var(--card-border);
   border-radius: var(--radius-card);
-  background: var(--canvas);
+  background: var(--confirm-bg);
+  box-shadow: var(--confirm-shadow);
   display: grid;
   gap: 0.5rem;
   justify-items: start;
@@ -507,7 +650,7 @@ summary:focus-visible {
   margin-top: 1.5rem;
   padding: 1.1rem 1.15rem;
   background: var(--surface);
-  border: var(--border-width) solid var(--line);
+  border: var(--card-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow);
 }
@@ -523,7 +666,7 @@ summary:focus-visible {
 .door {
   display: block;
   background: var(--surface);
-  border: var(--border-width) solid var(--line);
+  border: var(--card-border);
   border-radius: var(--radius-card);
   padding: 1.05rem 1.1rem 1.15rem;
   text-decoration: none;
@@ -547,6 +690,7 @@ summary:focus-visible {
   background: var(--icon-chip-bg);
   color: var(--icon-chip-ink);
   border: var(--icon-chip-border-width) solid var(--icon-chip-border);
+  box-shadow: var(--icon-chip-shadow);
 }
 
 .list-heading {
@@ -562,10 +706,11 @@ summary:focus-visible {
   border-radius: var(--icon-chip-radius);
   background: var(--icon-chip-bg);
   border: var(--icon-chip-border-width) solid var(--icon-chip-border);
+  box-shadow: var(--icon-chip-shadow);
 }
 
 .nav-link.is-active .icon {
-  background: color-mix(in srgb, var(--icon-chip-bg) 70%, var(--surface));
+  background: var(--nav-active-icon-bg);
 }
 
 .door-kicker {
@@ -597,21 +742,34 @@ summary:focus-visible {
 
 .door-actions .button { flex: 1 1 8rem; }
 
+.badge,
+.claimed-chip,
+.soon,
+.landing-beta,
+.landing-stamp {
+  font-family: var(--label-font, inherit);
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-case);
+  box-shadow: var(--label-shadow);
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
   margin-left: auto;
   padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-soft-ink);
-  font-size: 0.78rem;
+  padding-left: var(--badge-pad-start, 0.55rem);
+  border: var(--badge-border, 0);
+  border-radius: var(--badge-radius);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  font-size: var(--label-size, 0.78rem);
   font-weight: 700;
 }
 
 .badge-success {
-  background: var(--success-soft);
-  color: var(--success-ink);
+  background: var(--badge-success-bg);
+  color: var(--badge-success-ink);
 }
 
 .kept-row {
@@ -629,7 +787,7 @@ summary:focus-visible {
 
 .item {
   background: var(--surface);
-  border: var(--border-width) solid var(--line);
+  border: var(--card-border);
   border-radius: var(--radius-card);
   padding: 1rem 1.05rem;
   box-shadow: var(--shadow);
@@ -666,8 +824,9 @@ summary:focus-visible {
 .note {
   margin: 0.55rem 0 0;
   padding: 0.55rem 0.7rem;
-  background: var(--accent-soft);
-  color: var(--accent-soft-ink);
+  border: var(--note-border);
+  background: var(--note-bg);
+  color: var(--note-ink);
   border-radius: var(--radius-btn);
 }
 .flag { margin: 0.4rem 0 0; }
@@ -675,7 +834,7 @@ summary:focus-visible {
 
 .fold {
   background: var(--surface);
-  border: var(--border-width) solid var(--line);
+  border: var(--card-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow);
   margin: 0 0 0.75rem;
@@ -756,6 +915,7 @@ summary:focus-visible {
   padding: 0.75rem 1rem;
   background: var(--success-soft);
   color: var(--success-ink);
+  border: var(--toast-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow);
   animation: toast 4.5s ease forwards;
@@ -764,7 +924,7 @@ summary:focus-visible {
 .messages li.warning {
   background: var(--surface);
   color: var(--ink);
-  border: var(--border-width) solid var(--line);
+  border: var(--card-border);
   animation-duration: 8s;
 }
 
@@ -800,10 +960,12 @@ summary:focus-visible {
   display: inline-flex;
   margin-top: 0.45rem;
   padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  background: var(--success-soft);
-  color: var(--success-ink);
-  font-size: 0.78rem;
+  padding-left: var(--badge-pad-start, 0.5rem);
+  border: var(--badge-border, 0);
+  border-radius: var(--badge-radius);
+  background: var(--badge-success-bg);
+  color: var(--badge-success-ink);
+  font-size: var(--label-size, 0.78rem);
   font-weight: 700;
 }
 
@@ -824,7 +986,9 @@ summary:focus-visible {
   height: 100dvh;
   padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom));
   background: var(--surface);
-  border-right: var(--border-width) solid var(--line);
+  border: var(--sidebar-border);
+  border-right: var(--sidebar-edge);
+  border-radius: var(--sidebar-radius);
   box-shadow: var(--shadow);
   overflow: auto;
   transform: translateX(-105%);
@@ -884,10 +1048,10 @@ summary:focus-visible {
 .soon {
   margin-left: auto;
   padding: 0.1rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--label-radius);
   background: var(--canvas);
-  border: var(--border-width) solid var(--line);
-  font-size: 0.72rem;
+  border: var(--label-border, var(--border-width) solid var(--line));
+  font-size: var(--label-size, 0.72rem);
   font-weight: 700;
 }
 
@@ -911,12 +1075,15 @@ summary:focus-visible {
   font: inherit;
   cursor: pointer;
   text-align: left;
+  box-shadow: var(--control-shadow);
 }
 
 .theme-option[aria-pressed="true"],
 .swatch[aria-pressed="true"] {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
+  border-color: var(--option-pressed-border);
+  background: var(--option-pressed-bg);
+  color: var(--option-pressed-ink);
+  box-shadow: var(--option-pressed-shadow);
 }
 
 .swatches { grid-template-columns: 1fr 1fr; }
@@ -941,9 +1108,9 @@ summary:focus-visible {
   bottom: 0;
   z-index: 25;
   padding: 0.4rem 0 calc(0.45rem + env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border-top: var(--border-width) solid var(--line);
-  backdrop-filter: blur(14px);
+  background: var(--bar-bg);
+  border-top: var(--bar-border);
+  backdrop-filter: var(--bar-blur);
 }
 
 .bottom-nav-inner {
@@ -1019,11 +1186,20 @@ body:has(.landing-hero) .topbar-inner {
   align-items: center;
   margin: 0 0 0.75rem;
   padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-soft-ink);
-  font-size: 0.78rem;
+  border: var(--label-border, 0);
+  border-radius: var(--label-radius);
+  font-size: var(--label-size, 0.78rem);
   font-weight: 700;
+}
+
+.landing-beta {
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+}
+
+.landing-stamp {
+  background: var(--label-bg);
+  color: var(--label-ink);
 }
 
 .landing-hero h1 {
@@ -1069,7 +1245,7 @@ body:has(.landing-hero) .topbar-inner {
   align-items: flex-start;
   gap: 0.75rem;
   background: var(--surface);
-  border: var(--border-width) solid var(--line);
+  border: var(--card-border);
   border-radius: var(--radius-card);
   padding: 0.95rem 1.05rem;
   box-shadow: var(--shadow);
@@ -1123,6 +1299,7 @@ body:has(.landing-hero) .topbar-inner {
 
 .landing-footer {
   padding-top: 1rem;
+  background: var(--canvas);
   border-top: var(--border-width) solid var(--line);
   text-align: center;
 }
@@ -1168,40 +1345,21 @@ body:has(.landing-hero) .topbar-inner {
   pointer-events: none;
 }
 
-/* Theme-aware icon treatment. Stroke lives on .icon so every SVG follows. */
-html[data-theme="tactile"] .icon {
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
+/* Icons follow the --icon-* tokens set by each theme. Retro swaps in a
+   filled pixel set, drawn without strokes; it only shows in Retro. */
+.icon-retro {
+  display: none;
+  stroke: none;
+  shape-rendering: crispEdges;
 }
 
-html[data-theme="dark"] .icon {
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-}
+html[data-theme="retro"] .icon-standard { display: none; }
+html[data-theme="retro"] .icon-retro { display: inline; }
 
-html[data-theme="tactile"] .chip,
-html[data-theme="tactile"] .nav-link .icon,
-html[data-theme="tactile"] .side-link .icon {
-  border-radius: 8px;
-  background: #fff8ec;
-  border: 2px solid #1a1917;
-  color: #1a1917;
-  box-shadow: 2px 2px 0 #1a1917;
-}
-
-html[data-theme="dark"] .chip,
-html[data-theme="dark"] .nav-link .icon,
-html[data-theme="dark"] .side-link .icon {
-  background: color-mix(in srgb, var(--accent) 24%, transparent);
-  color: var(--accent);
-}
-
-.icon-retro { display: none; }
-
+/* ------------------------------------------------------------------
+   Retro: typewriter type and square, inked controls. Frames come from
+   the tokens in its palette block; these rules are type and nav only.
+   ------------------------------------------------------------------ */
 html[data-theme="retro"] {
   line-height: 1.6;
 }
@@ -1235,177 +1393,30 @@ html[data-theme="retro"] h1 {
   font-weight: 700;
 }
 
-html[data-theme="retro"] .door,
-html[data-theme="retro"] .item,
-html[data-theme="retro"] .keep,
-html[data-theme="retro"] .fold,
-html[data-theme="retro"] .confirm-body,
-html[data-theme="retro"] .landing-steps li,
-html[data-theme="retro"] .sidebar {
-  border: 2px solid #1f1a14;
-  border-radius: 6px;
-  box-shadow: 3px 3px 0 #1f1a14;
-  background: var(--surface);
-}
-
-html[data-theme="retro"] .messages li {
-  border: 2px solid #1f1a14;
-  border-radius: 6px;
-  box-shadow: 3px 3px 0 #1f1a14;
-}
-
-html[data-theme="retro"] .button,
-html[data-theme="retro"] .button-quiet,
-html[data-theme="retro"] .button-soft,
-html[data-theme="retro"] .menu-btn,
-html[data-theme="retro"] .icon-btn,
-html[data-theme="retro"] .theme-option,
-html[data-theme="retro"] .swatch,
-html[data-theme="retro"] .rename input,
-html[data-theme="retro"] .add-item input,
-html[data-theme="retro"] .add-item textarea,
-html[data-theme="retro"] .add-item select,
-html[data-theme="retro"] .confirm-body input,
-html[data-theme="retro"] .date-fields input,
-html[data-theme="retro"] .date-fields select {
-  border: 2px solid #1f1a14;
-  border-radius: 4px;
-  box-shadow: 2px 2px 0 #1f1a14;
-}
-
-html[data-theme="retro"] .button {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-html[data-theme="retro"] .button-quiet,
-html[data-theme="retro"] .button-soft {
-  background: var(--surface);
-  color: var(--ink);
-}
-
-html[data-theme="retro"] .button-soft {
-  background: var(--accent-soft);
-  color: var(--accent-soft-ink);
-}
-
-html[data-theme="retro"] .chip,
-html[data-theme="retro"] .nav-link .icon,
-html[data-theme="retro"] .side-link .icon {
-  border-radius: 4px;
-  background: var(--icon-chip-bg);
-  color: var(--icon-chip-ink);
-  border: 2px solid #1f1a14;
-  box-shadow: 2px 2px 0 #1f1a14;
-}
-
-html[data-theme="retro"] .badge,
-html[data-theme="retro"] .claimed-chip,
-html[data-theme="retro"] .soon,
-html[data-theme="retro"] .landing-beta,
-html[data-theme="retro"] .nav-link,
-html[data-theme="retro"] .note {
-  border-radius: 4px;
-}
-
-html[data-theme="retro"] .badge,
-html[data-theme="retro"] .claimed-chip,
-html[data-theme="retro"] .soon,
-html[data-theme="retro"] .landing-beta {
-  border: 2px solid #1f1a14;
-  box-shadow: 2px 2px 0 #1f1a14;
-}
-
-html[data-theme="retro"] .nav-link.is-active {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border: 2px solid #1f1a14;
-  box-shadow: 2px 2px 0 #1f1a14;
-}
-
-html[data-theme="retro"] .nav-link.is-active .icon {
-  background: var(--accent-ink);
-  color: var(--accent);
-  stroke: var(--accent);
-}
-
-html[data-theme="retro"] .theme-option[aria-pressed="true"],
-html[data-theme="retro"] .swatch[aria-pressed="true"] {
-  border-color: #1f1a14;
-  background: var(--accent-soft);
-  color: var(--accent-soft-ink);
-  box-shadow: 2px 2px 0 #1f1a14;
-}
-
-html[data-theme="retro"] .topbar,
-html[data-theme="retro"] .bottom-nav,
-html[data-theme="retro"] .landing-footer {
-  border-color: #1f1a14;
-  background: var(--canvas);
-  backdrop-filter: none;
-}
-
-html[data-theme="retro"] .bottom-nav {
-  border-top: 2px solid #1f1a14;
-}
-
-html[data-theme="retro"] .topbar {
-  border-bottom: 2px solid #1f1a14;
-}
-
-html[data-theme="retro"] a:focus-visible,
-html[data-theme="retro"] .button:focus-visible,
-html[data-theme="retro"] .menu-btn:focus-visible,
-html[data-theme="retro"] .icon-btn:focus-visible,
-html[data-theme="retro"] .nav-link:focus-visible,
-html[data-theme="retro"] .swatch:focus-visible,
-html[data-theme="retro"] .theme-option:focus-visible,
-html[data-theme="retro"] input:focus-visible,
-html[data-theme="retro"] select:focus-visible,
-html[data-theme="retro"] textarea:focus-visible,
-html[data-theme="retro"] button:focus-visible,
-html[data-theme="retro"] summary:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
-html[data-theme="retro"] .icon,
-html[data-theme="retro"] .icon-retro {
-  stroke-width: 2;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-  fill: currentColor;
-  stroke: none;
-  shape-rendering: crispEdges;
-}
-
-html[data-theme="retro"] .icon-standard { display: none; }
-html[data-theme="retro"] .icon-retro { display: inline; }
-
-html[data-theme="retro"] .note {
-  border: 2px solid #1f1a14;
-  background: var(--surface-soft);
-  color: var(--ink);
-}
+html[data-theme="retro"] .nav-link { border-radius: var(--radius-chip); }
 
 html[data-theme="retro"] .side-link:hover {
   background: var(--surface-soft);
 }
 
+html[data-theme="retro"] .nav-link.is-active,
 html[data-theme="retro"] .side-link.is-active {
   background: var(--accent);
   color: var(--accent-ink);
-  border: 2px solid #1f1a14;
-  box-shadow: 2px 2px 0 #1f1a14;
+  border: var(--border-width) solid var(--line);
+  box-shadow: var(--control-shadow);
 }
 
+html[data-theme="retro"] .nav-link.is-active .icon,
 html[data-theme="retro"] .side-link.is-active .icon {
   background: var(--accent-ink);
   color: var(--accent);
-  stroke: var(--accent);
 }
 
-/* Playful Tactile: ink borders, hard offset shadows, stamped labels. */
+/* ------------------------------------------------------------------
+   Playful Tactile: heavy headings and a mustard active tab. Frames,
+   stamps and the pressed bounce come from its token block above.
+   ------------------------------------------------------------------ */
 html[data-theme="tactile"] h1,
 html[data-theme="tactile"] h2,
 html[data-theme="tactile"] h3,
@@ -1415,157 +1426,22 @@ html[data-theme="tactile"] .wordmark {
   letter-spacing: -0.025em;
 }
 
-html[data-theme="tactile"] .door,
-html[data-theme="tactile"] .item,
-html[data-theme="tactile"] .keep,
-html[data-theme="tactile"] .fold,
-html[data-theme="tactile"] .confirm-body,
-html[data-theme="tactile"] .landing-steps li,
-html[data-theme="tactile"] .sidebar {
-  border: 2px solid #1a1917;
-  box-shadow: 3px 3px 0 #1a1917;
-  background: #ffffff;
-}
-
-html[data-theme="tactile"] .messages li {
-  border: 2px solid #1a1917;
-  box-shadow: 3px 3px 0 #1a1917;
-}
-
-html[data-theme="tactile"] .button,
-html[data-theme="tactile"] .button-quiet,
-html[data-theme="tactile"] .button-soft,
-html[data-theme="tactile"] .menu-btn,
-html[data-theme="tactile"] .icon-btn,
-html[data-theme="tactile"] .theme-option,
-html[data-theme="tactile"] .swatch,
-html[data-theme="tactile"] .rename input,
-html[data-theme="tactile"] .add-item input,
-html[data-theme="tactile"] .add-item textarea,
-html[data-theme="tactile"] .add-item select,
-html[data-theme="tactile"] .confirm-body input,
-html[data-theme="tactile"] .date-fields input,
-html[data-theme="tactile"] .date-fields select {
-  border: 2px solid #1a1917;
-  box-shadow: 2px 2px 0 #1a1917;
-}
-
-html[data-theme="tactile"] .button {
-  background: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: 3px 3px 0 #1a1917;
-  font-weight: 800;
-}
-
-html[data-theme="tactile"] .button-quiet,
-html[data-theme="tactile"] .button-soft {
-  background: #ffffff;
-  color: #1a1917;
-}
-
-html[data-theme="tactile"] .button-soft {
-  background: var(--accent-soft);
-  color: var(--accent-soft-ink);
-}
-
-html[data-theme="tactile"] .button:active,
-html[data-theme="tactile"] .button-quiet:active,
-html[data-theme="tactile"] .button-soft:active,
-html[data-theme="tactile"] .menu-btn:active,
-html[data-theme="tactile"] .icon-btn:active,
-html[data-theme="tactile"] .theme-option:active,
-html[data-theme="tactile"] .swatch:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #1a1917;
-}
-
-html[data-theme="tactile"] .badge,
-html[data-theme="tactile"] .claimed-chip,
-html[data-theme="tactile"] .soon,
-html[data-theme="tactile"] .landing-beta,
-html[data-theme="tactile"] .landing-stamp {
-  font-family: var(--font-stamp);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border: 2px solid #1a1917;
-  border-radius: 6px;
-  box-shadow: 2px 2px 0 #1a1917;
-}
-
-html[data-theme="tactile"] .badge {
-  background: #f4c44e;
-  color: #1a1917;
-}
-
-html[data-theme="tactile"] .badge-success,
-html[data-theme="tactile"] .claimed-chip {
-  background: #3c8d6b;
-  color: #ffffff;
-}
-
-html[data-theme="tactile"] .landing-beta {
-  background: #f4c44e;
-  color: #1a1917;
-}
-
-html[data-theme="tactile"] .landing-stamp {
-  background: #ffffff;
-  color: #1a1917;
-}
-
 html[data-theme="tactile"] .landing-hero .button {
   min-height: 48px;
   padding: 0.7rem 1.35rem;
   font-size: 1.05rem;
 }
 
-html[data-theme="tactile"] .theme-option[aria-pressed="true"],
-html[data-theme="tactile"] .swatch[aria-pressed="true"] {
-  border-color: #1a1917;
-  background: #fff3d6;
-  box-shadow: 2px 2px 0 #1a1917;
-}
-
-html[data-theme="tactile"] .topbar,
-html[data-theme="tactile"] .bottom-nav,
-html[data-theme="tactile"] .landing-footer {
-  border-color: #1a1917;
-  background: #fff8ec;
-  backdrop-filter: none;
-}
-
-html[data-theme="tactile"] .bottom-nav {
-  border-top: 2px solid #1a1917;
-}
-
-html[data-theme="tactile"] .topbar {
-  border-bottom: 2px solid #1a1917;
-}
-
-html[data-theme="tactile"] .nav-link.is-active {
-  background: #f4c44e;
-  color: #1a1917;
-  border: 2px solid #1a1917;
-  box-shadow: 2px 2px 0 #1a1917;
-}
-
-html[data-theme="tactile"] .note {
-  border: 2px solid #1a1917;
-  background: #fff3d6;
-  color: #1a1917;
-}
-
 html[data-theme="tactile"] .side-link:hover {
-  background: #fff3d6;
+  background: var(--surface-soft);
 }
 
+html[data-theme="tactile"] .nav-link.is-active,
 html[data-theme="tactile"] .side-link.is-active {
-  background: #f4c44e;
-  color: #1a1917;
-  border: 2px solid #1a1917;
-  box-shadow: 2px 2px 0 #1a1917;
+  background: var(--mustard);
+  color: var(--ink);
+  border: var(--border-width) solid var(--line);
+  box-shadow: var(--control-shadow);
 }
 
 /* ------------------------------------------------------------------
@@ -1628,6 +1504,28 @@ html[data-theme="postmark"] {
   --swatch-forest: #1f4339;
   --swatch-indigo: #3730a3;
   --swatch-slate: #334155;
+  --confirm-bg: var(--surface);
+  --confirm-shadow: var(--shadow);
+  --toast-border: var(--card-border);
+  --sidebar-border: var(--card-border);
+  --sidebar-radius: var(--radius-card);
+  --control-shadow: 2px 2px 0 var(--line);
+  --icon-btn-shadow: var(--control-shadow);
+  --button-border: var(--border-width) solid var(--line);
+  --button-shadow: var(--control-shadow);
+  --button-soft-border: var(--border-width) solid var(--line);
+  --option-pressed-border: var(--line);
+  --option-pressed-bg: var(--accent-soft);
+  --option-pressed-ink: var(--accent-soft-ink);
+  --option-pressed-shadow: var(--control-shadow);
+  --badge-border: var(--border-width) solid var(--stamp);
+  --badge-radius: 2px;
+  --badge-bg: transparent;
+  --badge-ink: var(--stamp);
+  --badge-success-bg: transparent;
+  --badge-success-ink: var(--stamp);
+  --bar-bg: var(--surface);
+  --bar-blur: none;
 }
 
 html[data-theme="postmark"][data-accent="coral"] { --accent: #b4321f; --focus: #b4321f; --accent-soft: #f3d5c4; --accent-soft-ink: #7c2d12; }
@@ -1668,11 +1566,13 @@ html[data-theme="postmark"] .claimed-chip {
   text-transform: uppercase;
 }
 
+/* This also drops the top border of any button-style summary inside a
+   fold, such as "Got it elsewhere". Kept as it was; see issue 44. */
+html[data-theme="postmark"] .fold summary { border-top: 0; }
+
+/* Airmail stripe across the top of the bar. */
 html[data-theme="postmark"] .topbar {
-  position: sticky;
   padding-top: calc(0.7rem + 8px + env(safe-area-inset-top));
-  border-bottom: 2px solid #1f1a14;
-  background: var(--canvas);
 }
 
 html[data-theme="postmark"] .topbar::before {
@@ -1685,12 +1585,6 @@ html[data-theme="postmark"] .topbar::before {
   background: var(--airmail);
 }
 
-html[data-theme="postmark"] .bottom-nav {
-  border-top: 2px solid #1f1a14;
-  background: var(--surface);
-  backdrop-filter: none;
-}
-
 html[data-theme="postmark"] .nav-link.is-active {
   background: transparent;
   color: var(--accent);
@@ -1699,29 +1593,11 @@ html[data-theme="postmark"] .nav-link.is-active {
 html[data-theme="postmark"] .side-link.is-active {
   background: var(--accent-soft);
   color: var(--accent-soft-ink);
-  border: 2px solid #1f1a14;
+  border: var(--border-width) solid var(--line);
 }
 
 html[data-theme="postmark"] .messages {
   top: calc(5.25rem + env(safe-area-inset-top));
-}
-
-html[data-theme="postmark"] .item,
-html[data-theme="postmark"] .door,
-html[data-theme="postmark"] .keep,
-html[data-theme="postmark"] .fold,
-html[data-theme="postmark"] .confirm-body,
-html[data-theme="postmark"] .sidebar {
-  border: 2px solid #1f1a14;
-  border-radius: 4px;
-  box-shadow: 3px 3px 0 #1f1a14;
-  background-color: var(--surface);
-}
-
-html[data-theme="postmark"] .messages li {
-  border: 2px solid #1f1a14;
-  border-radius: 4px;
-  box-shadow: 3px 3px 0 #1f1a14;
 }
 
 /* Index cards: faint blue rules under a red title line. */
@@ -1737,46 +1613,6 @@ html[data-theme="postmark"] .item h3 {
   border-bottom: 2px solid var(--stamp);
   font-size: 0.98rem;
 }
-
-html[data-theme="postmark"] .button,
-html[data-theme="postmark"] .button-quiet,
-html[data-theme="postmark"] .button-soft,
-html[data-theme="postmark"] .menu-btn,
-html[data-theme="postmark"] .icon-btn,
-html[data-theme="postmark"] .theme-option,
-html[data-theme="postmark"] .swatch,
-html[data-theme="postmark"] .rename input,
-html[data-theme="postmark"] .add-item input,
-html[data-theme="postmark"] .add-item textarea,
-html[data-theme="postmark"] .add-item select,
-html[data-theme="postmark"] .confirm-body input,
-html[data-theme="postmark"] .date-fields input,
-html[data-theme="postmark"] .date-fields select {
-  border: 2px solid #1f1a14;
-  border-radius: 4px;
-  box-shadow: 2px 2px 0 #1f1a14;
-}
-
-html[data-theme="postmark"] .button { background: var(--accent); color: var(--accent-ink); }
-html[data-theme="postmark"] .button-quiet { background: var(--surface); color: var(--ink); }
-html[data-theme="postmark"] .button-soft { background: var(--accent-soft); color: var(--accent-soft-ink); }
-
-html[data-theme="postmark"] .badge,
-html[data-theme="postmark"] .claimed-chip {
-  border: 2px solid var(--stamp);
-  border-radius: 2px;
-  background: transparent;
-  color: var(--stamp);
-}
-
-html[data-theme="postmark"] .theme-option[aria-pressed="true"],
-html[data-theme="postmark"] .swatch[aria-pressed="true"] {
-  border-color: #1f1a14;
-  background: var(--accent-soft);
-  color: var(--accent-soft-ink);
-}
-
-html[data-theme="postmark"] .fold summary { border-top: 0; }
 
 /* The claim: a red double-ringed rubber stamp, shopper's view only. */
 html[data-theme="postmark"] .item[data-claim="yours"] h3 { padding-right: 6.2rem; }
@@ -1852,6 +1688,27 @@ html[data-theme="forge"] {
   --swatch-forest: #1f4339;
   --swatch-indigo: #3730a3;
   --swatch-slate: #334155;
+  --card-border: 3px double var(--line);
+  --confirm-bg: var(--surface);
+  --toast-border: var(--card-border);
+  --sidebar-edge: 3px solid var(--brass);
+  --button-border: var(--border-width) solid var(--accent);
+  --button-soft-border: var(--border-width) solid var(--line);
+  --button-soft-bg: var(--surface-soft);
+  --button-soft-ink: var(--ink);
+  --option-pressed-border: var(--iron);
+  --option-pressed-bg: var(--iron);
+  --option-pressed-ink: var(--brass-light);
+  --option-pressed-shadow: none;
+  --badge-radius: var(--radius-chip);
+  --badge-pad-start: 0;
+  --badge-bg: transparent;
+  --badge-ink: var(--accent);
+  --badge-success-bg: transparent;
+  --badge-success-ink: var(--accent);
+  --bar-bg: var(--iron);
+  --bar-border: 2px solid var(--brass);
+  --bar-blur: none;
 }
 
 html[data-theme="forge"][data-accent="coral"] { --accent: #9a2a19; --focus: #9a2a19; --accent-soft: #f1d6cc; --accent-soft-ink: #7c2d12; }
@@ -1875,7 +1732,8 @@ html[data-theme="forge"] h1 { font-size: 2.2rem; line-height: 1.05; }
 html[data-theme="forge"] h3 { font-size: 1.3rem; line-height: 1.1; }
 html[data-theme="forge"] .wordmark { font-size: 1.6rem; color: #ede3cc; }
 
-/* Iron chrome with a brass rule, top and bottom. */
+/* Iron chrome with a brass rule, top and bottom (the bottom bar comes
+   from the --bar-* tokens). */
 html[data-theme="forge"] .topbar {
   background: var(--iron);
   color: #ede3cc;
@@ -1892,12 +1750,6 @@ html[data-theme="forge"] .topbar .menu-btn {
 
 html[data-theme="forge"] .topbar .menu-btn .icon { stroke: var(--brass-light); color: var(--brass-light); }
 
-html[data-theme="forge"] .bottom-nav {
-  background: var(--iron);
-  border-top: 2px solid var(--brass);
-  backdrop-filter: none;
-}
-
 html[data-theme="forge"] .nav-link { color: #b7ad98; border-radius: 2px; }
 html[data-theme="forge"] .nav-link .icon { color: inherit; stroke: currentColor; }
 html[data-theme="forge"] .nav-link.is-active { background: transparent; color: var(--brass-light); }
@@ -1912,29 +1764,7 @@ html[data-theme="forge"] .side-link.is-active {
   border: 2px solid var(--brass);
 }
 
-html[data-theme="forge"] .item,
-html[data-theme="forge"] .door,
-html[data-theme="forge"] .keep,
-html[data-theme="forge"] .fold,
-html[data-theme="forge"] .confirm-body {
-  border: 3px double #24211d;
-  border-radius: 2px;
-  box-shadow: none;
-  background: var(--surface);
-}
-
-html[data-theme="forge"] .messages li {
-  border: 3px double #24211d;
-  border-radius: 2px;
-  box-shadow: none;
-}
-
 html[data-theme="forge"] .item { position: relative; }
-
-html[data-theme="forge"] .sidebar {
-  background: var(--surface);
-  border-right: 3px solid var(--brass);
-}
 
 html[data-theme="forge"] .group-title,
 html[data-theme="forge"] .door-kicker {
@@ -1954,24 +1784,6 @@ html[data-theme="forge"] .group-title::after {
 }
 
 html[data-theme="forge"] .button,
-html[data-theme="forge"] .button-quiet,
-html[data-theme="forge"] .button-soft,
-html[data-theme="forge"] .icon-btn,
-html[data-theme="forge"] .theme-option,
-html[data-theme="forge"] .swatch,
-html[data-theme="forge"] .rename input,
-html[data-theme="forge"] .add-item input,
-html[data-theme="forge"] .add-item textarea,
-html[data-theme="forge"] .add-item select,
-html[data-theme="forge"] .confirm-body input,
-html[data-theme="forge"] .date-fields input,
-html[data-theme="forge"] .date-fields select {
-  border: 2px solid #24211d;
-  border-radius: 2px;
-  box-shadow: none;
-}
-
-html[data-theme="forge"] .button,
 html[data-theme="forge"] .theme-option,
 html[data-theme="forge"] .swatch,
 html[data-theme="forge"] .claimed-chip,
@@ -1980,25 +1792,6 @@ html[data-theme="forge"] .badge {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-html[data-theme="forge"] .button { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-html[data-theme="forge"] .button-quiet { background: var(--surface); border-color: #24211d; color: var(--ink); }
-html[data-theme="forge"] .button-soft { background: var(--surface-soft); border-color: #24211d; color: var(--ink); }
-
-html[data-theme="forge"] .theme-option[aria-pressed="true"],
-html[data-theme="forge"] .swatch[aria-pressed="true"] {
-  background: var(--iron);
-  border-color: var(--iron);
-  color: var(--brass-light);
-}
-
-html[data-theme="forge"] .badge,
-html[data-theme="forge"] .claimed-chip {
-  border-radius: 2px;
-  background: transparent;
-  color: var(--accent);
-  padding-left: 0;
 }
 
 /* The claim: a wax seal pressed onto the corner of the card, with a
