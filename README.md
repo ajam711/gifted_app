@@ -58,6 +58,34 @@ If the build fails on Python 3.14, change `.python-version` to `3.13`; the app a
 
 To run production settings locally: `DJANGO_DEBUG=0 DJANGO_SECRET_KEY=local-test DJANGO_ALLOWED_HOSTS=localhost PORT=8000 sh start.sh`, then open http://localhost:8000 in Chrome or Firefox (cookies are https-only, which those browsers allow on localhost).
 
+## Backups
+
+Every night after 08:00 UTC the running app copies its database, checks the copy and uploads it to a private bucket outside the Railway volume. A failed copy is tried again every hour. The bucket keeps one copy for each day of the month and one for each month, 43 at most. Why it works this way: [decisions/2026-12-24-nightly-backups.md](decisions/2026-12-24-nightly-backups.md).
+
+It is off until these variables are set on the Railway service. Never commit them or paste them anywhere else.
+
+| Variable | Backblaze B2 | Railway bucket |
+| --- | --- | --- |
+| `BACKUP_S3_ENDPOINT` | the bucket's Endpoint, `s3.<region>.backblazeb2.com` | the bucket's endpoint |
+| `BACKUP_S3_REGION` | the `<region>` part of it | leave out |
+| `BACKUP_S3_BUCKET` | the bucket's name, with no periods in it | the bucket's name |
+| `BACKUP_S3_KEY_ID` | the application key's keyID | the access key ID |
+| `BACKUP_S3_SECRET` | the application key | the secret access key |
+
+The bucket must be **private**: a copy holds everyone's lists and secret claims. On Backblaze, make the application key **Write Only** and limit it to this one bucket, and set the bucket's lifecycle to keep prior versions for 30 days.
+
+The first copy is made as soon as the app starts with the variables set. The Railway log then shows `Backup saved: …, integrity ok.` A line that starts with `Backup problem` means a copy failed.
+
+### Restore
+
+1. Download the copy you want from the bucket, for example `daily/24.sqlite3.gz`. The number is the day of the month, in UTC; the bucket shows the full date.
+2. Check it on your computer, from this repo's `app` folder: `python3 -m gifts.backup check ~/Downloads/24.sqlite3.gz`. It needs Python 3.11 or later and nothing else.
+3. Put it on the volume: `railway volume files upload ~/Downloads/24.sqlite3.gz /24.sqlite3.gz`
+4. Run `railway ssh`, then `cd app` and `python -m gifts.backup restore /data/24.sqlite3.gz`. The data it replaces is kept next to the database as `before-restore-….sqlite3`.
+5. Redeploy, so migrations run. Look at the lists, then delete the uploaded copy and the `before-restore` file from the volume.
+
+Do steps 1 and 2 once after setting this up, so you know a copy really opens.
+
 ## Tests
 
 ```
@@ -73,6 +101,7 @@ gift-app/
   README.md
   domain/          # dataclasses + in-memory store + tests
   app/             # Django project (config + gifts)
+  decisions/       # why something changed direction
 ```
 
 ## How this will be developed
