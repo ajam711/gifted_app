@@ -66,7 +66,7 @@ Keep the PR a draft until the tests and lint in Section 3 pass locally. Shipping
 ## 6a. Shipping and auto-merge
 Routine PRs do not wait on Z to click Merge once CI is green.
 
-- **Auto-merge lane:** Changes limited to `domain/`, `app/gifts/` (excluding `migrations/`), templates, static assets, tests, and docs. Mark the PR Ready for Review and turn on GitHub auto-merge while the CI checks are still running, because GitHub refuses it once they have all passed. The PR still merges only when every required check passes.
+- **Auto-merge lane:** Changes limited to `domain/`, `app/gifts/` (excluding `migrations/`), templates, static assets, tests, and docs. Mark the PR Ready for Review, then either turn on GitHub auto-merge while the CI checks are still running (GitHub refuses it once they have all passed), or squash-merge the PR yourself once every required check has passed.
 - **Human-gate lane (never auto-merge):** Any PR touching `app/gifts/migrations/`, `requirements.txt`, `.python-version`, `railway.json`, `railpack.json`, `start.sh`, `app/config/settings.py`, `.github/`, or `AGENTS.md`. Leave auto-merge off and ask Z to review (and back up Railway's SQLite volume before merging any migration).
 - **No bypass:** Branch protection on `main` applies to everyone. Never push directly to `main` or weaken checks to get green.
 
@@ -89,7 +89,7 @@ Ask Z first (as an open question in the PR) before changing:
 - This AGENTS.md file, apart from adding your own row in section 1.
 - License, repo settings, releases and version tags.
 
-Never: push to `main`, merge your own PR, force-push or edit another agent's branch,
+Never: push to `main`, merge your own PR (except in the auto-merge lane in Section 6a, with every required check green), force-push or edit another agent's branch,
 delete branches you didn't create, or skip or disable tests to get a green build.
 
 ## 9. When to stop and ask Z
