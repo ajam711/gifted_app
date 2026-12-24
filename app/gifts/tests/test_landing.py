@@ -61,7 +61,7 @@ class LandingPageTests(TestCase):
         self.assertNotContains(response, "Appearance")
         self.assertNotContains(response, "data-theme-option")
         self.assertNotContains(response, "gifted-theme")
-        self.assertContains(response, 'data-theme="tactile"')
+        self.assertContains(response, 'data-theme="swallowtail"')
 
     def test_landing_page_does_not_leak_private_data(self) -> None:
         response = Client().get("/")

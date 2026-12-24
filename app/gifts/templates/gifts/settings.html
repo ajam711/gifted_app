@@ -10,11 +10,11 @@
       <div class="door-head">
         <span class="chip">{% include "gifts/_icon.html" with name="gift" %}</span>
         <div>
-          <span class="door-kicker">Theme and accent</span>
+          <span class="door-kicker">Theme and color</span>
           <span class="door-name">Icons update as you choose</span>
         </div>
       </div>
-      <p class="door-copy">Stroke, chip shape, and accent color follow the options below.</p>
+      <p class="door-copy">Shapes and colors follow the options below.</p>
       <div class="preview-icons" aria-hidden="true">
         <span class="chip">{% include "gifts/_icon.html" with name="home" %}</span>
         <span class="chip">{% include "gifts/_icon.html" with name="heart" %}</span>
@@ -24,7 +24,7 @@
         <span class="chip">{% include "gifts/_icon.html" with name="settings" %}</span>
       </div>
       <div class="door-actions">
-        <span class="button">Accent button</span>
+        <span class="button">Main action</span>
         <span class="button button-quiet">{% include "gifts/_icon.html" with name="plus" %} Quiet action</span>
       </div>
     </article>
@@ -33,7 +33,8 @@
   <section class="settings-block" aria-labelledby="theme-heading">
     <h2 id="theme-heading">Theme</h2>
     <div class="theme-grid" role="group" aria-label="Theme">
-      <button type="button" class="theme-option" data-theme-option="tactile" aria-pressed="true">Playful Tactile</button>
+      <button type="button" class="theme-option" data-theme-option="swallowtail" aria-pressed="true">Swallowtail</button>
+      <button type="button" class="theme-option" data-theme-option="tactile" aria-pressed="false">Playful Tactile</button>
       <button type="button" class="theme-option" data-theme-option="dark" aria-pressed="false">Dark</button>
       <button type="button" class="theme-option" data-theme-option="retro" aria-pressed="false">Retro</button>
       <button type="button" class="theme-option" data-theme-option="postmark" aria-pressed="false">Postmark</button>
@@ -41,7 +42,16 @@
     </div>
   </section>
 
-  <section class="settings-block" aria-labelledby="accent-heading">
+  <section class="settings-block" data-show-in="swallowtail" aria-labelledby="color-heading">
+    <h2 id="color-heading">Color</h2>
+    <div class="swatches" role="group" aria-label="Swallowtail color">
+      <button type="button" class="swatch" data-color-option="oxblood" aria-pressed="true"><span class="color-dot color-dot-oxblood" aria-hidden="true"></span> Oxblood</button>
+      <button type="button" class="swatch" data-color-option="plum" aria-pressed="false"><span class="color-dot color-dot-plum" aria-hidden="true"></span> Plum</button>
+      <button type="button" class="swatch" data-color-option="teal" aria-pressed="false"><span class="color-dot color-dot-teal" aria-hidden="true"></span> Deep teal</button>
+    </div>
+  </section>
+
+  <section class="settings-block" data-hide-in="swallowtail" aria-labelledby="accent-heading">
     <h2 id="accent-heading">Accent</h2>
     <div class="swatches" role="group" aria-label="Accent color">
       <button type="button" class="swatch" data-accent-option="coral" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span> Coral</button>

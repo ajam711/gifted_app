@@ -70,7 +70,7 @@ class ThemePickerTests(TestCase):
         for path in ("/", "/login/"):
             with self.subTest(path=path):
                 body = logged_out.get(path).content.decode()
-                self.assertIn('data-theme="tactile"', body)
+                self.assertIn('data-theme="swallowtail"', body)
                 self.assertNotIn(_FORGE_FONTS, body)
                 self.assertNotIn(_POSTMARK_FONTS, body)
 
@@ -153,7 +153,7 @@ class ClaimMarkSecrecyTests(TestCase):
                 self.assertNotIn("data-claim", body)
                 self.assertNotIn("Sealed by you", body)
                 self.assertNotIn("Break seal", body)
-                self.assertNotIn("Claimed<br>by you", body)
+                self.assertNotIn("Claimed <br>by you", body)
 
     def test_postmark_renames_received_to_delivered_for_owner(self) -> None:
         self.owner.post(f"/my-list/{self.open.id}/receive/", {"received_from": ""})

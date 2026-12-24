@@ -944,7 +944,7 @@ summary:focus-visible {
 .item-flash { animation: item-flash 2.4s ease; }
 
 @keyframes item-flash {
-  0%, 30% { box-shadow: 0 0 0 3px var(--accent); }
+  0%, 30% { box-shadow: 0 0 0 3px var(--flash, var(--accent)); }
   100% { box-shadow: 0 0 0 3px transparent; }
 }
 
@@ -1150,7 +1150,7 @@ body.sidebar-open { overflow: hidden; }
     0%, 95% { opacity: 1; }
     100% { opacity: 0; visibility: hidden; }
   }
-  .item-flash { animation: none; outline: 3px solid var(--accent); outline-offset: 2px; }
+  .item-flash { animation: none; outline: 3px solid var(--flash, var(--accent)); outline-offset: 2px; }
 }
 
 .errorlist {
@@ -1447,11 +1447,13 @@ html[data-theme="tactile"] .side-link.is-active {
 /* ------------------------------------------------------------------
    Theme-specific wording. An element with data-show-in only shows in
    the listed themes; one with data-hide-in hides in them. Used for the
-   Postmark and Forge & Seal claim language.
+   Postmark and Forge & Seal claim language, and for per-theme marks.
    ------------------------------------------------------------------ */
 [data-show-in] { display: none; }
+html[data-theme="swallowtail"] [data-show-in~="swallowtail"],
 html[data-theme="postmark"] [data-show-in~="postmark"],
 html[data-theme="forge"] [data-show-in~="forge"] { display: inline; }
+html[data-theme="swallowtail"] [data-hide-in~="swallowtail"],
 html[data-theme="postmark"] [data-hide-in~="postmark"],
 html[data-theme="forge"] [data-hide-in~="forge"] { display: none; }
 
@@ -1822,3 +1824,358 @@ html[data-theme="forge"] .claim-mark-emblem {
 }
 
 html[data-theme="forge"] .claim-mark-text { display: none; }
+
+/* ------------------------------------------------------------------
+   Swallowtail, the default: the Ribbon G as an interface. Three flat
+   paints and no outlines. The ground is the icon's background, cards are
+   the G, and the ribbon marks a claim. A folded ribbon only ever means
+   claimed, so it never shows on the list owner's pages. Its two fonts
+   (both OFL) are served from here because every visitor gets this theme.
+   ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Gabarito";
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("fonts/gabarito-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Gabarito";
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("fonts/gabarito-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Figtree";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("fonts/figtree-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Figtree";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("fonts/figtree-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The paints. Oxblood is the default; Plum and Deep teal swap only these. */
+html[data-theme="swallowtail"] {
+  --ground: #6d1717;
+  --deep: #460c0e;
+  --on-ground: #fbf3e2;
+  --on-ground-muted: #e5bfae;
+  --g: #fbf3e2;
+  --g-shade: #e2cfae;
+  --g-tint: #fffdf7;
+  --on-g: #3a0a0c;
+  --on-g-muted: #7a4038;
+  --rib: #d9ae58;
+  --rib-fold: #ae8233;
+}
+
+html[data-theme="swallowtail"][data-color="plum"] {
+  --ground: #40204c;
+  --deep: #2c1236;
+  --on-ground: #fde0d8;
+  --on-ground-muted: #dcb0bd;
+  --g: #f9c9bd;
+  --g-shade: #e3a89b;
+  --g-tint: #fde0d8;
+  --on-g: #2c1236;
+  --on-g-muted: #6a3a63;
+  --rib: #f4c44e;
+  --rib-fold: #c99526;
+}
+
+html[data-theme="swallowtail"][data-color="teal"] {
+  --ground: #0f4450;
+  --deep: #08303a;
+  --on-ground: #fff8ec;
+  --on-ground-muted: #a9c9cd;
+  --g: #fff8ec;
+  --g-shade: #e2d5ba;
+  --g-tint: #ffffff;
+  --on-g: #08303a;
+  --on-g-muted: #42616a;
+  --rib: #f59aa8;
+  --rib-fold: #cf6c7e;
+}
+
+html[data-theme="swallowtail"] {
+  color-scheme: dark;
+  --canvas: var(--ground);
+  --surface: var(--g);
+  --surface-soft: var(--g-tint);
+  --line: transparent;
+  --ink: var(--on-ground);
+  --muted: var(--on-ground-muted);
+  --accent: var(--g);
+  --accent-ink: var(--on-g);
+  --accent-soft: var(--deep);
+  --accent-soft-ink: var(--on-ground);
+  --success-soft: var(--rib);
+  --success-ink: var(--on-g);
+  --focus: var(--rib);
+  --flash: var(--rib);
+  --error: #ffc9b8;
+  --error-tint: var(--deep);
+  --shadow: none;
+  --radius-card: 1.6rem 0 0 1.6rem;
+  --radius-btn: 0;
+  --radius-chip: 0;
+  --border-width: 0px;
+  --font: "Figtree", "Avenir Next", system-ui, sans-serif;
+  --font-display: "Gabarito", "Figtree", system-ui, sans-serif;
+  --icon-stroke: 2.4;
+  --icon-linecap: butt;
+  --icon-linejoin: miter;
+  --icon-ink: var(--on-ground);
+  --icon-chip-bg: transparent;
+  --icon-chip-ink: var(--on-ground);
+  --icon-chip-radius: 0;
+  --icon-chip-border: transparent;
+  --icon-chip-border-width: 0px;
+  --confirm-bg: var(--g-tint);
+  --toast-border: var(--card-border);
+  --note-bg: var(--g-tint);
+  --note-ink: var(--on-g);
+  --button-weight: 700;
+  --button-soft-bg: transparent;
+  --button-soft-ink: var(--on-g);
+  --option-pressed-shadow: none;
+  --option-pressed-bg: var(--g);
+  --option-pressed-ink: var(--on-g);
+  --label-radius: 0;
+  --badge-bg: var(--deep);
+  --badge-ink: var(--on-ground);
+  --badge-success-bg: var(--rib);
+  --badge-success-ink: var(--on-g);
+  --bar-bg: var(--deep);
+  --bar-border: 0;
+  --bar-blur: none;
+  --cut: 0.95rem;                 /* depth of the point and the notch */
+  --point: polygon(0 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, 0 100%);
+  --notch: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--cut) 50%);
+}
+
+/* Swallowtail has its own color choice, so a saved accent is kept for the
+   other themes but doesn't paint anything here. */
+html[data-theme="swallowtail"][data-accent] {
+  --accent: var(--g);
+  --accent-ink: var(--on-g);
+  --accent-soft: var(--deep);
+  --accent-soft-ink: var(--on-ground);
+  --focus: var(--rib);
+}
+
+/* On the G-colored pieces, ink and the main action flip to dark. */
+html[data-theme="swallowtail"] :is(.item, .door, .keep, .landing-steps li, .confirm-body) {
+  --ink: var(--on-g);
+  --muted: var(--on-g-muted);
+  --accent: var(--ground);
+  --accent-ink: var(--on-ground);
+  --focus: var(--ground);
+  --error: #8c1d18;
+  --icon-chip-ink: var(--on-g);
+  color: var(--ink);
+}
+
+/* Type */
+html[data-theme="swallowtail"] :is(h1, h2, h3, .wordmark, .sidebar-head strong, .button, .nav-link, .theme-option, .fold > summary) {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}
+html[data-theme="swallowtail"] h1 { font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+html[data-theme="swallowtail"] h3 { font-size: 1.32rem; font-weight: 700; line-height: 1.15; }
+html[data-theme="swallowtail"] :is(.group-title, .settings-block h2, .sidebar h2) {
+  color: var(--ink);
+  font-size: 1.05rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-theme="swallowtail"] .wordmark { gap: 0.5rem; font-size: 1.5rem; font-weight: 800; }
+html[data-theme="swallowtail"] .brand-mark { width: 1.9rem; height: 1.9rem; }
+html[data-theme="swallowtail"] .list-heading .chip { display: none; }
+html[data-theme="swallowtail"] :is(.menu-btn, .icon-btn) { background: transparent; }
+
+/* Point and notch. The main action ends in the G's point; the action
+   beside it is cut with the ribbon's notch, so the two fit together.
+   Shapes sit on ::before so focus outlines are never clipped. */
+html[data-theme="swallowtail"] .button {
+  position: relative;
+  isolation: isolate;
+  min-height: 46px;
+  padding-inline: 1.1rem calc(1rem + var(--cut));
+  background: none;
+  font-size: 1.02rem;
+  white-space: nowrap;
+}
+html[data-theme="swallowtail"] .button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  border-radius: 1.45rem 0 0 1.45rem;
+  clip-path: var(--point);
+}
+html[data-theme="swallowtail"] .button-quiet { padding-inline: 1.1rem; color: var(--on-g); }
+html[data-theme="swallowtail"] .button-quiet::before { background: var(--g-shade); clip-path: none; }
+html[data-theme="swallowtail"] :is(.button:not(.button-quiet) + .button-quiet, .confirm:not([open]) + .inline-form > .button-quiet) {
+  margin-left: calc(0.36rem - 0.5rem - var(--cut));
+  padding-left: calc(0.55rem + var(--cut));
+}
+html[data-theme="swallowtail"] :is(.button:not(.button-quiet) + .button-quiet, .confirm:not([open]) + .inline-form > .button-quiet)::before {
+  border-radius: 0;
+  clip-path: var(--notch);
+}
+html[data-theme="swallowtail"] .button-soft {
+  padding-inline: 0.4rem;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.3em;
+}
+html[data-theme="swallowtail"] .button-soft::before { content: none; }
+html[data-theme="swallowtail"] .react-actions .button:not(.button-soft) { flex-basis: 7.2rem; padding-block: 0.55rem; }
+html[data-theme="swallowtail"] .react-actions .button:not(.button-quiet, .button-soft) { padding-inline: 0.8rem calc(0.5rem + var(--cut)); }
+html[data-theme="swallowtail"] .react-actions .button-quiet { padding-right: 0.7rem; }
+html[data-theme="swallowtail"] .react-actions > .confirm:not([open]) { flex-basis: 7rem; }
+html[data-theme="swallowtail"] .react-actions > .inline-form > .button-quiet:only-of-type { flex: 0 1 8.4rem; }
+html[data-theme="swallowtail"] .react-actions > .confirm:not([open]) + .inline-form > .button-quiet { flex: 1 1 6rem; }
+
+/* Cards, folds and fields */
+html[data-theme="swallowtail"] .heading-row { gap: 0.6rem; }
+html[data-theme="swallowtail"] .item { position: relative; padding: 1.15rem 1.1rem 1.15rem 1.35rem; }
+html[data-theme="swallowtail"] .item-meta .meta { font-weight: 600; }
+html[data-theme="swallowtail"] .item a { color: var(--on-g); font-weight: 600; text-underline-offset: 0.2em; }
+html[data-theme="swallowtail"] .fold { background: var(--deep); }
+html[data-theme="swallowtail"] .fold > summary { min-height: 54px; padding-left: 1.25rem; font-weight: 700; }
+html[data-theme="swallowtail"] .confirm-body { border-radius: 0; }
+html[data-theme="swallowtail"] .notice { border-left-color: var(--rib-fold); border-radius: 0; background: var(--g-tint); }
+html[data-theme="swallowtail"] :is(.rename, .add-item, .confirm-body) :is(input, select, textarea) {
+  color-scheme: light;
+  border: 0;
+  border-bottom: 2px solid var(--on-g);
+  background: var(--g-tint);
+  color: var(--on-g);
+}
+html[data-theme="swallowtail"] .confirm-body :is(input, select) { background: var(--g); }
+html[data-theme="swallowtail"] ::placeholder { color: var(--on-g-muted); opacity: 1; }
+
+/* The claim: the icon's ribbon folded round the card's cut edge, with the
+   hard shadow it casts. Shopper's view of their own claims, and the
+   landing page's sample of that view. */
+html[data-theme="swallowtail"] :is(.claim-mark, .landing-preview .claimed-chip) {
+  --h: 2.9rem;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  width: 84%;
+  max-width: 22rem;
+  height: var(--h);
+  margin: 0.1rem -1.1rem 1.25rem auto;
+  padding: 0 var(--h) 0 2.5rem;
+  background: none;
+  color: var(--on-g);
+  font: 800 1.12rem/1 var(--font-display);
+}
+html[data-theme="swallowtail"] :is(.claim-mark, .landing-preview .claimed-chip)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top left, var(--rib-fold) 50%, transparent 50.5%) right / var(--h) 100% no-repeat,
+    var(--rib);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, calc(var(--h) * 0.6) 50%);
+}
+html[data-theme="swallowtail"] :is(.claim-mark, .landing-preview .claimed-chip)::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 -20% 0;
+  z-index: -2;
+  background: var(--g-shade);
+}
+html[data-theme="swallowtail"] .claim-mark { pointer-events: none; }
+html[data-theme="swallowtail"] .claim-mark :is(svg, br) { display: none; }
+html[data-theme="swallowtail"] .landing-preview .claimed-chip { margin-top: 0.9rem; }
+/* The ribbon already says it; the chip stays for screen readers. */
+html[data-theme="swallowtail"] .item[data-claim="yours"] .claimed-chip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Navigation: a bookmark hangs over the tab you're on. */
+html[data-theme="swallowtail"] .bottom-nav { padding-top: 0; }
+html[data-theme="swallowtail"] .nav-link {
+  gap: 0;
+  justify-content: flex-start;
+  min-height: 64px;
+  border-radius: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+html[data-theme="swallowtail"] .nav-link .icon {
+  width: 22px;
+  height: 22px;
+  padding: 0.62rem 0.7rem 0.8rem;
+  color: inherit;
+  stroke: currentColor;
+}
+html[data-theme="swallowtail"] .nav-link.is-active { background: none; color: var(--rib); }
+html[data-theme="swallowtail"] .nav-link.is-active .icon {
+  background: var(--rib);
+  color: var(--on-g);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.5rem), 0 100%);
+}
+html[data-theme="swallowtail"] .sidebar { background: var(--deep); }
+html[data-theme="swallowtail"] .side-link:hover { background: var(--ground); }
+html[data-theme="swallowtail"] .side-link.is-active { --icon-chip-ink: var(--on-g); background: var(--g); color: var(--on-g); }
+
+/* Settings and landing */
+html[data-theme="swallowtail"] .theme-grid { grid-template-columns: 1fr 1fr; }
+html[data-theme="swallowtail"] :is(.theme-option, .swatch) { min-height: 48px; padding-inline: 1rem; background: var(--deep); font-weight: 600; }
+html[data-theme="swallowtail"] :is(.theme-option, .swatch)[aria-pressed="true"] {
+  --focus: var(--ground);
+  background: var(--option-pressed-bg);
+  clip-path: var(--point);
+}
+html[data-theme="swallowtail"] :is(.theme-option, .swatch)[aria-pressed="true"]:focus-visible { outline-offset: -6px; }
+/* Each choice shows its own ground with its ribbon across it. */
+html[data-theme="swallowtail"] .settings-block[data-show-in~="swallowtail"] { display: block; }
+html[data-theme="swallowtail"] .color-dot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  width: 34px;
+  height: 26px;
+  background: var(--dot-ground);
+  box-shadow: 0 0 0 2px var(--on-ground);
+}
+html[data-theme="swallowtail"] .color-dot::before {
+  content: "";
+  width: 24px;
+  height: 12px;
+  background: var(--dot-ribbon);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 7px 50%);
+}
+.color-dot-oxblood { --dot-ground: #6d1717; --dot-ribbon: #d9ae58; }
+.color-dot-plum { --dot-ground: #40204c; --dot-ribbon: #f4c44e; }
+.color-dot-teal { --dot-ground: #0f4450; --dot-ribbon: #f59aa8; }
+html[data-theme="swallowtail"] .step-stamp {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding-left: 0.35rem;
+  background: var(--rib);
+  color: var(--on-g);
+  font-family: var(--font-display);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.55rem 50%);
+}
