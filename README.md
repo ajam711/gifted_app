@@ -60,33 +60,51 @@ To run production settings locally: `DJANGO_DEBUG=0 DJANGO_SECRET_KEY=local-test
 
 ## Backups
 
-Every night after 08:00 UTC the running app copies its database, checks the copy and uploads it to a private bucket outside the Railway volume. A failed copy is tried again every hour. The bucket keeps one copy for each day of the month and one for each month, 43 at most. Why it works this way: [decisions/2026-12-24-nightly-backups.md](decisions/2026-12-24-nightly-backups.md).
+Every night after 08:00 UTC the running app copies its database, checks the copy and uploads it to a private Cloudflare R2 bucket, outside Railway. A failed copy is tried again every hour. Why it works this way: [decisions/2026-12-24-nightly-backups.md](decisions/2026-12-24-nightly-backups.md).
 
-It is off until these variables are set on the Railway service. Never commit them or paste them anywhere else.
+It is off until the settings below are on the Railway service. Without them the app runs as normal and the log says `Backups are off`.
 
-Any S3-compatible service works, by changing only these settings:
+### One-time setup
 
-| Variable | Backblaze B2 | Cloudflare R2 | Railway bucket |
-| --- | --- | --- | --- |
-| `BACKUP_S3_ENDPOINT` | the bucket's Endpoint, `s3.<region>.backblazeb2.com` | `https://<account id>.r2.cloudflarestorage.com` | the bucket's endpoint |
-| `BACKUP_S3_REGION` | the `<region>` part of it | leave out | leave out |
-| `BACKUP_S3_BUCKET` | the bucket's name, with no periods in it | the bucket's name | the bucket's name |
-| `BACKUP_S3_KEY_ID` | the application key's keyID | the API token's Access Key ID | the access key ID |
-| `BACKUP_S3_SECRET` | the application key | the API token's Secret Access Key | the secret access key |
+In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
-The bucket must be **private**: a copy holds everyone's lists and secret claims. Limit the key to this one bucket. On Backblaze, make it **Write Only** and set the bucket's lifecycle to keep prior versions for 30 days. On Cloudflare the narrowest key that can upload is **Object Read & Write**.
+1. **Turn on R2.** Create or sign in to an account, open **Storage & databases → R2 → Overview** and complete the checkout. The first 10 GB are free.
+2. **Create a bucket.** Its name can have lowercase letters, numbers and hyphens. It is private from the start, and a copy holds everyone's lists and secret claims, so leave **Custom Domains** and **Public Development URL** off in its settings.
+3. **Lock the copies.** In the bucket's **Settings → Bucket lock rules**, add a rule with no prefix that keeps files for **30 days**. The app's key can't change this rule, so nobody holding only that key can delete or replace a copy from the last 30 days.
+4. **Clear old daily copies.** In **Settings → Object Lifecycle Rules**, add a rule for the prefix `daily/` that deletes files after **90 days**. The app also keeps one copy a month under `monthly/`, and no rule deletes those.
+5. **Make the app's key.** On the R2 page, under **Account Details**, select **Manage** next to **API Tokens** and create an account API token with **Object Read & Write**, limited to this one bucket. Its secret is shown only once.
 
-The first copy is made as soon as the app starts with the variables set. The Railway log then shows `Backup saved: …, integrity ok.` A line that starts with `Backup problem` means a copy failed.
+Then, on the Railway service's **Variables** tab, add these and deploy. Never commit them or send them to anyone:
+
+| Variable | Value |
+| --- | --- |
+| `BACKUP_S3_ENDPOINT` | `https://<Cloudflare account ID>.r2.cloudflarestorage.com` |
+| `BACKUP_S3_BUCKET` | the bucket's name |
+| `BACKUP_S3_REGION` | `auto` |
+| `BACKUP_S3_KEY_ID` | the token's Access Key ID |
+| `BACKUP_S3_SECRET` | the token's Secret Access Key |
+
+**Seal** the last one from its three-dot menu, so Railway never shows it again.
+
+The first copy is made as that deploy starts. The Railway log then shows `Backup saved: …, integrity ok.` A line that starts with `Backup problem` means a copy failed, and says why. To make a copy by hand at any time, run `railway ssh`, then `cd app` and `python -m gifts.backup run`.
+
+Any other S3-compatible service works by changing only these settings.
+
+### Test a copy
+
+Do this once after setup. It never touches the live app.
+
+1. Download a copy from the bucket in the Cloudflare dashboard.
+2. In this repo's `app` folder, run `python3 -m gifts.backup check <the file>`. It needs Python 3.11 or later and nothing else.
+3. To see the lists in it, use the project venv: `gunzip -k <the file>`, then `DJANGO_DB_PATH=<the unpacked file> ../.venv/bin/python manage.py runserver`, and log in at http://localhost:8000 as usual.
+4. Delete the downloaded files.
 
 ### Restore
 
-1. Download the copy you want from the bucket, for example `daily/24.sqlite3.gz`. The number is the day of the month, in UTC; the bucket shows the full date.
-2. Check it on your computer, from this repo's `app` folder: `python3 -m gifts.backup check ~/Downloads/24.sqlite3.gz`. It needs Python 3.11 or later and nothing else.
-3. Put it on the volume: `railway volume files upload ~/Downloads/24.sqlite3.gz /24.sqlite3.gz`
-4. Run `railway ssh`, then `cd app` and `python -m gifts.backup restore /data/24.sqlite3.gz`. The data it replaces is kept next to the database as `before-restore-….sqlite3`.
-5. Redeploy, so migrations run. Look at the lists, then delete the uploaded copy and the `before-restore` file from the volume.
-
-Do steps 1 and 2 once after setting this up, so you know a copy really opens.
+1. Download the copy you want and check it, as above.
+2. Put it on the volume: `railway volume files upload <the file> /restore.sqlite3.gz`
+3. Run `railway ssh`, then `cd app` and `python -m gifts.backup restore /data/restore.sqlite3.gz`. The data it replaces is kept next to the database as `before-restore-….sqlite3`.
+4. Redeploy, so migrations run. Look at the lists, then delete `restore.sqlite3.gz` and the `before-restore` file from the volume.
 
 ## Tests
 

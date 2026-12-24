@@ -21,6 +21,7 @@ from gifts import backup
 
 NIGHT = datetime(2026, 12, 24, 8, 20, tzinfo=UTC)
 SECRET = "made-up-secret"
+COPY = "daily/2026-12-24-082000.sqlite3.gz"
 GIFTS = [("Red scarf", "Bea"), ("Board game", None)]
 
 
@@ -56,6 +57,10 @@ class FakeBucket(BaseHTTPRequestHandler):
             and self.headers["x-amz-content-sha256"] == hashlib.sha256(body).hexdigest()
         )
         status = self.server.answer if intact else 400
+        if self.server.refuse and self.server.refuse in self.path:
+            status = 403
+        if self.path in self.server.files:
+            status = 409  # locked: a copy can't be replaced
         if status == 200:
             self.server.files[self.path] = body
         self.send_response(status)
@@ -76,6 +81,7 @@ class BackupTestCase(unittest.TestCase):
         self.bucket = HTTPServer(("127.0.0.1", 0), FakeBucket)
         self.bucket.files = {}
         self.bucket.answer = 200
+        self.bucket.refuse = None
         thread = threading.Thread(
             target=self.bucket.serve_forever, args=(0.01,), daemon=True
         )
@@ -105,9 +111,9 @@ class RunTests(BackupTestCase):
     def test_copy_is_uploaded_and_opens(self) -> None:
         message = self.run_backup()
 
-        self.assertIn("daily/24.sqlite3.gz", message)
+        self.assertIn(COPY, message)
         self.assertIn("integrity ok", message)
-        file = self.download("daily/24.sqlite3.gz")
+        file = self.download(COPY)
         self.assertIn("sound", backup.check(file))
 
     def test_first_copy_of_a_month_is_also_the_monthly_one(self) -> None:
@@ -116,16 +122,27 @@ class RunTests(BackupTestCase):
         self.assertEqual(
             sorted(self.bucket.files),
             [
-                "/made-up-bucket/daily/24.sqlite3.gz",
-                "/made-up-bucket/daily/25.sqlite3.gz",
-                "/made-up-bucket/monthly/12.sqlite3.gz",
+                "/made-up-bucket/daily/2026-12-24-082000.sqlite3.gz",
+                "/made-up-bucket/daily/2026-12-25-082000.sqlite3.gz",
+                "/made-up-bucket/monthly/2026-12-24-082000.sqlite3.gz",
             ],
         )
 
-    def test_never_more_than_43_copies(self) -> None:
-        for day in range(800):
-            self.run_backup(NIGHT + timedelta(days=day))
-        self.assertEqual(len(self.bucket.files), 31 + 12)
+    def test_works_with_a_lock_on_the_bucket(self) -> None:
+        # The pretend bucket refuses to replace a file, as a locked one does.
+        self.assertIsNotNone(self.run_backup())
+        for minutes in range(1, 4):
+            again = NIGHT + timedelta(minutes=minutes)
+            self.assertIsNotNone(self.run_backup(again, only_if_due=False))
+        (self.folder / backup.MARKER_NAME).unlink()
+        self.assertIsNotNone(self.run_backup(NIGHT + timedelta(minutes=9)))
+
+    def test_half_finished_run_can_be_repeated_on_a_locked_bucket(self) -> None:
+        self.bucket.refuse = "/monthly/"
+        with self.assertRaisesRegex(backup.BackupError, "403"):
+            self.run_backup()
+        self.bucket.refuse = None
+        self.assertIsNotNone(self.run_backup(NIGHT + timedelta(hours=1)))
 
     def test_runs_once_a_night(self) -> None:
         self.assertIsNotNone(self.run_backup())
@@ -150,7 +167,7 @@ class RunTests(BackupTestCase):
             writer.execute("INSERT INTO gifts_item (title) VALUES ('Half-written')")
             self.run_backup()
             writer.rollback()
-        file = self.download("daily/24.sqlite3.gz")
+        file = self.download(COPY)
         self.assertIn("sound", backup.check(file))
         fresh = {"DJANGO_DB_PATH": str(self.folder / "fresh.sqlite3")}
         backup.restore(fresh, file, NIGHT)
@@ -176,7 +193,7 @@ class RunTests(BackupTestCase):
 class RestoreTests(BackupTestCase):
     def test_restore_brings_back_lists_and_claims(self) -> None:
         self.run_backup()
-        file = self.download("daily/24.sqlite3.gz")
+        file = self.download(COPY)
         with closing(sqlite3.connect(self.database)) as database, database:
             database.execute("DELETE FROM gifts_item")
             database.execute("INSERT INTO gifts_item (title) VALUES ('After')")
@@ -190,7 +207,7 @@ class RestoreTests(BackupTestCase):
 
     def test_restore_over_a_damaged_database(self) -> None:
         self.run_backup()
-        file = self.download("daily/24.sqlite3.gz")
+        file = self.download(COPY)
         self.database.write_bytes(b"not a database" * 500)
 
         backup.restore(self.env, file, NIGHT)
@@ -201,14 +218,14 @@ class RestoreTests(BackupTestCase):
 
     def test_restore_onto_a_new_server(self) -> None:
         self.run_backup()
-        file = self.download("daily/24.sqlite3.gz")
+        file = self.download(COPY)
         new = self.folder / "new.sqlite3"
         backup.restore({"DJANGO_DB_PATH": str(new)}, file, NIGHT)
         self.assertEqual(gifts_in(new), GIFTS)
 
     def test_damaged_copy_is_refused_and_live_data_is_untouched(self) -> None:
         self.run_backup()
-        file = self.download("daily/24.sqlite3.gz")
+        file = self.download(COPY)
         file.write_bytes(file.read_bytes()[:200])
         with self.assertRaises(backup.BackupError):
             backup.restore(self.env, file, NIGHT)
@@ -270,7 +287,7 @@ class PrivacyTests(BackupTestCase):
                 self.assertEqual(connection.call_args.args, (host,))
                 method, path = connection.return_value.request.call_args_list[0].args
                 headers = connection.return_value.request.call_args.kwargs["headers"]
-                self.assertEqual((method, path), ("PUT", "/daily/24.sqlite3.gz"))
+                self.assertEqual((method, path), ("PUT", f"/{COPY}"))
                 self.assertIn(f"/20261224/{signed_for}/s3/", headers["authorization"])
 
     def test_only_https_buckets(self) -> None:

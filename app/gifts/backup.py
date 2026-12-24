@@ -5,9 +5,9 @@ first run after 08:00 UTC makes a copy with SQLite's online backup, checks it,
 compresses it and uploads it to a private S3-compatible bucket. A run that
 fails is tried again an hour later.
 
-Copies rotate through fixed names, ``daily/01`` to ``daily/31`` and
-``monthly/01`` to ``monthly/12``, so there are never more than 43 and the app
-never needs a key that can read or delete them.
+Every copy gets a new name, under ``daily/`` and, for the first of each month,
+``monthly/`` too. The app never replaces or deletes one, so the bucket can lock
+them. The bucket's own rule clears old daily copies.
 
 Standard library only: a copy can be checked on any computer with Python, and
 the hourly check stays cheap because it never loads Django.
@@ -121,12 +121,12 @@ def is_due(last: datetime | None, now: datetime) -> bool:
 
 
 def copy_names(last: datetime | None, now: datetime) -> list[str]:
-    """Where this copy goes: its day, and its month if it's the month's first."""
+    """Where this copy goes. A month's first copy is also kept as a monthly one."""
 
-    names = [f"daily/{now:%d}.sqlite3.gz"]
+    file = f"{now:%Y-%m-%d-%H%M%S}.sqlite3.gz"
     if last is None or (last.year, last.month) != (now.year, now.month):
-        names.append(f"monthly/{now:%m}.sqlite3.gz")
-    return names
+        return [f"daily/{file}", f"monthly/{file}"]
+    return [f"daily/{file}"]
 
 
 # --- Upload ---------------------------------------------------------------
