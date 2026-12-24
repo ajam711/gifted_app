@@ -1,5 +1,6 @@
 :root,
 html[data-theme="tactile"] {
+  color-scheme: light;
   --canvas: #fff8ec;
   --surface: #ffffff;
   --surface-soft: #fff3d6;
@@ -39,12 +40,18 @@ html[data-theme="tactile"] {
   --mint: #a8dec3;
   --blush: #f9c0b3;
   --claimed: #3c8d6b;
+  --swatch-coral: #e85d3f;
+  --swatch-terracotta: #c2593b;
+  --swatch-forest: #2f5d50;
+  --swatch-indigo: #4f46e5;
+  --swatch-slate: #475569;
 }
 
 html[data-theme="dark"] {
+  color-scheme: dark;
   --canvas: #0f1117;
   --surface: #181b24;
-  --surface-soft: #1e1b4b;
+  --surface-soft: #222736;
   --line: #2a2f3d;
   --ink: #f3f4f6;
   --muted: #9ca3af;
@@ -76,6 +83,11 @@ html[data-theme="dark"] {
   --icon-chip-radius: 12px;
   --icon-chip-border: color-mix(in srgb, var(--accent) 38%, transparent);
   --icon-chip-border-width: 1px;
+  --swatch-coral: #f0a090;
+  --swatch-terracotta: #e8a090;
+  --swatch-forest: #7dbaa8;
+  --swatch-indigo: #818cf8;
+  --swatch-slate: #94a3b8;
 }
 
 html[data-accent="coral"] { --accent: #e85d3f; --accent-ink: #ffffff; --accent-soft: #fde8e2; --accent-soft-ink: #9a3412; --focus: #e85d3f; }
@@ -165,6 +177,11 @@ html[data-theme="retro"] {
   --icon-chip-radius: 4px;
   --icon-chip-border: #1f1a14;
   --icon-chip-border-width: 2px;
+  --swatch-coral: #c2410c;
+  --swatch-terracotta: #9a3412;
+  --swatch-forest: #1f4339;
+  --swatch-indigo: #3730a3;
+  --swatch-slate: #334155;
 }
 
 html[data-theme="retro"][data-accent="indigo"] {
@@ -882,6 +899,12 @@ summary:focus-visible {
   border: var(--border-width) solid var(--line);
 }
 
+.swatch[data-accent-option="coral"] .swatch-dot { background: var(--swatch-coral); }
+.swatch[data-accent-option="terracotta"] .swatch-dot { background: var(--swatch-terracotta); }
+.swatch[data-accent-option="forest"] .swatch-dot { background: var(--swatch-forest); }
+.swatch[data-accent-option="indigo"] .swatch-dot { background: var(--swatch-indigo); }
+.swatch[data-accent-option="slate"] .swatch-dot { background: var(--swatch-slate); }
+
 .bottom-nav {
   position: fixed;
   left: 0;
@@ -1544,6 +1567,11 @@ html[data-theme="postmark"] {
   --icon-chip-radius: 2px;
   --icon-chip-border: #1f1a14;
   --icon-chip-border-width: 2px;
+  --swatch-coral: #b4321f;
+  --swatch-terracotta: #9a3412;
+  --swatch-forest: #1f4339;
+  --swatch-indigo: #3730a3;
+  --swatch-slate: #334155;
 }
 
 html[data-theme="postmark"][data-accent="coral"] { --accent: #b4321f; --focus: #b4321f; --accent-soft: #f3d5c4; --accent-soft-ink: #7c2d12; }
@@ -1757,6 +1785,11 @@ html[data-theme="forge"] {
   --icon-chip-radius: 2px;
   --icon-chip-border: #a9803a;
   --icon-chip-border-width: 2px;
+  --swatch-coral: #9a2a19;
+  --swatch-terracotta: #9a3412;
+  --swatch-forest: #1f4339;
+  --swatch-indigo: #3730a3;
+  --swatch-slate: #334155;
 }
 
 html[data-theme="forge"][data-accent="coral"] { --accent: #9a2a19; --focus: #9a2a19; --accent-soft: #f1d6cc; --accent-soft-ink: #7c2d12; }

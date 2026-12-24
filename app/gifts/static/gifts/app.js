@@ -43,6 +43,12 @@
     } catch (err) {}
   }
 
+  function clearCookie(name) {
+    try {
+      document.cookie = name + "=; path=/; max-age=0; SameSite=Lax";
+    } catch (err) {}
+  }
+
   function readStoredTheme() {
     var stored = "";
     try { stored = localStorage.getItem(THEME_KEY) || ""; } catch (err) {}
@@ -92,6 +98,7 @@
     } catch (err) {}
     writeCookie(THEME_KEY, theme);
     if (accent) writeCookie(ACCENT_KEY, accent);
+    else clearCookie(ACCENT_KEY);
   }
 
   var signedIn = document.documentElement.hasAttribute("data-signed-in");

@@ -3,7 +3,7 @@
    authenticated pages, CSRF tokens, and claim secrecy never leak
    across sessions from Cache Storage. */
 
-const CACHE = "gifted-shell-v8";
+const CACHE = "gifted-shell-v9";
 const SHELL = [
   "/manifest.webmanifest",
   "/static/gifts/app.css",
