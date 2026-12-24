@@ -1,5 +1,6 @@
 {% load static gift_tags %}
 {% shell_nav as nav %}
+{% app_icons as icons %}
 <!DOCTYPE html>
 <html lang="en" data-theme="swallowtail"{% if user.is_authenticated %} data-signed-in{% endif %}>
 <head>
@@ -11,9 +12,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Gifted">
   <title>{% block title %}Gifted{% endblock %}</title>
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="{% static 'gifts/icons/apple-touch-icon.png' %}">
-  <link rel="icon" href="{% static 'gifts/icons/icon.svg' %}" type="image/svg+xml">
+  {# The manifest needs the theme cookies to pick its icons, so send cookies with it. #}
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="apple-touch-icon" href="{{ icons.current.touch }}">
+  <link rel="icon" href="{{ icons.current.favicon }}" type="image/svg+xml">
+  {% if icons.by_theme %}{{ icons.by_theme|json_script:"app-icons" }}{% endif %}
   {% if user.is_authenticated %}
   <script>
     (function () {

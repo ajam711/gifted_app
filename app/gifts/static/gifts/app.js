@@ -92,12 +92,30 @@
     if (meta) meta.setAttribute("content", theme === "swallowtail" ? SWALLOWTAIL_COLORS[currentColor()] : THEME_COLORS[theme]);
   }
 
+  var appIcons = {};
+  var appIconData = document.getElementById("app-icons");
+  if (appIconData) {
+    try { appIcons = JSON.parse(appIconData.textContent) || {}; } catch (err) {}
+  }
+
+  // Tab and home screen icons. The mark beside the title is in _brand_mark.html.
+  function setAppIcons() {
+    var theme = currentTheme();
+    var icons = appIcons[theme === "swallowtail" ? theme + "-" + currentColor() : theme];
+    if (!icons) return;
+    [["icon", icons.favicon], ["apple-touch-icon", icons.touch]].forEach(function (pair) {
+      var link = document.querySelector('link[rel="' + pair[0] + '"]');
+      if (link && link.getAttribute("href") !== pair[1]) link.setAttribute("href", pair[1]);
+    });
+  }
+
   function applyTheme(theme, accent) {
     theme = normalizeTheme(theme);
     document.documentElement.setAttribute("data-theme", theme);
     if (accent) document.documentElement.setAttribute("data-accent", accent);
     else document.documentElement.removeAttribute("data-accent");
     setMetaTheme(theme);
+    setAppIcons();
     loadThemeFonts(theme);
     document.querySelectorAll("[data-theme-option]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-option") === theme ? "true" : "false");
@@ -112,6 +130,7 @@
     color = normalizeColor(color);
     document.documentElement.setAttribute("data-color", color);
     setMetaTheme(currentTheme());
+    setAppIcons();
     document.querySelectorAll("[data-color-option]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-color-option") === color ? "true" : "false");
     });
@@ -145,7 +164,10 @@
     try { storedColor = localStorage.getItem(COLOR_KEY) || ""; } catch (err) {}
     applyTheme(theme, accent);
     applyColor(storedColor || readCookie(COLOR_KEY));
-    if (storedTheme && storedTheme !== theme) persist(theme, accent);
+    // Save again on every visit: the server reads the cookie to pick the icons,
+    // and some browsers drop cookies set by a script after a week.
+    if (storedTheme) persist(theme, accent);
+    if (storedColor) persistColor(storedColor);
   }
 
   document.addEventListener("click", function (event) {

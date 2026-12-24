@@ -1,5 +1,6 @@
 :root,
 html[data-theme="tactile"] {
+  --mark: url("icons/ribbon-blush/mark.svg");
   color-scheme: light;
   --canvas: #fff8ec;
   --surface: #ffffff;
@@ -48,6 +49,7 @@ html[data-theme="tactile"] {
 }
 
 html[data-theme="dark"] {
+  --mark: url("icons/peek/mark.svg");
   color-scheme: dark;
   --canvas: #0f1117;
   --surface: #181b24;
@@ -246,6 +248,7 @@ html[data-theme="tactile"][data-accent="slate"] {
 }
 
 html[data-theme="retro"] {
+  --mark: url("icons/pixel-gift/mark.svg");
   --canvas: #f4ecd8;
   --surface: #fbf6e8;
   --surface-soft: #e9dec3;
@@ -435,6 +438,7 @@ a { color: var(--accent); }
 .wordmark {
   display: inline-flex;
   align-items: center;
+  gap: 0.5rem;
   min-height: 44px;
   font-family: var(--font-display);
   font-weight: 700;
@@ -443,6 +447,10 @@ a { color: var(--accent); }
   color: var(--ink);
   letter-spacing: -0.02em;
 }
+
+/* The app icon's mark beside the title; see _brand_mark.html. */
+.brand-mark { flex: none; width: 2rem; height: 2rem; }
+.brand-mark-image { background: var(--mark) center / contain no-repeat; }
 
 .topbar-spacer { flex: 1; }
 
@@ -1467,6 +1475,7 @@ html[data-theme="forge"] [data-hide-in~="forge"] { display: none; }
    with airmail stripes, index cards and a red rubber-stamp claim.
    ------------------------------------------------------------------ */
 html[data-theme="postmark"] {
+  --mark: url("icons/airmail/mark.svg");
   --canvas: #f4ecd8;
   --surface: #fbf6e8;
   --surface-soft: #e9dec3;
@@ -1644,6 +1653,7 @@ html[data-theme="postmark"] .claim-mark-emblem { display: none; }
    everything else, square buttons, and a wax-seal claim.
    ------------------------------------------------------------------ */
 html[data-theme="forge"] {
+  --mark: url("icons/sealed/mark.svg");
   --canvas: #ede3cc;
   --surface: #f6eedb;
   --surface-soft: #e4d8bd;
@@ -1996,8 +2006,7 @@ html[data-theme="swallowtail"] :is(.group-title, .settings-block h2, .sidebar h2
   letter-spacing: 0;
   text-transform: none;
 }
-html[data-theme="swallowtail"] .wordmark { gap: 0.5rem; font-size: 1.5rem; font-weight: 800; }
-html[data-theme="swallowtail"] .brand-mark { width: 1.9rem; height: 1.9rem; }
+html[data-theme="swallowtail"] .wordmark { font-size: 1.5rem; font-weight: 800; }
 html[data-theme="swallowtail"] .list-heading .chip { display: none; }
 html[data-theme="swallowtail"] :is(.menu-btn, .icon-btn) { background: transparent; }
 
