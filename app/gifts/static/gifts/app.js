@@ -1,12 +1,23 @@
 (function () {
   var THEME_KEY = "gifted-theme";
   var ACCENT_KEY = "gifted-accent";
+  var COLOR_KEY = "gifted-color";
+  // Used when nothing is stored, or the stored theme no longer exists.
+  var DEFAULT_THEME = "swallowtail";
   var THEME_COLORS = {
+    swallowtail: "#6D1717",
     tactile: "#FFF8EC",
     dark: "#0F1117",
     retro: "#F4ECD8",
     postmark: "#F4ECD8",
     forge: "#1B1916",
+  };
+  // Swallowtail's own color choice. The other themes use the accent instead.
+  var DEFAULT_COLOR = "oxblood";
+  var SWALLOWTAIL_COLORS = {
+    oxblood: "#6D1717",
+    plum: "#40204C",
+    teal: "#0F4450",
   };
   // Web fonts load only for the themes that need them.
   var THEME_FONTS = {
@@ -57,20 +68,28 @@
   }
 
   function normalizeTheme(theme) {
-    return THEME_COLORS[theme] ? theme : "tactile";
+    return THEME_COLORS[theme] ? theme : DEFAULT_THEME;
   }
 
   function currentTheme() {
-    return normalizeTheme(document.documentElement.getAttribute("data-theme") || "tactile");
+    return normalizeTheme(document.documentElement.getAttribute("data-theme"));
   }
 
   function currentAccent() {
     return document.documentElement.getAttribute("data-accent") || "";
   }
 
+  function normalizeColor(color) {
+    return SWALLOWTAIL_COLORS[color] ? color : DEFAULT_COLOR;
+  }
+
+  function currentColor() {
+    return normalizeColor(document.documentElement.getAttribute("data-color"));
+  }
+
   function setMetaTheme(theme) {
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", THEME_COLORS[theme] || THEME_COLORS.tactile);
+    if (meta) meta.setAttribute("content", theme === "swallowtail" ? SWALLOWTAIL_COLORS[currentColor()] : THEME_COLORS[theme]);
   }
 
   function applyTheme(theme, accent) {
@@ -87,6 +106,21 @@
       var value = btn.getAttribute("data-accent-option") || "";
       btn.setAttribute("aria-pressed", value === accent ? "true" : "false");
     });
+  }
+
+  function applyColor(color) {
+    color = normalizeColor(color);
+    document.documentElement.setAttribute("data-color", color);
+    setMetaTheme(currentTheme());
+    document.querySelectorAll("[data-color-option]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-color-option") === color ? "true" : "false");
+    });
+  }
+
+  function persistColor(color) {
+    color = normalizeColor(color);
+    try { localStorage.setItem(COLOR_KEY, color); } catch (err) {}
+    writeCookie(COLOR_KEY, color);
   }
 
   function persist(theme, accent) {
@@ -107,7 +141,10 @@
     var theme = normalizeTheme(storedTheme || currentTheme());
     var accent = currentAccent();
     try { accent = localStorage.getItem(ACCENT_KEY) || accent; } catch (err) {}
+    var storedColor = "";
+    try { storedColor = localStorage.getItem(COLOR_KEY) || ""; } catch (err) {}
     applyTheme(theme, accent);
+    applyColor(storedColor || readCookie(COLOR_KEY));
     if (storedTheme && storedTheme !== theme) persist(theme, accent);
   }
 
@@ -118,6 +155,13 @@
       var theme = normalizeTheme(themeBtn.getAttribute("data-theme-option"));
       applyTheme(theme, currentAccent());
       persist(theme, currentAccent());
+      return;
+    }
+    var colorBtn = event.target.closest("[data-color-option]");
+    if (colorBtn) {
+      applyColor(colorBtn.getAttribute("data-color-option"));
+      persistColor(colorBtn.getAttribute("data-color-option"));
+      persist(currentTheme(), currentAccent());
       return;
     }
     var accentBtn = event.target.closest("[data-accent-option]");

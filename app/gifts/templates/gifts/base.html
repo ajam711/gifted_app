@@ -1,11 +1,11 @@
 {% load static gift_tags %}
 {% shell_nav as nav %}
 <!DOCTYPE html>
-<html lang="en" data-theme="tactile"{% if user.is_authenticated %} data-signed-in{% endif %}>
+<html lang="en" data-theme="swallowtail"{% if user.is_authenticated %} data-signed-in{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FFF8EC">
+  <meta name="theme-color" content="#6D1717">
   <meta name="color-scheme" content="light dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,14 +18,14 @@
   <script>
     (function () {
       try {
-        var colors = { tactile: "#FFF8EC", dark: "#0F1117", retro: "#F4ECD8", postmark: "#F4ECD8", forge: "#1B1916" };
+        var colors = { swallowtail: "#6D1717", tactile: "#FFF8EC", dark: "#0F1117", retro: "#F4ECD8", postmark: "#F4ECD8", forge: "#1B1916" };
         var theme = "";
         try { theme = localStorage.getItem("gifted-theme") || ""; } catch (err) {}
         if (!theme) {
           var match = document.cookie.match(/(?:^|; )gifted-theme=([^;]*)/);
           if (match) theme = decodeURIComponent(match[1]);
         }
-        if (!colors[theme]) theme = "tactile";
+        if (!colors[theme]) theme = "swallowtail";
         var fonts = {
           postmark: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap",
           forge: "https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap"
@@ -39,10 +39,16 @@
         }
         var accent = "";
         try { accent = localStorage.getItem("gifted-accent") || ""; } catch (err) {}
+        // Swallowtail's own color choice; the other themes use the accent.
+        var paints = { oxblood: "#6D1717", plum: "#40204C", teal: "#0F4450" };
+        var color = "";
+        try { color = localStorage.getItem("gifted-color") || ""; } catch (err) {}
+        if (!paints[color]) color = "oxblood";
+        document.documentElement.setAttribute("data-color", color);
         document.documentElement.setAttribute("data-theme", theme);
         if (accent) document.documentElement.setAttribute("data-accent", accent);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", colors[theme] || colors.tactile);
+        if (meta) meta.setAttribute("content", theme === "swallowtail" ? paints[color] : colors[theme]);
       } catch (err) {}
     })();
   </script>
@@ -57,7 +63,7 @@
           {% include "gifts/_icon.html" with name="menu" %}
         </button>
       {% endif %}
-      <a class="wordmark" href="{% url 'home' %}">Gifted</a>
+      <a class="wordmark" href="{% url 'home' %}">{% include "gifts/_brand_mark.html" %}Gifted</a>
       <span class="topbar-spacer"></span>
     </div>
   </header>

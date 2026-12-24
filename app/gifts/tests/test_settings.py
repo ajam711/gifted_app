@@ -46,7 +46,7 @@ class SettingsPageTests(TestCase):
             response,
             '<button type="button" class="theme-option" data-theme-option="retro" aria-pressed="false">Retro</button>',
         )
-        self.assertEqual(response.content.decode().count("data-theme-option="), 5)
+        self.assertEqual(response.content.decode().count("data-theme-option="), 6)
         self.assertNotContains(response, "Warm Editorial Stationery")
         self.assertNotContains(response, "Clean &amp; modern")
         self.assertNotContains(response, "Warm &amp; cozy")
@@ -79,7 +79,7 @@ class LoggedOutChromeTests(TestCase):
         self.assertNotIn("gifted-theme", body)
         self.assertNotIn("gifted-accent", body)
         self.assertNotIn("data-signed-in", body)
-        self.assertIn('data-theme="tactile"', body)
+        self.assertIn('data-theme="swallowtail"', body)
 
     def test_login_hides_drawer_menu_and_theme_boot(self) -> None:
         response = Client().get("/login/")
@@ -93,7 +93,7 @@ class LoggedOutChromeTests(TestCase):
         self.assertNotIn("gifted-theme", body)
         self.assertNotIn("gifted-accent", body)
         self.assertNotIn("data-signed-in", body)
-        self.assertIn('data-theme="tactile"', body)
+        self.assertIn('data-theme="swallowtail"', body)
 
 
 class SignedInShellTests(TestCase):
@@ -117,7 +117,7 @@ class SignedInShellTests(TestCase):
         self.assertNotContains(response, "data-accent-option")
         self.assertContains(response, "gifted-theme")
         self.assertContains(response, "data-signed-in")
-        self.assertContains(response, 'data-theme="tactile"')
+        self.assertContains(response, 'data-theme="swallowtail"')
 
 
 class ThemeAwareIconCssTests(TestCase):
@@ -191,12 +191,12 @@ class ThemeLineupTests(TestCase):
         self.assertNotIn('Georgia, "Times New Roman", serif', css)
         self.assertNotIn("Warm Editorial Stationery", css)
 
-    def test_legacy_theme_values_fall_back_to_tactile(self) -> None:
+    def test_legacy_theme_values_fall_back_to_default(self) -> None:
         base = _BASE.read_text()
         js = _JS.read_text()
-        self.assertIn('if (!colors[theme]) theme = "tactile";', base)
+        self.assertIn('if (!colors[theme]) theme = "swallowtail";', base)
         self.assertIn("function normalizeTheme(theme)", js)
-        self.assertIn('THEME_COLORS[theme] ? theme : "tactile"', js)
+        self.assertIn("THEME_COLORS[theme] ? theme : DEFAULT_THEME", js)
         self.assertIn("gifted-theme", base)
         self.assertIn("document.cookie", base)
         self.assertIn("document.cookie", js)
@@ -212,13 +212,13 @@ class ThemeLineupTests(TestCase):
         self.assertNotContains(response, 'editorial: "#F6F1E7"')
         self.assertContains(response, "gifted-theme")
 
-    def test_logged_out_pages_stay_on_tactile_without_theme_boot(self) -> None:
+    def test_logged_out_pages_stay_on_default_without_theme_boot(self) -> None:
         logged_out = Client()
         for path in ("/", "/login/"):
             with self.subTest(path=path):
                 response = logged_out.get(path)
                 body = response.content.decode()
-                self.assertIn('data-theme="tactile"', body)
+                self.assertIn('data-theme="swallowtail"', body)
                 self.assertNotIn("gifted-theme", body)
                 self.assertNotIn("data-theme-option", body)
                 self.assertNotIn('retro: "#F4ECD8"', body)
@@ -291,10 +291,10 @@ class RetroThemeTests(TestCase):
         base = _BASE.read_text()
         js = _JS.read_text()
         self.assertIn('retro: "#F4ECD8"', base)
-        self.assertIn('if (!colors[theme]) theme = "tactile";', base)
+        self.assertIn('if (!colors[theme]) theme = "swallowtail";', base)
         self.assertIn('retro: "#F4ECD8"', js)
         self.assertIn("function normalizeTheme(theme)", js)
-        self.assertIn('THEME_COLORS[theme] ? theme : "tactile"', js)
+        self.assertIn("THEME_COLORS[theme] ? theme : DEFAULT_THEME", js)
         response = self.client.get("/settings/")
         self.assertContains(response, 'retro: "#F4ECD8"')
         self.assertContains(response, "gifted-theme")

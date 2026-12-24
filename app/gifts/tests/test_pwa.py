@@ -1,4 +1,4 @@
-"""PWA endpoints and the Playful Tactile shell markup."""
+"""PWA endpoints and the signed-in shell markup."""
 
 import json
 import re
@@ -32,7 +32,7 @@ class PWAEndpointTests(TestCase):
         self.assertIn("javascript", response["Content-Type"])
         self.assertEqual(response["Service-Worker-Allowed"], "/")
         body = response.content.decode()
-        self.assertIn("gifted-shell-v13", body)
+        self.assertIn("gifted-shell-v14", body)
         self.assertIn("isHTML", body)
         self.assertIn("event.respondWith(fetch(request))", body)
 
