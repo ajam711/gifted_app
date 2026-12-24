@@ -690,6 +690,10 @@ summary:focus-visible {
 .fold > summary::-webkit-details-marker { display: none; }
 .fold .fold-body { padding: 0 0.85rem 0.9rem; }
 .fold .show-label { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+.fold .rename,
+.settings-block .rename { margin: 0; }
+.fold + .item-group,
+.fold + .dates { margin-top: 1.35rem; }
 
 .add-item .field { margin: 0 0 0.9rem; }
 .add-item label { display: block; margin-bottom: 0.3rem; }

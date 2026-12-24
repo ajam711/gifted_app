@@ -51,4 +51,11 @@
       <button type="button" class="swatch" data-accent-option="slate" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span> Slate</button>
     </div>
   </section>
+
+  {% if can_rename_self %}
+    <section class="settings-block" aria-labelledby="profile-heading">
+      <h2 id="profile-heading">Profile</h2>
+      {% include "gifts/_rename_person.html" with person_id=person.id field_id="rename-me" label="Your name" current_name=person.name help="This is the name other people see. Gifts already recorded keep the earlier name." %}
+    </section>
+  {% endif %}
 {% endblock %}
