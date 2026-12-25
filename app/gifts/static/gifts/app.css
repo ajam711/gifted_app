@@ -963,6 +963,35 @@ summary:focus-visible {
 
 .text-link { color: var(--muted); }
 
+/* Google asks for its own button colors, so no theme changes them. */
+.google-form { margin: 0 0 0.5rem; }
+.google-button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #747775;
+  border-radius: var(--radius-btn);
+  background: #fff;
+  color: #1f1f1f;
+  font: 500 1rem/1.25 Roboto, Arial, sans-serif;
+  cursor: pointer;
+}
+.google-button:hover { background: #f7f8f8; }
+.password-heading { margin-top: 1.75rem; }
+
+.connections .items:empty { display: none; }
+.connections .items + .invite-form { margin-top: 0.9rem; }
+.invite-form .button { width: 100%; }
+.invite-form .help { margin: 0.6rem 0 0; }
+.invite-link { margin-top: 0.7rem; }
+.invite-link input { text-overflow: ellipsis; }
+.invite-terms ul,
+.prose ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+.invite-terms { margin: 0 0 1.25rem; }
+.invite-terms li + li,
+.prose li + li { margin-top: 0.45rem; }
+.prose h2 { margin-top: 1.5rem; }
+
 .messages {
   position: fixed;
   left: 50%;

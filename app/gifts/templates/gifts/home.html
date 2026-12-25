@@ -53,6 +53,12 @@
       </article>
     {% endfor %}
   </nav>
+  {% if offer_invite %}
+    <section class="keep" aria-labelledby="invite-heading">
+      <h2 id="invite-heading">Share lists with someone</h2>
+      {% include "gifts/_invite_form.html" %}
+    </section>
+  {% endif %}
   <section class="keep">
     <h2>Someone who isn't on the app</h2>
     <p class="help">A private list only you can see. Track gifts you give them, and gifts you get from them.</p>

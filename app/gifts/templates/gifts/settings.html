@@ -63,10 +63,27 @@
     </div>
   </section>
 
+  {# Without Google there are no invites, so a disconnected pair could not reconnect. #}
+  {% if google_on %}{% include "gifts/_connections.html" %}{% endif %}
+
   {% if can_rename_self %}
     <section class="settings-block" aria-labelledby="profile-heading">
       <h2 id="profile-heading">Profile</h2>
       {% include "gifts/_rename_person.html" with person_id=person.id field_id="rename-me" label="Your name" current_name=person.name help="This is the name other people see. Gifts already recorded keep the earlier name." %}
     </section>
   {% endif %}
+
+  {% if google_on %}
+    <section class="settings-block" aria-labelledby="google-heading">
+      <h2 id="google-heading">Google</h2>
+      {% if google_email %}
+        <p>You can log in with Google as {{ google_email }}.</p>
+      {% else %}
+        {% url 'google_connect' as google_action %}
+        {% include "gifts/_google_button.html" with action=google_action label="Connect Google" %}
+        <p class="help">Then you can log in without your password. Your password keeps working, and your lists stay as they are.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+  <p><a href="{% url 'privacy' %}">Privacy</a></p>
 {% endblock %}

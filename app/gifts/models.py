@@ -1,10 +1,13 @@
-"""The four domain tables, persisted, and the photos kept beside them.
+"""The four domain tables, persisted, and what is kept beside them.
+
+Beside them: photos, invites, and which Google account opens which login.
 
 No ``List`` table: a list is ``Item.owner_id == viewer``.
 No ``Claim`` table, no ``Reaction`` table, no stored ``status``.
 Auth lives on ``django.contrib.auth.User``; ``Person`` has no password.
 """
 
+import secrets
 from typing import ClassVar
 
 from django.conf import settings
@@ -200,3 +203,54 @@ class ItemPhoto(models.Model):
 
     def __str__(self) -> str:
         return f"Photo of {self.item}"
+
+
+class GoogleAccount(models.Model):
+    """The Google account that opens a login.
+
+    ``sub`` is Google's permanent id for the person. The email address is
+    only there to show them which Google account it is.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="google_account",
+    )
+    sub = models.CharField(max_length=255, unique=True)
+    email = models.EmailField()
+    created_at = models.DateTimeField()
+
+    def __str__(self) -> str:
+        return self.email
+
+
+def new_invite_token() -> str:
+    return secrets.token_urlsafe(24)
+
+
+class Invite(models.Model):
+    """A link that connects whoever accepts it to ``created_by``, once.
+
+    It works until ``expires_at``, unless it is accepted or cancelled first.
+    See ``gifts.invites``.
+    """
+
+    created_by = models.ForeignKey(
+        Person, on_delete=models.CASCADE, related_name="invites"
+    )
+    token = models.CharField(max_length=64, unique=True, default=new_invite_token)
+    created_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    accepted_by = models.ForeignKey(
+        Person,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self) -> str:
+        return f"Invite from {self.created_by}"

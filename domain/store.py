@@ -348,6 +348,19 @@ def prepare_unclaim(item: Item, actor_id: int, actor_can_shop: bool) -> Item:
     return replace(item, claimed_by_id=None, claimed_at=None)
 
 
+def release_open_claim(item: Item, claimer_id: int) -> Item:
+    """The row after ``claimer_id`` is disconnected from its owner.
+
+    Same result as unclaiming. A gift already given keeps its giver, because
+    the owner has it and has been told who it came from. Nothing an owner can
+    see depends on the columns this changes.
+    """
+
+    if item.claimed_by_id != claimer_id or item.given_at is not None:
+        return item
+    return replace(item, claimed_by_id=None, claimed_at=None)
+
+
 def prepare_give(
     item: Item, actor_id: int, actor_can_shop: bool, now: datetime
 ) -> Item:
@@ -568,6 +581,27 @@ class InMemoryStore:
         self._connections[key] = conn
         return conn
 
+    def disconnect(self, actor_id: int, other_id: int) -> None:
+        """End a connection. Either person can, and both stop shopping.
+
+        Claims they hold for each other are let go, so a gift isn't kept for
+        someone who can no longer reach the list. Not connected is
+        ``NotFound``. A list kept for someone without a login is not a
+        connection between two people on the app, so that is ``Invalid``.
+        """
+
+        actor = self._require_person(actor_id)
+        other = self._require_person(other_id)
+        if not self._is_partner(actor_id, other_id):
+            raise NotFound()
+        if actor.user_id is None or other.user_id is None:
+            raise Invalid()
+        del self._connections[(min(actor_id, other_id), max(actor_id, other_id))]
+        for item in list(self._items.values()):
+            for owner_id, claimer_id in ((actor_id, other_id), (other_id, actor_id)):
+                if item.owner_id == owner_id:
+                    self._items[item.id] = release_open_claim(item, claimer_id)
+
     def partner_ids(self, person_id: int) -> list[int]:
         """Everyone connected to this person, via ``Connection`` only."""
 
@@ -756,7 +790,7 @@ class InMemoryStore:
         self._items[item.id] = item
         if actor_id == owner_id:
             return to_owner_view(item)
-        return to_shopper_view(item)
+        return to_shopper_view(item, actor_id)
 
     def edit_item(
         self,
@@ -798,7 +832,7 @@ class InMemoryStore:
         self._items[item.id] = updated
         if actor_id == updated.owner_id:
             return to_owner_view(updated)
-        return to_shopper_view(updated)
+        return to_shopper_view(updated, actor_id)
 
     def react(self, actor_id: int, item_id: int, reaction: Reaction) -> OwnerItemView:
         """Owner sets liked or disliked.
@@ -830,7 +864,7 @@ class InMemoryStore:
             item, actor_id, self.can_shop(actor_id, item.owner_id), self._now()
         )
         self._items[item.id] = updated
-        return to_shopper_view(updated)
+        return to_shopper_view(updated, actor_id)
 
     def unclaim(self, actor_id: int, item_id: int) -> ShopperItemView:
         """Claimer releases an item that is not yet given."""
@@ -840,7 +874,7 @@ class InMemoryStore:
             item, actor_id, self.can_shop(actor_id, item.owner_id)
         )
         self._items[updated.id] = updated
-        return to_shopper_view(updated)
+        return to_shopper_view(updated, actor_id)
 
     def give(self, actor_id: int, item_id: int) -> ShopperItemView:
         """Claimer marks the gift given. ``claimed_by_id`` stays for history."""
@@ -850,7 +884,7 @@ class InMemoryStore:
             item, actor_id, self.can_shop(actor_id, item.owner_id), self._now()
         )
         self._items[updated.id] = updated
-        return to_shopper_view(updated)
+        return to_shopper_view(updated, actor_id)
 
     def receive(
         self,
@@ -939,7 +973,7 @@ class InMemoryStore:
             raise NotFound()
         items = [item for item in self._items.values() if item.owner_id == owner_id]
         items.sort(key=lambda item: (item.created_at, item.id))
-        return [to_shopper_view(item) for item in items]
+        return [to_shopper_view(item, actor_id) for item in items]
 
     def owner_item(self, actor_id: int, item_id: int) -> OwnerItemView:
         """Item detail for the owner. Someone else's item is ``NotFound``."""
@@ -955,7 +989,7 @@ class InMemoryStore:
         item = self._require_item(item_id)
         if not self.can_shop(actor_id, item.owner_id):
             raise NotFound()
-        return to_shopper_view(item)
+        return to_shopper_view(item, actor_id)
 
     def needs_reaction_count(self, owner_id: int) -> int:
         """Home badge: "N need you" — pending suggestions on *my* list."""

@@ -1,0 +1,44 @@
+{# People this person shares lists with. Nothing here depends on a claim. #}
+<section class="settings-block connections" id="connections" aria-labelledby="connections-heading">
+  <h2 id="connections-heading">Connections</h2>
+  <ul class="items">
+    {% for other in connected_people %}
+      <li>
+        <article class="item">
+          <h3>{{ other.name }}</h3>
+          <p class="meta">You see each other's lists.</p>
+          <div class="react-actions">
+            <details class="confirm">
+              <summary class="button button-quiet">Disconnect</summary>
+              <form method="post" action="{% url 'disconnect_person' other.id %}" class="confirm-body">
+                {% csrf_token %}
+                <p>You and {{ other.name }} will stop seeing each other's lists. Anything you'd saved to give {{ other.name }} is let go. Gifts already given stay as they are.</p>
+                <button type="submit" class="button">Disconnect {{ other.name }}</button>
+              </form>
+            </details>
+          </div>
+        </article>
+      </li>
+    {% endfor %}
+    {% for row in open_invites %}
+      <li>
+        <article class="item">
+          <h3>Invite link</h3>
+          <p class="meta">Works for one person until {{ row.invite.expires_at|date:"j M Y" }}.</p>
+          <div class="add-item invite-link">
+            <input type="text" readonly value="{{ row.url }}" aria-label="Invite link" data-invite-link>
+          </div>
+          <div class="react-actions">
+            <button type="button" class="button" data-share-invite hidden>Send link</button>
+            <form method="post" action="{% url 'cancel_invite' row.invite.id %}" class="inline-form">
+              {% csrf_token %}
+              <button type="submit" class="button button-quiet">Cancel link</button>
+            </form>
+          </div>
+          <p class="help" role="status" data-share-status></p>
+        </article>
+      </li>
+    {% endfor %}
+  </ul>
+  {% include "gifts/_invite_form.html" %}
+</section>

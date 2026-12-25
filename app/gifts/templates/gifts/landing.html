@@ -23,11 +23,11 @@
               <svg viewBox="0 0 102 120" aria-hidden="true"><path fill="#1e3a8a" d="M0 0h102v120H0z"/><circle cx="51" cy="56" r="36" fill="#fbf6e8"/><path fill="#b4321f" d="M31 57h17v23H31zM54 57h17v23H54zM28 47h20v8H28zM54 47h20v8H54z"/><path d="M51 46c-4-11-18-15-18-7 0 5 10 7 18 7 4-11 18-15 18-7 0 5-10 7-18 7z" fill="none" stroke="#b4321f" stroke-width="4.4" stroke-linejoin="round"/><text x="51" y="111" text-anchor="middle" fill="#fbf6e8">GIFTED</text></svg>
             </span>
             <svg class="lp-waves" viewBox="0 0 80 40" aria-hidden="true"><path d="M0 6q10-7 20 0t20 0 20 0 20 0M0 15q10-7 20 0t20 0 20 0 20 0M0 24q10-7 20 0t20 0 20 0 20 0M0 33q10-7 20 0t20 0 20 0 20 0"/></svg>
-            <p class="lp-cancel">Private beta</p>
+            <p class="lp-cancel">{% if can_join %}Open<br>beta{% else %}Private beta{% endif %}</p>
           </div>
           <h1>Gift lists for two, with zero accidental spoilers.</h1>
           <p class="lp-lead">Build your wishlist, peek at your partner's list, and claim gifts in secret without spoiling the surprise.</p>
-          <a class="button" href="{% url 'login' %}">Sign in</a>
+          <a class="button" href="{% url 'login' %}">{% if can_join %}Get started{% else %}Sign in{% endif %}</a>
         </div>
       </div>
     </div>
@@ -318,7 +318,8 @@
   <footer class="lp-end">
     <div class="lp-in">
       <p>Add Gifted to your phone's home screen and it opens like a native app.</p>
-      <a class="button" href="{% url 'login' %}">Sign in</a>
+      <a class="button" href="{% url 'login' %}">{% if can_join %}Get started{% else %}Sign in{% endif %}</a>
+      <p><a href="{% url 'privacy' %}">Privacy</a></p>
     </div>
   </footer>
 </div>

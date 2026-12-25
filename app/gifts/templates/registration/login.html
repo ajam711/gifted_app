@@ -1,8 +1,14 @@
 {% extends "gifts/base.html" %}
 {% block title %}Log in · Gifted{% endblock %}
 {% block content %}
-  <p class="welcome">Welcome back</p>
+  <p class="welcome">{% if google_on and signups_open %}Log in, or start your list{% else %}Welcome back{% endif %}</p>
   <h1>Gifted</h1>
+  {% if google_on %}
+    {% url 'google_start' as google_action %}
+    {% include "gifts/_google_button.html" with action=google_action %}
+    <p class="help">{% if signups_open %}New here? This makes your account.{% else %}New sign-ups are paused. If you have an account, you can still log in.{% endif %} Gifted gets your name and email address from Google, and nothing else. <a href="{% url 'privacy' %}">Privacy</a></p>
+    <h2 class="password-heading">Log in with a password</h2>
+  {% endif %}
   <form method="post" class="add-item">
     {% csrf_token %}
     {{ form.non_field_errors }}
@@ -17,7 +23,7 @@
       {{ form.password.errors }}
     </div>
     <p class="actions">
-      <button type="submit" class="button">Log in</button>
+      <button type="submit" class="button{% if google_on %} button-quiet{% endif %}">Log in</button>
     </p>
   </form>
 {% endblock %}

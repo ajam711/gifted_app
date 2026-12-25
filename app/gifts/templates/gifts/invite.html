@@ -1,0 +1,45 @@
+{% extends "gifts/base.html" %}
+{% block title %}You're invited · Gifted{% endblock %}
+{% block content %}
+  <p class="welcome">You're invited</p>
+  {% if is_own %}
+    <h1>This is your invite link</h1>
+    <p>Send it to the person you want to share lists with. It connects one person, once.</p>
+    <p class="actions"><a class="button" href="{% url 'settings' %}#connections">Back to Connections</a></p>
+  {% elif is_connected %}
+    <h1>You're already connected with {{ sender.name }}</h1>
+    <p>There's nothing to accept. You can already see each other's lists.</p>
+    <p class="actions"><a class="button" href="{% url 'home' %}">Go to Home</a></p>
+  {% else %}
+    <h1>Share gift lists with {{ sender.name }}</h1>
+    <section class="keep invite-terms" aria-labelledby="invite-means">
+      <h2 id="invite-means">What connecting does</h2>
+      <ul>
+        <li>You see each other's gift lists, and can add ideas to them.</li>
+        <li>You can claim gifts on {{ sender.name }}'s list in secret. {{ sender.name }} isn't told until you hand one over.</li>
+        <li>Anyone else who shares {{ sender.name }}'s list can see your name on what you claim, so nobody buys the same gift twice.</li>
+        <li>Either of you can disconnect at any time, in Settings.</li>
+      </ul>
+    </section>
+    {% if reader %}
+      <form method="post" action="{% url 'accept_invite' token %}">
+        {% csrf_token %}
+        <p class="help">You're logged in as {{ reader.name }}.</p>
+        <p class="actions">
+          <button type="submit" class="button">Connect with {{ sender.name }}</button>
+          <a class="text-link" href="{% url 'home' %}">Not now</a>
+        </p>
+      </form>
+    {% elif user.is_authenticated %}
+      <p>This login has no gift list, so it can't connect with anyone.</p>
+    {% else %}
+      {% url 'invite' token as here %}
+      {% if google_on %}
+        {% url 'google_start' as google_action %}
+        {% include "gifts/_google_button.html" with action=google_action next=here %}
+        <p class="help">New here? This makes your account, then brings you back to connect. Gifted gets your name and email address from Google, and nothing else. <a href="{% url 'privacy' %}">Privacy</a></p>
+      {% endif %}
+      <p><a href="{% url 'login' %}?next={{ here|urlencode }}">Log in with a password</a></p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

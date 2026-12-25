@@ -1,0 +1,6 @@
+{# Google's own colors, the same in every theme. #}
+<form method="post" action="{{ action }}" class="google-form">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <button type="submit" class="google-button">{{ label|default:"Continue with Google" }}</button>
+</form>

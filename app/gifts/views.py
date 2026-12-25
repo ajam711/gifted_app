@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.staticfiles.finders import find
 from django.core import signing
@@ -24,6 +25,8 @@ from domain import (
     gift_recorded_from,
     recorded_name_is_unique,
 )
+from gifts import google
+from gifts.account_views import connections_context
 from gifts.app_icons import icon_key, manifest_icons
 from gifts.auth import person_required
 from gifts.forms import AddItemForm, ImportantDateForm, KeepPersonForm, clean_link
@@ -109,6 +112,9 @@ def _home_context(request, keep_form: KeepPersonForm) -> dict:
         "badges": store.home_badges(person.id, today),
         "shop_doors": doors,
         "keep_form": keep_form,
+        # Someone new has nobody to share with yet, so Home offers an invite.
+        "offer_invite": google.enabled()
+        and not any(door["person"].user_id for door in doors),
     }
 
 
@@ -117,7 +123,11 @@ def home(request):
 
     if request.user.is_authenticated:
         return _signed_in_home(request)
-    return render(request, "gifts/landing.html")
+    return render(
+        request,
+        "gifts/landing.html",
+        {"can_join": google.enabled() and settings.SIGNUPS_OPEN},
+    )
 
 
 @person_required
@@ -129,7 +139,7 @@ def _signed_in_home(request):
 
 @person_required
 def settings_page(request):
-    """Signed-in settings: appearance controls and self-rename."""
+    """Signed-in settings: appearance, connections, sign-in and self-rename."""
 
     store = DjangoStore()
     return render(
@@ -138,6 +148,7 @@ def settings_page(request):
         {
             "person": request.person,
             "can_rename_self": store.can_rename(request.person.id, request.person.id),
+            **connections_context(request),
         },
     )
 

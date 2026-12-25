@@ -112,6 +112,17 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Sign in with Google. Off until both are set. The secret is only ever typed
+# into Railway.
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
+
+# Set to 0 to stop new accounts. People who already have one still get in.
+SIGNUPS_OPEN = os.environ.get("SIGNUPS_OPEN", "1").strip() == "1"
+
+# Shown on the privacy page, for questions and for deleting an account.
+CONTACT_EMAIL = os.environ.get("GIFTED_CONTACT_EMAIL", "").strip()
+
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/login/"
