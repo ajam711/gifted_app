@@ -116,7 +116,7 @@ The server opens addresses people type, so it only opens public https addresses,
 python3 -m gifts.link_lookup https://shop.example/gift https://shop.example/another
 ```
 
-It needs Python 3.11 or later and nothing else. A shop may answer your computer and refuse the server, or the other way round. `railway ssh` runs the same command from the server.
+It needs Python 3.11 or later and nothing else. A shop may answer your computer and refuse the server, or the other way round. To ask from the server, run `railway ssh`, then `cd /app/app && /app/.venv/bin/python -m gifts.link_lookup <the link>`.
 
 ## Tests
 
