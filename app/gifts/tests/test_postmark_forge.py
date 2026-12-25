@@ -1,4 +1,4 @@
-"""Postmark and Forge & Seal themes: picker, boot, CSS, and claim secrecy.
+"""Postmark (the default) and Forge & Seal: picker, boot, CSS, claim secrecy.
 
 The seal (Forge & Seal) and rubber stamp (Postmark) are drawn from the
 shopper's own claim mark. It must appear only on the shopper's view of
@@ -8,9 +8,11 @@ their own claims, never anywhere on the list owner's pages.
 import re
 from pathlib import Path
 
+from django.contrib.staticfiles import finders
 from django.test import Client, TestCase
 from django.utils import timezone
 
+from gifts.app_icons import DEFAULT_ICON, DEFAULT_THEME
 from gifts.models import Item
 from gifts.tests.harness import PASSWORD, two_people
 
@@ -20,7 +22,7 @@ _JS = _STATIC / "app.js"
 _BASE = Path(__file__).resolve().parents[1] / "templates" / "gifts" / "base.html"
 
 _FORGE_FONTS = "family=Grenze+Gotisch"
-_POSTMARK_FONTS = "family=IBM+Plex+Mono"
+_POSTMARK_FONTS = "family=IBM+Plex"
 
 
 def _liked(owner, name: str) -> Item:
@@ -44,7 +46,7 @@ class ThemePickerTests(TestCase):
         response = self.client.get("/settings/")
         self.assertContains(
             response,
-            '<button type="button" class="theme-option" data-theme-option="postmark" aria-pressed="false">Postmark</button>',
+            '<button type="button" class="theme-option" data-theme-option="postmark" aria-pressed="true">Postmark</button>',
         )
         self.assertContains(
             response,
@@ -61,18 +63,38 @@ class ThemePickerTests(TestCase):
             self.assertIn('postmark: "#F4ECD8"', source)
             self.assertIn('forge: "#1B1916"', source)
             self.assertIn(_FORGE_FONTS, source)
-            self.assertIn(_POSTMARK_FONTS, source)
+            # The default's fonts come from the app, never from Google.
+            self.assertNotIn(_POSTMARK_FONTS, source)
         self.assertIn("function loadThemeFonts(theme)", js)
         self.assertIn('link.id = "theme-fonts"', base)
 
-    def test_logged_out_pages_never_load_theme_fonts(self) -> None:
+    def test_postmark_is_the_default_everywhere(self) -> None:
+        base = _BASE.read_text()
+        self.assertIn('<html lang="en" data-theme="postmark"', base)
+        self.assertIn('<meta name="theme-color" content="#F4ECD8">', base)
+        self.assertIn('if (!colors[theme]) theme = "postmark";', base)
+        self.assertIn('var DEFAULT_THEME = "postmark";', _JS.read_text())
+        self.assertEqual((DEFAULT_THEME, DEFAULT_ICON), ("postmark", "postmark"))
+
+    def test_only_a_saved_theme_is_saved_again(self) -> None:
+        # Someone who never picked a theme must keep following the default.
+        self.assertIn("if (storedTheme) persist(theme, accent);", _JS.read_text())
+
+    def test_postmark_fonts_are_served_by_the_app(self) -> None:
+        css = _CSS.read_text()
+        fonts = re.findall(r'url\("(fonts/ibm-plex-[^"]+)"\)', css)
+        self.assertEqual(len(fonts), 6)
+        for font in fonts:
+            with self.subTest(font=font):
+                self.assertIsNotNone(finders.find(f"gifts/{font}"))
+
+    def test_logged_out_pages_never_load_fonts_from_google(self) -> None:
         logged_out = Client()
         for path in ("/", "/login/"):
             with self.subTest(path=path):
                 body = logged_out.get(path).content.decode()
-                self.assertIn('data-theme="swallowtail"', body)
-                self.assertNotIn(_FORGE_FONTS, body)
-                self.assertNotIn(_POSTMARK_FONTS, body)
+                self.assertIn('data-theme="postmark"', body)
+                self.assertNotIn("fonts.googleapis.com", body)
 
 
 class ThemeCssTests(TestCase):
