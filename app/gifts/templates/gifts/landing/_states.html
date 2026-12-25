@@ -1,0 +1,42 @@
+{% comment %}
+  What each phone can show. landing.js copies one of these into a phone when
+  someone taps a button. Ids are lp-<phone>-<state>.
+{% endcomment %}
+<template id="lp-maya-open">{% include "gifts/landing/_maya_kettle.html" with state="open" %}</template>
+<template id="lp-maya-claimed">{% include "gifts/landing/_maya_kettle.html" with state="claimed" %}</template>
+<template id="lp-maya-asking">{% include "gifts/landing/_maya_kettle.html" with state="asking" %}</template>
+<template id="lp-maya-given">{% include "gifts/landing/_folded_kettle.html" with title="Gifts given to Theo (1)" line="Given 25 Dec 2026" %}</template>
+<template id="lp-theo-liked">{% include "gifts/landing/_theo_kettle.html" %}</template>
+<template id="lp-theo-delivered">{% include "gifts/landing/_folded_kettle.html" with title="Delivered (1)" line="From Maya · 25 Dec 2026" %}</template>
+
+<template id="lp-maya-form">{% include "gifts/landing/_suggest_form.html" %}</template>
+<template id="lp-maya-waiting">
+  {% include "gifts/landing/_phone_title.html" with icon="gift" title="Theo's list" sub="Birthday in 12 days" %}
+  <section class="item-group"><p class="group-title">Waiting on Theo</p>{% include "gifts/landing/_vest.html" with where="waiting" %}</section>
+</template>
+<template id="lp-maya-ready">
+  {% include "gifts/landing/_phone_title.html" with icon="gift" title="Theo's list" sub="Birthday in 12 days" %}
+  <section class="item-group"><p class="group-title">Liked — ready to claim</p>{% include "gifts/landing/_vest.html" with where="ready" %}</section>
+</template>
+<template id="lp-maya-no">
+  {% include "gifts/landing/_phone_title.html" with icon="gift" title="Theo's list" sub="Birthday in 12 days" %}
+  <div class="fold"><p class="lp-fold-title">Not for Theo (1)</p><div class="fold-body">{% include "gifts/landing/_vest.html" with where="no" %}</div></div>
+</template>
+<template id="lp-theo-before">{% include "gifts/landing/_theo_blanket.html" %}</template>
+<template id="lp-theo-pending">
+  <section class="item-group"><p class="group-title">Needs a reaction</p>{% include "gifts/landing/_vest.html" with where="pending" %}</section>
+  {% include "gifts/landing/_theo_blanket.html" %}
+</template>
+<template id="lp-theo-yes">
+  <section class="item-group">
+    <p class="group-title">Liked</p>
+    <div class="items">
+      {% include "gifts/landing/_theo_item.html" with name="Trail running vest" price="$95.00" tag="Birthday" %}
+      {% include "gifts/landing/_theo_item.html" with name="Olive wool blanket" price="$85.00" %}
+    </div>
+  </section>
+</template>
+<template id="lp-theo-no">
+  {% include "gifts/landing/_theo_blanket.html" %}
+  <div class="fold"><p class="lp-fold-title">Disliked (1)</p><div class="fold-body">{% include "gifts/landing/_vest.html" with where="disliked" %}</div></div>
+</template>

@@ -179,7 +179,7 @@ class RibbonSecrecyTests(TestCase):
     def test_ribbon_is_drawn_only_from_claim_markup(self) -> None:
         css = _CSS.read_text()
         for selector in re.findall(r"([^{}]+)\{[^{}]*var\(--rib-fold\) 50%", css):
-            self.assertIn(":is(.claim-mark, .landing-preview .claimed-chip)::before", selector)
+            self.assertIn(".claim-mark::before", selector)
 
     def test_brand_mark_shows_only_in_its_theme(self) -> None:
         for client, path in ((Client(), "/"), (self.owner, "/my-list/")):

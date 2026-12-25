@@ -1,56 +1,327 @@
 {% extends "gifts/base.html" %}
+{% load static %}
 {% block title %}Gifted{% endblock %}
 {% block content %}
-  <section class="landing-hero">
-    <p class="landing-beta">Private beta</p>
-    <h1>Gift lists for two, with zero accidental spoilers.</h1>
-    <p class="landing-lead">Build your wishlist, peek at your partner's list, and claim gifts in secret without spoiling the surprise.</p>
-    <a class="button" href="{% url 'login' %}">Sign in</a>
-  </section>
+{% comment %}
+  The signed-out page. Every person, gift and date on it is made up. The
+  sample screens reuse the app's own classes, so they follow app.css; what
+  only this page needs is in landing.css and landing.js.
 
-  <figure class="landing-preview">
-    <figcaption class="landing-stamp">Shopper view</figcaption>
-    <article class="item">
-      <h3>Ceramic pour-over kettle</h3>
-      <div class="item-meta">
-        <p class="meta">$48</p>
-        <p class="meta">Birthday</p>
+  Without JavaScript the tabs stay hidden and all six panels show, one under
+  another.
+{% endcomment %}
+<link rel="stylesheet" href="{% static 'gifts/landing.css' %}">
+<script>document.documentElement.classList.add("lp-js");</script>
+{% include "gifts/landing/_symbols.html" %}
+<div class="lp">
+  <section class="lp-hero">
+    <div class="lp-in">
+      <div class="lp-envelope">
+        <div class="lp-letter">
+          <div class="lp-postage">
+            <span class="lp-perf lp-stamp">
+              <svg viewBox="0 0 102 120" aria-hidden="true"><path fill="#1e3a8a" d="M0 0h102v120H0z"/><circle cx="51" cy="56" r="36" fill="#fbf6e8"/><path fill="#b4321f" d="M31 57h17v23H31zM54 57h17v23H54zM28 47h20v8H28zM54 47h20v8H54z"/><path d="M51 46c-4-11-18-15-18-7 0 5 10 7 18 7 4-11 18-15 18-7 0 5-10 7-18 7z" fill="none" stroke="#b4321f" stroke-width="4.4" stroke-linejoin="round"/><text x="51" y="111" text-anchor="middle" fill="#fbf6e8">GIFTED</text></svg>
+            </span>
+            <svg class="lp-waves" viewBox="0 0 80 40" aria-hidden="true"><path d="M0 6q10-7 20 0t20 0 20 0 20 0M0 15q10-7 20 0t20 0 20 0 20 0M0 24q10-7 20 0t20 0 20 0 20 0M0 33q10-7 20 0t20 0 20 0 20 0"/></svg>
+            <p class="lp-cancel">Private beta</p>
+          </div>
+          <h1>Gift lists for two, with zero accidental spoilers.</h1>
+          <p class="lp-lead">Build your wishlist, peek at your partner's list, and claim gifts in secret without spoiling the surprise.</p>
+          <a class="button" href="{% url 'login' %}">Sign in</a>
+        </div>
       </div>
-      <p class="claimed-chip">CLAIMED ✓</p>
-      <p class="help">Only you see this. The list owner still sees an open gift.</p>
-    </article>
-  </figure>
-
-  <section class="landing-how" aria-labelledby="how-heading">
-    <h2 id="how-heading">How it works</h2>
-    <ol class="landing-steps">
-      <li>
-        <span class="step-stamp step-stamp-1" aria-hidden="true">1</span>
-        <div>
-          <h3>Keep your wishlist</h3>
-          <p>Links, prices, and notes, all in one standing list.</p>
-        </div>
-      </li>
-      <li>
-        <span class="step-stamp step-stamp-2" aria-hidden="true">2</span>
-        <div>
-          <h3>Claim gifts in secret</h3>
-          <p>The list owner never sees what's claimed.</p>
-        </div>
-      </li>
-      <li>
-        <span class="step-stamp step-stamp-3" aria-hidden="true">3</span>
-        <div>
-          <h3>Track important dates</h3>
-          <p>Birthdays, anniversaries, and holidays stay in view.</p>
-        </div>
-      </li>
-    </ol>
+    </div>
   </section>
 
-  <p class="landing-pwa">Add Gifted to your phone's home screen and it opens like a native app.</p>
+  {# The tabs stand on the window, then stick over the bar's title. The dock's height never changes, so the page doesn't jump. #}
+  <div id="lp-line"></div>
+  <div class="lp-dock">
+    <div class="lp-in">
+      <div class="lp-tabs" role="tablist" aria-label="What Gifted does">
+        <button type="button" class="lp-tab" role="tab" id="lp-tab-claim" aria-controls="lp-claim" aria-selected="true">{% include "gifts/landing/_i.html" with name="gift" %}Claim</button>
+        <button type="button" class="lp-tab" role="tab" id="lp-tab-deliver" aria-controls="lp-deliver" aria-selected="false" tabindex="-1">{% include "gifts/landing/_i.html" with name="check" %}Deliver</button>
+        <button type="button" class="lp-tab" role="tab" id="lp-tab-suggest" aria-controls="lp-suggest" aria-selected="false" tabindex="-1">{% include "gifts/landing/_i.html" with name="like" %}Suggest</button>
+        <button type="button" class="lp-tab" role="tab" id="lp-tab-dates" aria-controls="lp-dates" aria-selected="false" tabindex="-1">{% include "gifts/landing/_i.html" with name="calendar" %}Dates</button>
+        <button type="button" class="lp-tab" role="tab" id="lp-tab-keep" aria-controls="lp-keep" aria-selected="false" tabindex="-1">{% include "gifts/landing/_i.html" with name="people" %}Keep</button>
+        <button type="button" class="lp-tab" role="tab" id="lp-tab-themes" aria-controls="lp-themes" aria-selected="false" tabindex="-1">{% include "gifts/landing/_i.html" with name="look" %}Themes</button>
+      </div>
+      <a class="button lp-dock-signin" href="{% url 'login' %}">Sign in</a>
+    </div>
+  </div>
 
-  <footer class="landing-footer">
-    <a href="{% url 'login' %}">Sign in</a>
+  <div class="lp-in">
+    <div class="lp-window">
+      <div class="lp-panel is-open" role="tabpanel" id="lp-claim" aria-labelledby="lp-tab-claim" data-demo="claim">
+        <h2>Stamp a gift. They won't see a thing.</h2>
+        <p class="lp-say">Your stamp saves the gift, so you're the one buying it. On their phone, nothing changes.</p>
+        <div class="lp-pair">
+          <div class="lp-phone">
+            <p class="lp-who">Maya's phone</p>
+            <div class="lp-glass">
+              <div class="lp-body">
+                {% include "gifts/landing/_phone_title.html" with icon="gift" title="Theo's list" sub="Birthday in 12 days" %}
+                <div data-slot="maya">{% include "gifts/landing/_maya_kettle.html" with state="open" %}</div>
+              </div>
+              {% include "gifts/landing/_phone_nav.html" with on="theirs" %}
+            </div>
+          </div>
+          <div class="lp-phone">
+            <p class="lp-who">Theo's phone</p>
+            <div class="lp-glass">
+              <div class="lp-body">
+                {% include "gifts/landing/_phone_title.html" with icon="heart" title="My list" %}
+                <div data-slot="theo">{% include "gifts/landing/_theo_kettle.html" %}</div>
+              </div>
+              {% include "gifts/landing/_phone_nav.html" with on="mine" %}
+            </div>
+          </div>
+          <p class="lp-try" data-try role="status">Try it: tap Stamp it on Maya's phone.</p>
+        </div>
+      </div>
+
+      <div class="lp-panel" role="tabpanel" id="lp-deliver" aria-labelledby="lp-tab-deliver" data-demo="deliver">
+        <h2>It stays secret until it's delivered.</h2>
+        <p class="lp-say">Mark it sent once Theo has it. Only then does Theo see who it's from, and it's kept so nobody buys it twice.</p>
+        <div class="lp-pair">
+          <div class="lp-phone">
+            <p class="lp-who">Maya's phone</p>
+            <div class="lp-glass">
+              <div class="lp-body">
+                {% include "gifts/landing/_phone_title.html" with icon="gift" title="Theo's list" sub="Birthday in 12 days" %}
+                <div data-slot="maya">{% include "gifts/landing/_maya_kettle.html" with state="claimed" %}</div>
+              </div>
+              {% include "gifts/landing/_phone_nav.html" with on="theirs" %}
+            </div>
+          </div>
+          <div class="lp-phone">
+            <p class="lp-who">Theo's phone</p>
+            <div class="lp-glass">
+              <div class="lp-body">
+                {% include "gifts/landing/_phone_title.html" with icon="heart" title="My list" %}
+                <div data-slot="theo">{% include "gifts/landing/_theo_kettle.html" %}</div>
+              </div>
+              {% include "gifts/landing/_phone_nav.html" with on="mine" %}
+            </div>
+          </div>
+          <p class="lp-try" data-try role="status">Try it: tap Mark sent on Maya's phone.</p>
+        </div>
+      </div>
+
+      <div class="lp-panel" role="tabpanel" id="lp-suggest" aria-labelledby="lp-tab-suggest" data-demo="suggest">
+        <h2>Suggest something. They decide.</h2>
+        <p class="lp-say">Add it to their list with a link, a price and a private note. They tap Like or Dislike before anyone spends money.</p>
+        <div class="lp-pair">
+          <div class="lp-phone">
+            <p class="lp-who">Maya's phone</p>
+            <div class="lp-glass">
+              <div class="lp-body"><div data-slot="maya">{% include "gifts/landing/_suggest_form.html" %}</div></div>
+              {% include "gifts/landing/_phone_nav.html" with on="theirs" %}
+            </div>
+          </div>
+          <div class="lp-phone">
+            <p class="lp-who">Theo's phone</p>
+            <div class="lp-glass">
+              <div class="lp-body">
+                {% include "gifts/landing/_phone_title.html" with icon="heart" title="My list" %}
+                <div data-slot="theo">{% include "gifts/landing/_theo_blanket.html" %}</div>
+              </div>
+              {% include "gifts/landing/_phone_nav.html" with on="mine" %}
+            </div>
+          </div>
+          <p class="lp-try" data-try role="status">Try it: tap Save on Maya's phone.</p>
+        </div>
+      </div>
+
+      <div class="lp-panel" role="tabpanel" id="lp-dates" aria-labelledby="lp-tab-dates" tabindex="0">
+        <h2>See the next birthday as soon as you open it.</h2>
+        <p class="lp-say">Add a birthday or anniversary once. It comes back every year, and Home counts down to the next one.</p>
+        <div class="lp-pair">
+          <div class="lp-phone">
+            <p class="lp-who">Maya's phone</p>
+            <div class="lp-glass">
+              <div class="lp-body">
+                {% include "gifts/landing/_phone_title.html" with icon="home" title="Gifted" %}
+                <div class="doors">
+                  <article class="door">
+                    <div class="door-head">
+                      <span class="chip">{% include "gifts/landing/_i.html" with name="heart" %}</span>
+                      <div><span class="door-kicker">Your list</span><span class="door-name">My list</span></div>
+                      <span class="badge">2 need you</span>
+                    </div>
+                    <p class="door-copy">See what you liked and react to new suggestions.</p>
+                    <div class="door-actions">
+                      <span class="button">Open My list</span>
+                      <span class="button button-quiet">{% include "gifts/landing/_i.html" with name="plus" %} Quick add</span>
+                    </div>
+                  </article>
+                  <article class="door">
+                    <div class="door-head">
+                      <span class="chip">{% include "gifts/landing/_i.html" with name="gift" %}</span>
+                      <div><span class="door-kicker">Their list</span><span class="door-name">Theo's list</span></div>
+                      <span class="badge badge-success">Birthday in 12 days</span>
+                    </div>
+                    <p class="door-copy">Browse their likes and shop a gift.</p>
+                    <div class="door-actions">
+                      <span class="button">{% include "gifts/landing/_i.html" with name="gift" %} Shop list</span>
+                      <span class="button button-quiet">{% include "gifts/landing/_i.html" with name="calendar" %} Dates</span>
+                    </div>
+                  </article>
+                </div>
+              </div>
+              {% include "gifts/landing/_phone_nav.html" with on="home" %}
+            </div>
+          </div>
+          <div class="lp-phone">
+            <p class="lp-who">Maya's phone</p>
+            <div class="lp-glass">
+              <div class="lp-body">
+                {% include "gifts/landing/_phone_title.html" with icon="gift" title="Theo's list" sub="Birthday in 12 days" %}
+                <section class="item-group">
+                  <p class="group-title">Important dates</p>
+                  <div class="items">
+                    <article class="item">
+                      <h3>Birthday</h3>
+                      <p class="meta">6 Jan · every year</p>
+                      <div class="react-actions"><span class="button button-quiet">Edit</span><span class="button button-quiet">Delete</span></div>
+                    </article>
+                    <article class="item">
+                      <h3>Anniversary</h3>
+                      <p class="meta">18 Jun · every year</p>
+                      <div class="react-actions"><span class="button button-quiet">Edit</span><span class="button button-quiet">Delete</span></div>
+                    </article>
+                  </div>
+                </section>
+              </div>
+              {% include "gifts/landing/_phone_nav.html" with on="theirs" %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-panel" role="tabpanel" id="lp-keep" aria-labelledby="lp-tab-keep" tabindex="0">
+        <h2>Keep a list for someone who isn't on the app.</h2>
+        <p class="lp-say">Track what you gave Rose and what Rose gave you. Only you can see it.</p>
+        <div class="lp-pair">
+          <div class="lp-phone">
+            <p class="lp-who">Maya's phone</p>
+            <div class="lp-glass">
+              <div class="lp-body">
+                {% include "gifts/landing/_phone_title.html" with icon="home" title="Gifted" %}
+                <article class="door kept-row">
+                  <span class="chip">{% include "gifts/landing/_i.html" with name="people" %}</span>
+                  <div><span class="door-name">Rose</span><span class="door-kicker">Kept list</span></div>
+                  <span class="button button-quiet">Open {% include "gifts/landing/_i.html" with name="chevron" %}</span>
+                </article>
+                <section class="keep">
+                  <h3>Someone who isn't on the app</h3>
+                  <p class="help">A private list only you can see. Track gifts you give them, and gifts you get from them.</p>
+                  <div class="add-item">
+                    <div class="field"><p class="lp-label">Name</p><p class="lp-input"><span class="optional">Their name</span></p></div>
+                    <span class="button">Keep a list</span>
+                  </div>
+                </section>
+              </div>
+              {% include "gifts/landing/_phone_nav.html" with on="home" %}
+            </div>
+          </div>
+          <div class="lp-phone">
+            <p class="lp-who">Maya's phone</p>
+            <div class="lp-glass">
+              <div class="lp-body">
+                {% include "gifts/landing/_phone_title.html" with icon="gift" title="Rose's list" %}
+                <section class="item-group">
+                  <p class="group-title">Liked — ready to claim</p>
+                  <article class="item">
+                    <h3>Bird feeder</h3>
+                    <div class="item-meta"><p class="meta">$32.00</p></div>
+                    <div class="react-actions"><span class="button">{% include "gifts/landing/_i.html" with name="gift" %} Stamp it</span></div>
+                  </article>
+                </section>
+                <div class="fold">
+                  <p class="lp-fold-title">Gifts given to Rose (1)</p>
+                  <div class="fold-body"><article class="item"><h3>Wool slippers</h3><p class="meta">Given 9 May 2026</p></article></div>
+                </div>
+                <section class="item-group">
+                  <p class="group-title">Gifts from Rose</p>
+                  <article class="item"><h3>Hand-knit scarf</h3><p class="meta">From Rose · 14 Nov 2026</p></article>
+                </section>
+              </div>
+              {% include "gifts/landing/_phone_nav.html" with on="theirs" %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-panel" role="tabpanel" id="lp-themes" aria-labelledby="lp-tab-themes">
+        <h2>Seven looks. Pick your own.</h2>
+        <p class="lp-say">A claim can be a rubber stamp, a wax seal, a ribbon or a bow. <span class="lp-needs-js">Tap one to see it on the same list.</span></p>
+        <div class="lp-pair">
+          <div class="lp-sheet" role="group" aria-label="Theme">
+            <button type="button" class="lp-theme" data-shot="{% static 'gifts/landing/postmark.webp' %}" aria-pressed="true"><span class="lp-perf"><span class="lp-face"><img src="{% static 'gifts/icons/airmail/mark.svg' %}" alt="" width="60" height="60"></span></span><span class="lp-name">Postmark</span></button>
+            <button type="button" class="lp-theme" data-shot="{% static 'gifts/landing/swallowtail.webp' %}" aria-pressed="false"><span class="lp-perf"><span class="lp-face lp-face-swallowtail"><img src="{% static 'gifts/icons/ribbon-cream/favicon.svg' %}" alt="" width="60" height="60"></span></span><span class="lp-name">Swallowtail</span></button>
+            <button type="button" class="lp-theme" data-shot="{% static 'gifts/landing/keepsake.webp' %}" aria-pressed="false"><span class="lp-perf"><span class="lp-face lp-face-keepsake"><img src="{% static 'gifts/icons/secret-note/mark.svg' %}" alt="" width="60" height="60"></span></span><span class="lp-name">Secret Note</span></button>
+            <button type="button" class="lp-theme" data-shot="{% static 'gifts/landing/dark.webp' %}" aria-pressed="false"><span class="lp-perf"><span class="lp-face lp-face-dark"><img src="{% static 'gifts/icons/peek/mark.svg' %}" alt="" width="60" height="60"></span></span><span class="lp-name">Dark</span></button>
+            <button type="button" class="lp-theme" data-shot="{% static 'gifts/landing/retro.webp' %}" aria-pressed="false"><span class="lp-perf"><span class="lp-face lp-face-retro"><img src="{% static 'gifts/icons/pixel-gift/mark.svg' %}" alt="" width="60" height="60"></span></span><span class="lp-name">Retro</span></button>
+            <button type="button" class="lp-theme" data-shot="{% static 'gifts/landing/forge.webp' %}" aria-pressed="false"><span class="lp-perf"><span class="lp-face lp-face-forge"><img src="{% static 'gifts/icons/sealed/mark.svg' %}" alt="" width="60" height="60"></span></span><span class="lp-name">Forge &amp; Seal</span></button>
+            <button type="button" class="lp-theme" data-shot="{% static 'gifts/landing/christmas.webp' %}" aria-pressed="false"><span class="lp-perf"><span class="lp-face lp-face-christmas"><img src="{% static 'gifts/icons/wreath/mark.svg' %}" alt="" width="60" height="60"></span></span><span class="lp-name">Christmas</span></button>
+            <p>Change it any time in Settings. The icon on your phone's home screen comes in the same style.</p>
+          </div>
+          <div class="lp-phone">
+            <p class="lp-who" id="lp-shot-name" role="status">Maya's phone, in Postmark</p>
+            <img class="lp-shot" id="lp-shot" src="{% static 'gifts/landing/postmark.webp' %}" width="624" height="1350" loading="lazy" alt="Theo's list on Maya's phone, in Postmark">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="lp-route" aria-labelledby="how-heading">
+    <div class="lp-in">
+      <h2 id="how-heading">How it works</h2>
+      <ol>
+        <li>
+          <span class="lp-mark" aria-hidden="true">Listed</span>
+          <div>
+            <h3>You add it, or they do</h3>
+            <p>Links, prices and notes, on one standing list.</p>
+            <p>The owner sees it, and can like it or not.</p>
+          </div>
+        </li>
+        <li>
+          <span class="lp-mark" aria-hidden="true">Claimed</span>
+          <div>
+            <h3>You stamp it</h3>
+            <p>It waits under your name until you hand it over.</p>
+            <p>The owner sees no change.</p>
+          </div>
+        </li>
+        <li>
+          <span class="lp-mark" aria-hidden="true">Sent</span>
+          <div>
+            <h3>You hand it over</h3>
+            <p>You confirm once it is in their hands.</p>
+            <p>Until then, the owner sees no change.</p>
+          </div>
+        </li>
+        <li>
+          <span class="lp-mark" aria-hidden="true">Deliv-<br>ered</span>
+          <div>
+            <h3>The secret is out</h3>
+            <p>It moves to their Delivered list, from you, with the date.</p>
+            <p>The owner sees it all.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <footer class="lp-end">
+    <div class="lp-in">
+      <p>Add Gifted to your phone's home screen and it opens like a native app.</p>
+      <a class="button" href="{% url 'login' %}">Sign in</a>
+    </div>
   </footer>
+</div>
+{% include "gifts/landing/_states.html" %}
+<script src="{% static 'gifts/landing.js' %}" defer></script>
 {% endblock %}
