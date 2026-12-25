@@ -42,13 +42,13 @@ One-time setup in the Railway dashboard:
    - `DJANGO_DB_PATH` = `/data/db.sqlite3`
 4. **Settings → Networking → Generate Domain.** The app allows that domain automatically (`RAILWAY_PUBLIC_DOMAIN`). For a custom domain later, also set `DJANGO_ALLOWED_HOSTS` to it.
 5. **Deploy.** The logs should end with migrations applied and `Listening at: http://0.0.0.0:…`.
-6. **Create the two accounts** on the running service, once. Install the Railway CLI, run `railway link` in this repo, then `railway ssh` and:
+6. **Create the two accounts** on the running service, once. Install the Railway CLI, run `railway link` in this repo, then `railway ssh` and the commands below. Use the full path to Python, because plain `python` isn't found in that shell:
    ```
-   cd app
-   python manage.py bootstrap_pair \
+   cd /app/app
+   /app/.venv/bin/python manage.py bootstrap_pair \
      --first-username … --first-name … --first-email … \
      --second-username … --second-name … --second-email …
-   python manage.py createsuperuser   # optional: you, for /admin/
+   /app/.venv/bin/python manage.py createsuperuser   # optional: you, for /admin/
    ```
    It prompts for each password. Send each tester their username and password privately.
 
@@ -86,7 +86,7 @@ Then, on the Railway service's **Variables** tab, add these and deploy. Never co
 
 **Seal** the last one from its three-dot menu, so Railway never shows it again.
 
-The first copy is made as that deploy starts. The Railway log then shows `Backup saved: …, integrity ok.` A line that starts with `Backup problem` means a copy failed, and says why. To make a copy by hand at any time, run `railway ssh`, then `cd app` and `python -m gifts.backup run`.
+The first copy is made as that deploy starts. The Railway log then shows `Backup saved: …, integrity ok.` A line that starts with `Backup problem` means a copy failed, and says why. To make a copy by hand at any time, run `railway ssh`, then `cd /app/app && /app/.venv/bin/python -m gifts.backup run`.
 
 Any other S3-compatible service works by changing only these settings.
 
@@ -103,7 +103,7 @@ Do this once after setup. It never touches the live app.
 
 1. Download the copy you want and check it, as above.
 2. Put it on the volume: `railway volume files upload <the file> /restore.sqlite3.gz`
-3. Run `railway ssh`, then `cd app` and `python -m gifts.backup restore /data/restore.sqlite3.gz`. The data it replaces is kept next to the database as `before-restore-….sqlite3`.
+3. Run `railway ssh`, then `cd /app/app && /app/.venv/bin/python -m gifts.backup restore /data/restore.sqlite3.gz`. The data it replaces is kept next to the database as `before-restore-….sqlite3`.
 4. Redeploy, so migrations run. Look at the lists, then delete `restore.sqlite3.gz` and the `before-restore` file from the volume.
 
 ## Autofill from a link
@@ -116,7 +116,7 @@ The server opens addresses people type, so it only opens public https addresses,
 python3 -m gifts.link_lookup https://shop.example/gift https://shop.example/another
 ```
 
-It needs Python 3.11 or later and nothing else. A shop may answer your computer and refuse the server, or the other way round. `railway ssh` runs the same command from the server.
+It needs Python 3.11 or later and nothing else. A shop may answer your computer and refuse the server, or the other way round. To ask from the server, run `railway ssh`, then `cd /app/app && /app/.venv/bin/python -m gifts.link_lookup <the link>`.
 
 ## Tests
 
