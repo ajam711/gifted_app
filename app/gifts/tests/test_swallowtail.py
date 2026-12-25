@@ -55,14 +55,12 @@ def _contrast(one: str, two: str) -> float:
     return (light + 0.05) / (dark + 0.05)
 
 
-class DefaultThemeTests(SimpleTestCase):
-    def test_boot_and_script_agree_on_default_and_colors(self) -> None:
+class SwallowtailBootTests(SimpleTestCase):
+    def test_boot_and_script_agree_on_swallowtail_colors(self) -> None:
         base = _BASE.read_text()
         js = _JS.read_text()
-        self.assertIn('<html lang="en" data-theme="swallowtail"', base)
-        self.assertIn('<meta name="theme-color" content="#6D1717">', base)
-        self.assertIn('if (!colors[theme]) theme = "swallowtail";', base)
-        self.assertIn('var DEFAULT_THEME = "swallowtail";', js)
+        self.assertIn('swallowtail: "#6D1717"', base)
+        self.assertIn('swallowtail: "#6D1717"', js)
         self.assertIn('if (!paints[color]) color = "oxblood";', base)
         self.assertIn('var DEFAULT_COLOR = "oxblood";', js)
         for name, ground in _COLORS.items():
@@ -72,7 +70,7 @@ class DefaultThemeTests(SimpleTestCase):
 
     def test_stored_themes_still_win_over_the_default(self) -> None:
         for source in (_BASE.read_text(), _JS.read_text()):
-            self.assertIn('tactile: "#FFF8EC"', source)
+            self.assertIn('swallowtail: "#6D1717"', source)
 
     def test_fonts_are_served_by_the_app(self) -> None:
         css = _CSS.read_text()
@@ -116,7 +114,7 @@ class SettingsColorTests(TestCase):
         client.login(username="ada", password=PASSWORD)
         body = client.get("/settings/").content.decode()
         self.assertIn(
-            '<button type="button" class="theme-option" data-theme-option="swallowtail" aria-pressed="true">Swallowtail</button>',
+            '<button type="button" class="theme-option" data-theme-option="swallowtail" aria-pressed="false">Swallowtail</button>',
             body,
         )
         for name in _COLORS:

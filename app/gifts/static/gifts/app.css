@@ -1,51 +1,49 @@
 :root,
-html[data-theme="tactile"] {
-  --mark: url("icons/ribbon-blush/mark.svg");
+html[data-theme="keepsake"] {
+  --mark: url("icons/secret-note/mark.svg");
   color-scheme: light;
-  --canvas: #fff8ec;
-  --surface: #ffffff;
-  --surface-soft: #fff3d6;
-  --line: #1a1917;
-  --ink: #1a1917;
-  --muted: #555048;
-  --accent: #e85d3f;
-  --accent-ink: #ffffff;
-  --accent-soft: #fde8e2;
-  --accent-soft-ink: #9a3412;
-  --success-soft: #dcefe6;
-  --success-ink: #1f5e43;
-  --focus: #1a1917;
-  --error: #b42318;
-  --error-tint: #fef3f2;
-  --shadow: 3px 3px 0 #1a1917;
-  --shadow-press: 1px 1px 0 #1a1917;
-  --radius-card: 10px;
-  --radius-btn: 8px;
-  --radius-chip: 8px;
-  --border-width: 2px;
-  --font: "Trebuchet MS", "Avenir Next", system-ui, sans-serif;
-  --font-display: var(--font);
-  --font-stamp: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --canvas: #f2efe9;
+  --surface: #faf8f4;
+  --surface-soft: #e7e2d8;
+  --line: #cfc7b8;
+  --ink: #192622;
+  --muted: #525e59;
+  --accent: #1d4338;
+  --accent-ink: #f7f4ee;
+  --accent-soft: #e2ebe7;
+  --accent-soft-ink: #183a30;
+  --seal: #7b262d;
+  --seal-soft: #f3e4e5;
+  --success-soft: #e2ebe7;
+  --success-ink: #183a30;
+  --focus: #1d4338;
+  --error: #8c2328;
+  --error-tint: #f8e8e8;
+  --shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgb(207 199 184 / 0.52), 0 1px 2px rgb(25 38 34 / 0.04);
+  --shadow-press: none;
+  --radius-card: 6px;
+  --radius-btn: 4px;
+  --radius-chip: 4px;
+  --border-width: 1px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Baskerville", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-stamp: var(--font);
   --nav-h: 4.5rem;
-  --icon-stroke: 2;
+  --icon-stroke: 1.65;
   --icon-linecap: round;
   --icon-linejoin: round;
   --icon-fill: none;
-  --icon-ink: #1a1917;
-  --icon-chip-bg: #fff8ec;
-  --icon-chip-ink: #1a1917;
-  --icon-chip-radius: 8px;
-  --icon-chip-border: #1a1917;
-  --icon-chip-border-width: 2px;
-  --mustard: #f4c44e;
-  --mint: #a8dec3;
-  --blush: #f9c0b3;
-  --claimed: #3c8d6b;
-  --swatch-coral: #e85d3f;
-  --swatch-terracotta: #c2593b;
-  --swatch-forest: #2f5d50;
-  --swatch-indigo: #4f46e5;
-  --swatch-slate: #475569;
+  --icon-ink: #192622;
+  --icon-chip-bg: #ebe6dc;
+  --icon-chip-ink: #1d4338;
+  --icon-chip-radius: 5px;
+  --icon-chip-border: #cfc7b8;
+  --icon-chip-border-width: 1px;
+  --swatch-coral: #b84233;
+  --swatch-terracotta: #9c472f;
+  --swatch-forest: #1d4338;
+  --swatch-indigo: #393b7a;
+  --swatch-slate: #3d4b58;
 }
 
 html[data-theme="dark"] {
@@ -191,83 +189,93 @@ html[data-theme="dark"][data-accent] {
   --bar-blur: blur(14px);
 }
 
-/* Playful Tactile: ink borders, hard offset shadows, stamped labels. */
-html[data-theme="tactile"] {
-  --confirm-bg: var(--surface);
-  --confirm-shadow: var(--shadow);
+/* Secret Note: warm alabaster stationery, double-hairline vellum cards, forest ink and wax seal. */
+html[data-theme="keepsake"] {
+  --confirm-bg: var(--canvas);
+  --confirm-shadow: none;
   --toast-border: var(--card-border);
-  --note-border: var(--card-border);
+  --note-border: 1px solid var(--line);
   --note-bg: var(--surface-soft);
   --note-ink: var(--ink);
-  --sidebar-border: var(--card-border);
-  --control-shadow: 2px 2px 0 var(--line);
-  --icon-btn-shadow: var(--control-shadow);
-  --button-border: var(--border-width) solid var(--line);
-  --button-shadow: var(--shadow);
-  --button-weight: 800;
-  --button-soft-border: var(--border-width) solid var(--line);
-  --press-shift: translate(2px, 2px);
-  --press-shadow: var(--shadow-press);
-  --option-pressed-border: var(--line);
-  --option-pressed-bg: var(--surface-soft);
-  --option-pressed-shadow: var(--control-shadow);
-  --label-font: var(--font-stamp);
-  --label-size: 0.72rem;
-  --label-tracking: 0.06em;
+  --sidebar-border: 0;
+  --sidebar-edge: var(--card-border);
+  --control-shadow: none;
+  --icon-btn-shadow: none;
+  --button-border: 1px solid transparent;
+  --button-shadow: none;
+  --button-weight: 500;
+  --button-soft-border: 0;
+  --button-soft-bg: transparent;
+  --button-soft-ink: var(--muted);
+  --option-pressed-border: var(--accent);
+  --option-pressed-bg: var(--surface);
+  --option-pressed-ink: var(--ink);
+  --option-pressed-shadow: inset 3px 0 0 var(--accent);
+  --label-font: var(--font);
+  --label-size: 0.68rem;
+  --label-tracking: 0.04em;
   --label-case: uppercase;
-  --label-border: var(--border-width) solid var(--line);
-  --label-radius: 6px;
-  --label-shadow: 2px 2px 0 var(--line);
-  --label-bg: var(--surface);
-  --label-ink: var(--ink);
-  --badge-bg: var(--mustard);
-  --badge-ink: var(--ink);
-  --badge-success-bg: var(--claimed);
-  --badge-success-ink: #ffffff;
-  --icon-chip-shadow: 2px 2px 0 var(--line);
-  --nav-active-icon-bg: var(--icon-chip-bg);
-  --bar-bg: var(--canvas);
-  --bar-blur: none;
+  --label-border: 1px solid rgb(123 38 45 / 0.28);
+  --label-radius: 3px;
+  --label-shadow: none;
+  --label-bg: var(--seal-soft);
+  --label-ink: var(--seal);
+  --badge-border: 1px solid rgb(123 38 45 / 0.25);
+  --badge-radius: 3px;
+  --badge-bg: var(--seal-soft);
+  --badge-ink: var(--seal);
+  --badge-success-bg: var(--accent-soft);
+  --badge-success-ink: var(--accent-soft-ink);
+  --icon-chip-shadow: none;
+  --nav-active-icon-bg: transparent;
+  --bar-bg: color-mix(in srgb, var(--canvas) 94%, transparent);
+  --bar-border: 1px solid var(--line);
+  --bar-blur: blur(12px);
 }
 
-html[data-theme="tactile"][data-accent="coral"] {
-  --accent: #e85d3f;
-  --accent-ink: #ffffff;
-  --accent-soft: #fde8e2;
-  --accent-soft-ink: #9a3412;
-  --focus: #1a1917;
+html[data-theme="keepsake"][data-accent="coral"] {
+  --accent: #b84233;
+  --accent-ink: #fdf9f5;
+  --accent-soft: #f6e4e1;
+  --accent-soft-ink: #82281d;
+  --focus: #b84233;
+  --icon-chip-ink: #82281d;
 }
 
-html[data-theme="tactile"][data-accent="indigo"] {
-  --accent: #4f46e5;
-  --accent-ink: #ffffff;
-  --accent-soft: #eceaf8;
-  --accent-soft-ink: #3730a3;
-  --focus: #1a1917;
+html[data-theme="keepsake"][data-accent="indigo"] {
+  --accent: #393b7a;
+  --accent-ink: #f8f7fc;
+  --accent-soft: #e8e9f5;
+  --accent-soft-ink: #272959;
+  --focus: #393b7a;
+  --icon-chip-ink: #272959;
 }
 
-html[data-theme="tactile"][data-accent="terracotta"] {
-  --accent: #c2593b;
-  --accent-ink: #ffffff;
-  --accent-soft: #f8ebe6;
-  --accent-soft-ink: #9a3f28;
-  --focus: #1a1917;
+html[data-theme="keepsake"][data-accent="terracotta"] {
+  --accent: #9c472f;
+  --accent-ink: #fdf9f5;
+  --accent-soft: #f4e6e0;
+  --accent-soft-ink: #72311f;
+  --focus: #9c472f;
+  --icon-chip-ink: #72311f;
 }
 
-html[data-theme="tactile"][data-accent="forest"] {
-  --accent: #2f5d50;
-  --accent-ink: #ffffff;
-  --accent-soft: #e7f2ee;
-  --accent-soft-ink: #1f4339;
-  --focus: #1a1917;
+html[data-theme="keepsake"][data-accent="forest"] {
+  --accent: #1d4338;
+  --accent-ink: #f7f4ee;
+  --accent-soft: #e2ebe7;
+  --accent-soft-ink: #183a30;
+  --focus: #1d4338;
+  --icon-chip-ink: #1d4338;
 }
 
-html[data-theme="tactile"][data-accent="slate"] {
-  --accent: #475569;
-  --accent-ink: #ffffff;
-  --accent-soft: #ece8e1;
-  --accent-soft-ink: #334155;
-  --focus: #1a1917;
+html[data-theme="keepsake"][data-accent="slate"] {
+  --accent: #3d4b58;
+  --accent-ink: #f7f8fa;
+  --accent-soft: #e6eaee;
+  --accent-soft-ink: #29343e;
+  --focus: #3d4b58;
+  --icon-chip-ink: #29343e;
 }
 
 html[data-theme="retro"] {
@@ -1445,34 +1453,261 @@ html[data-theme="retro"] .side-link.is-active .icon {
 }
 
 /* ------------------------------------------------------------------
-   Playful Tactile: heavy headings and a mustard active tab. Frames,
-   stamps and the pressed bounce come from its token block above.
+   Secret Note: warm alabaster paper, double-hairline vellum cards,
+   editorial serif display type, forest ink actions, and a burgundy
+   wax-seal claim banner for the shopper's eyes only.
    ------------------------------------------------------------------ */
-html[data-theme="tactile"] h1,
-html[data-theme="tactile"] h2,
-html[data-theme="tactile"] h3,
-html[data-theme="tactile"] .door-name,
-html[data-theme="tactile"] .wordmark {
-  font-weight: 800;
-  letter-spacing: -0.025em;
+html[data-theme="keepsake"] h1,
+html[data-theme="keepsake"] h2,
+html[data-theme="keepsake"] h3,
+html[data-theme="keepsake"] .door-name,
+html[data-theme="keepsake"] .wordmark,
+html[data-theme="keepsake"] .sidebar-head strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-html[data-theme="tactile"] .landing-hero .button {
-  min-height: 48px;
-  padding: 0.7rem 1.35rem;
-  font-size: 1.05rem;
+html[data-theme="keepsake"] h1 {
+  font-size: 2.15rem;
+  line-height: 1.12;
 }
 
-html[data-theme="tactile"] .side-link:hover {
+html[data-theme="keepsake"] .wordmark {
+  font-size: 1.28rem;
+  font-weight: 700;
+}
+
+html[data-theme="keepsake"] .welcome,
+html[data-theme="keepsake"] .door-kicker,
+html[data-theme="keepsake"] .group-title,
+html[data-theme="keepsake"] .settings-block h2,
+html[data-theme="keepsake"] .sidebar h2 {
+  font-family: var(--font);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+html[data-theme="keepsake"] :is(.menu-btn, .sidebar-head .icon-btn) {
+  background: transparent;
+  border-color: transparent;
+}
+
+html[data-theme="keepsake"] :is(.menu-btn, .sidebar-head .icon-btn):hover {
+  background: var(--surface-soft);
+  border-color: var(--line);
+}
+
+html[data-theme="keepsake"] .door-kicker {
+  white-space: nowrap;
+}
+
+html[data-theme="keepsake"] .button {
+  letter-spacing: 0.015em;
+}
+
+html[data-theme="keepsake"] .door-actions .button {
+  padding-inline: 0.8rem;
+  white-space: nowrap;
+}
+
+html[data-theme="keepsake"] .button-quiet {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="keepsake"] .button-quiet:hover {
   background: var(--surface-soft);
 }
 
-html[data-theme="tactile"] .nav-link.is-active,
-html[data-theme="tactile"] .side-link.is-active {
-  background: var(--mustard);
-  color: var(--ink);
-  border: var(--border-width) solid var(--line);
-  box-shadow: var(--control-shadow);
+html[data-theme="keepsake"] .landing-hero .button {
+  min-height: 48px;
+  padding: 0.7rem 1.5rem;
+  font-size: 1rem;
+}
+
+html[data-theme="keepsake"] .landing-preview {
+  border-top: 2px solid var(--accent);
+}
+
+html[data-theme="keepsake"] .landing-preview .claimed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.75rem;
+  border: 0;
+  border-left: 3px solid var(--seal);
+  border-radius: 3px;
+  background: var(--seal-soft);
+  color: var(--seal);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+html[data-theme="keepsake"] .landing-preview .claimed-chip::before {
+  content: "";
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: radial-gradient(circle at 32% 30%, #9c3841 0%, #7b262d 65%, #5c191f 100%);
+  box-shadow: 0 1px 2px rgb(92 25 31 / 0.35);
+}
+
+html[data-theme="keepsake"] .step-stamp {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+html[data-theme="keepsake"] .item-links a,
+html[data-theme="keepsake"] .crumb a {
+  color: var(--accent);
+  text-underline-offset: 0.24em;
+  text-decoration-thickness: 1px;
+}
+
+html[data-theme="keepsake"] :is(.rename, .add-item, .confirm-body) :is(input, select, textarea) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+}
+
+html[data-theme="keepsake"] .fold {
+  background: var(--surface);
+}
+
+html[data-theme="keepsake"] .fold > summary {
+  font-weight: 600;
+}
+
+/* Secret Note shopper claim: burgundy wax-seal medallion and sealed banner.
+   Only rendered on the shopper's own claims, never on the list owner's page. */
+html[data-theme="keepsake"] .item[data-claim="yours"] {
+  border-top: 2px solid var(--seal);
+}
+
+html[data-theme="keepsake"] .claim-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 0.85rem;
+  padding: 0.55rem 0.8rem;
+  background: var(--seal-soft);
+  border-left: 3px solid var(--seal);
+  border-radius: 3px;
+  color: var(--seal);
+}
+
+html[data-theme="keepsake"] .claim-mark-emblem {
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 32% 30%, #9c3841 0%, #7b262d 62%, #5c191f 100%);
+  color: #f9ece4;
+  stroke: currentColor;
+  box-shadow: 0 2px 6px rgb(92 25 31 / 0.3), inset 0 0 0 2px rgb(249 236 228 / 0.24);
+  flex: 0 0 auto;
+}
+
+html[data-theme="keepsake"] .claim-mark-text {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+html[data-theme="keepsake"] .claim-mark-text br {
+  display: none;
+}
+
+html[data-theme="keepsake"] .claim-mark-text::after {
+  content: "\A For your eyes only";
+  white-space: pre;
+  font-size: 0.76rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+/* The wax-seal banner already says it; keep the chip for screen readers. */
+html[data-theme="keepsake"] .item[data-claim="yours"] .claimed-chip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+html[data-theme="keepsake"] .bottom-nav {
+  padding-top: 0;
+}
+
+html[data-theme="keepsake"] .nav-link,
+html[data-theme="keepsake"] .side-link {
+  --icon-chip-bg: transparent;
+  --icon-chip-border: transparent;
+  --icon-chip-border-width: 0px;
+  --icon-chip-ink: currentColor;
+}
+
+html[data-theme="keepsake"] .nav-link {
+  position: relative;
+  min-height: 58px;
+  border-radius: 0;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+html[data-theme="keepsake"] .nav-link.is-active {
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+html[data-theme="keepsake"] .nav-link.is-active::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  background: var(--accent);
+}
+
+html[data-theme="keepsake"] .sidebar {
+  background: var(--canvas);
+}
+
+html[data-theme="keepsake"] .side-link:hover {
+  background: var(--surface-soft);
+}
+
+html[data-theme="keepsake"] .side-link.is-active {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-weight: 600;
+}
+
+html[data-theme="keepsake"] .theme-option,
+html[data-theme="keepsake"] .swatch {
+  background: var(--surface);
+}
+
+html[data-theme="keepsake"] .theme-option[aria-pressed="true"],
+html[data-theme="keepsake"] .swatch[aria-pressed="true"] {
+  font-weight: 600;
 }
 
 /* ------------------------------------------------------------------

@@ -44,7 +44,7 @@ class ToastCssTests(SimpleTestCase):
         ]
         self.assertEqual(len(frame), 1)
         self.assertIn("border: var(--toast-border);", frame[0])
-        for theme in ("swallowtail", "tactile", "retro", "postmark", "forge", "christmas"):
+        for theme in ("keepsake", "swallowtail", "retro", "postmark", "forge", "christmas"):
             blocks = [
                 body
                 for selector, body in _rules_matching(

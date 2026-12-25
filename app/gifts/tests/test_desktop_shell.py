@@ -58,6 +58,6 @@ class DesktopShellCssTests(SimpleTestCase):
         self.assertIn(".bottom-nav-inner {", css)
         self.assertIn("body:has(.landing-hero) .topbar-inner", css)
         self.assertIn(".side-link.is-active {", css)
-        for theme in ("swallowtail", "tactile", "retro", "postmark", "forge", "christmas"):
+        for theme in ("keepsake", "swallowtail", "retro", "postmark", "forge", "christmas"):
             with self.subTest(theme=theme):
                 self.assertIn(f'html[data-theme="{theme}"] .side-link.is-active', css)
