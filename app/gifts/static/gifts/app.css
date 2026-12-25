@@ -163,7 +163,7 @@ html[data-theme="dark"][data-accent] {
   --option-pressed-ink: var(--ink);
   --option-pressed-shadow: 0 0 0 2px var(--accent-soft);
 
-  /* Labels: badges, the claimed chip, "Coming soon", landing stamps */
+  /* Labels: badges, the claimed chip, "Coming soon" */
   --label-font: initial;
   --label-size: initial;
   --label-tracking: normal;
@@ -783,9 +783,7 @@ summary:focus-visible {
 
 .badge,
 .claimed-chip,
-.soon,
-.landing-beta,
-.landing-stamp {
+.soon {
   font-family: var(--label-font, inherit);
   letter-spacing: var(--label-tracking);
   text-transform: var(--label-case);
@@ -1209,153 +1207,6 @@ body.sidebar-open { overflow: hidden; }
   main { padding-top: 1rem; }
 }
 
-main:has(.landing-hero),
-body:has(.landing-hero) .topbar-inner {
-  max-width: 56rem;
-}
-
-.landing-hero {
-  padding: 0.85rem 0 1.35rem;
-  text-align: center;
-}
-
-.landing-beta,
-.landing-stamp {
-  display: inline-flex;
-  align-items: center;
-  margin: 0 0 0.75rem;
-  padding: 0.18rem 0.55rem;
-  border: var(--label-border, 0);
-  border-radius: var(--label-radius);
-  font-size: var(--label-size, 0.78rem);
-  font-weight: 700;
-}
-
-.landing-beta {
-  background: var(--badge-bg);
-  color: var(--badge-ink);
-}
-
-.landing-stamp {
-  background: var(--label-bg);
-  color: var(--label-ink);
-}
-
-.landing-hero h1 {
-  margin-bottom: 0.65rem;
-}
-
-.landing-lead {
-  margin: 0 0 1.15rem;
-  margin-inline: auto;
-  max-width: 28rem;
-  color: var(--muted);
-  font-size: 1.02rem;
-}
-
-.landing-preview {
-  margin: 0 0 1.6rem;
-  text-align: left;
-}
-
-.landing-preview .help {
-  margin-top: 0.55rem;
-}
-
-.landing-how {
-  margin: 0 0 1.35rem;
-}
-
-.landing-how h2 {
-  margin-bottom: 0.75rem;
-  text-align: center;
-}
-
-.landing-steps {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 0.75rem;
-}
-
-.landing-steps li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  background: var(--surface);
-  border: var(--card-border);
-  border-radius: var(--radius-card);
-  padding: 0.95rem 1.05rem;
-  box-shadow: var(--shadow);
-  text-align: left;
-}
-
-.landing-steps h3 {
-  margin-bottom: 0.2rem;
-}
-
-.landing-steps p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.step-stamp {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 2.15rem;
-  height: 2.15rem;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  font-family: var(--font-stamp, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
-}
-
-.step-stamp-1 { background: #f4c44e; }
-.step-stamp-2 { background: #a8dec3; }
-.step-stamp-3 { background: #f9c0b3; }
-
-@media (min-width: 720px) {
-  .landing-steps {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.landing-pwa {
-  margin: 0 0 1.35rem;
-  margin-inline: auto;
-  max-width: 28rem;
-  color: var(--muted);
-  font-size: 0.95rem;
-  text-align: center;
-}
-
-.landing-footer {
-  padding-top: 1rem;
-  background: var(--canvas);
-  border-top: var(--border-width) solid var(--line);
-  text-align: center;
-}
-
-.landing-footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.landing-footer a:hover {
-  text-decoration: underline;
-}
-
 .settings-preview,
 .settings-block {
   margin: 0 0 1.35rem;
@@ -1417,7 +1268,6 @@ html[data-theme="retro"] .door-name,
 html[data-theme="retro"] .badge,
 html[data-theme="retro"] .claimed-chip,
 html[data-theme="retro"] .soon,
-html[data-theme="retro"] .landing-beta,
 html[data-theme="retro"] .button,
 html[data-theme="retro"] .nav-link,
 html[data-theme="retro"] .theme-option,
@@ -1522,48 +1372,6 @@ html[data-theme="keepsake"] .button-quiet {
 
 html[data-theme="keepsake"] .button-quiet:hover {
   background: var(--surface-soft);
-}
-
-html[data-theme="keepsake"] .landing-hero .button {
-  min-height: 48px;
-  padding: 0.7rem 1.5rem;
-  font-size: 1rem;
-}
-
-html[data-theme="keepsake"] .landing-preview {
-  border-top: 2px solid var(--accent);
-}
-
-html[data-theme="keepsake"] .landing-preview .claimed-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.38rem 0.75rem;
-  border: 0;
-  border-left: 3px solid var(--seal);
-  border-radius: 3px;
-  background: var(--seal-soft);
-  color: var(--seal);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
-
-html[data-theme="keepsake"] .landing-preview .claimed-chip::before {
-  content: "";
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 999px;
-  background: radial-gradient(circle at 32% 30%, #9c3841 0%, #7b262d 65%, #5c191f 100%);
-  box-shadow: 0 1px 2px rgb(92 25 31 / 0.35);
-}
-
-html[data-theme="keepsake"] .step-stamp {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  font-family: var(--font-display);
-  font-weight: 700;
 }
 
 html[data-theme="keepsake"] .item-links a,
@@ -2482,7 +2290,7 @@ html[data-theme="swallowtail"][data-accent] {
 }
 
 /* On the cards, ink and the main action take their card colors. */
-html[data-theme="swallowtail"] :is(.item, .door, .keep, .landing-steps li, .confirm-body) {
+html[data-theme="swallowtail"] :is(.item, .door, .keep, .confirm-body) {
   --ink: var(--on-g);
   --muted: var(--on-g-muted);
   --accent: var(--card-main);
@@ -2576,9 +2384,9 @@ html[data-theme="swallowtail"] .confirm-body :is(input, select) { background: va
 html[data-theme="swallowtail"] ::placeholder { color: var(--on-g-muted); opacity: 1; }
 
 /* The claim: the icon's ribbon folded round the card's cut edge, with the
-   hard shadow it casts. Shopper's view of their own claims, and the
-   landing page's sample of that view. */
-html[data-theme="swallowtail"] :is(.claim-mark, .landing-preview .claimed-chip) {
+   hard shadow it casts. Shopper's view of their own claims
+   only. */
+html[data-theme="swallowtail"] .claim-mark {
   --h: 2.9rem;
   position: relative;
   isolation: isolate;
@@ -2593,7 +2401,7 @@ html[data-theme="swallowtail"] :is(.claim-mark, .landing-preview .claimed-chip) 
   color: var(--rib-ink);
   font: 800 1.12rem/1 var(--font-display);
 }
-html[data-theme="swallowtail"] :is(.claim-mark, .landing-preview .claimed-chip)::before {
+html[data-theme="swallowtail"] .claim-mark::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2603,7 +2411,7 @@ html[data-theme="swallowtail"] :is(.claim-mark, .landing-preview .claimed-chip):
     var(--rib);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, calc(var(--h) * 0.6) 50%);
 }
-html[data-theme="swallowtail"] :is(.claim-mark, .landing-preview .claimed-chip)::after {
+html[data-theme="swallowtail"] .claim-mark::after {
   content: "";
   position: absolute;
   inset: 100% 0 -20% 0;
@@ -2612,7 +2420,6 @@ html[data-theme="swallowtail"] :is(.claim-mark, .landing-preview .claimed-chip):
 }
 html[data-theme="swallowtail"] .claim-mark { pointer-events: none; }
 html[data-theme="swallowtail"] .claim-mark :is(svg, br) { display: none; }
-html[data-theme="swallowtail"] .landing-preview .claimed-chip { margin-top: 0.9rem; }
 /* The ribbon already says it; the chip stays for screen readers. */
 html[data-theme="swallowtail"] .item[data-claim="yours"] .claimed-chip {
   position: absolute;
@@ -2649,7 +2456,7 @@ html[data-theme="swallowtail"] .sidebar { background: var(--deep); }
 html[data-theme="swallowtail"] .side-link:hover { background: var(--ground); }
 html[data-theme="swallowtail"] .side-link.is-active { --icon-chip-ink: var(--main-ink); background: var(--main); color: var(--main-ink); }
 
-/* Settings and landing */
+/* Settings */
 html[data-theme="swallowtail"] .theme-grid { grid-template-columns: 1fr 1fr; }
 html[data-theme="swallowtail"] :is(.theme-option, .swatch) { min-height: 48px; padding-inline: 1rem; background: var(--deep); font-weight: 600; }
 html[data-theme="swallowtail"] :is(.theme-option, .swatch)[aria-pressed="true"] {
@@ -2680,16 +2487,6 @@ html[data-theme="swallowtail"] .color-dot::before {
 .color-dot-cream { --dot-ground: #f7eedb; --dot-ribbon: #d9ae58; }
 .color-dot-sky { --dot-ground: #bfdcf3; --dot-ribbon: #ff7a59; }
 .color-dot-teal { --dot-ground: #0f4450; --dot-ribbon: #f59aa8; }
-html[data-theme="swallowtail"] .step-stamp {
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  padding-left: 0.35rem;
-  background: var(--rib);
-  color: var(--rib-ink);
-  font-family: var(--font-display);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.55rem 50%);
-}
 
 /* ------------------------------------------------------------------
    Christmas: a fir-green evening with the lights on. Every gift is a tag
@@ -2776,7 +2573,7 @@ html[data-theme="christmas"][data-accent="slate"] { --wrap: #3f4f5c; --wrap-soft
 
 /* On the snow-colored pieces the ink turns dark and the main button
    takes the wrapping paper's color. */
-html[data-theme="christmas"] :is(.item, .door, .keep, .landing-steps li, .confirm-body) {
+html[data-theme="christmas"] :is(.item, .door, .keep, .confirm-body) {
   --ink: var(--on-snow);
   --muted: var(--on-snow-muted);
   --line: #cdbf9f;
@@ -2887,8 +2684,8 @@ html[data-theme="christmas"] .item::before {
 html[data-theme="christmas"] .item > h3 { padding-right: 3.1rem; }
 
 /* Doors and the other panels are plain gift boxes with a lid. */
-html[data-theme="christmas"] :is(.door, .keep, .landing-steps li) { position: relative; padding-top: 1.7rem; }
-html[data-theme="christmas"] :is(.door, .keep, .landing-steps li)::before {
+html[data-theme="christmas"] :is(.door, .keep) { position: relative; padding-top: 1.7rem; }
+html[data-theme="christmas"] :is(.door, .keep)::before {
   content: "";
   position: absolute;
   top: 0;

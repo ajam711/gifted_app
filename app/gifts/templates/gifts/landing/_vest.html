@@ -1,0 +1,17 @@
+{% comment %}
+  The suggested vest. On Maya's phone `where` is waiting, ready or no; on
+  Theo's it is pending or disliked.
+{% endcomment %}
+<article class="item">
+  <h3>Trail running vest</h3>
+  <div class="item-meta"><p class="meta">$95.00</p><p class="meta">Birthday</p></div>
+  {% if where == "waiting" or where == "ready" or where == "no" %}<p class="note">Private note: Medium, in blue</p>{% endif %}
+  {% if where == "ready" %}
+    <div class="react-actions"><span class="button">{% include "gifts/landing/_i.html" with name="gift" %} Stamp it</span></div>
+  {% elif where == "pending" or where == "disliked" %}
+    <div class="react-actions">
+      <button type="button" class="button" data-do="like">{% include "gifts/landing/_i.html" with name="like" %} Like</button>
+      {% if where == "pending" %}<button type="button" class="button button-quiet" data-do="dislike">{% include "gifts/landing/_i.html" with name="dislike" %} Dislike</button>{% endif %}
+    </div>
+  {% endif %}
+</article>

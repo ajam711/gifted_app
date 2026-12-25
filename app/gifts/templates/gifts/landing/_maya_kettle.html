@@ -1,0 +1,26 @@
+{% comment %}The kettle on Maya's phone. `state` is open, claimed or asking.{% endcomment %}
+<section class="item-group">
+  <p class="group-title">{% if state == "open" %}Liked — ready to claim{% else %}Yours / claimed{% endif %}</p>
+  <article class="item"{% if state != "open" %} data-claim="yours"{% endif %}>
+    {% if state != "open" %}{% include "gifts/_claim_mark.html" %}{% endif %}
+    <h3>Ceramic pour-over kettle</h3>
+    <div class="item-meta"><p class="meta">$48.00</p><p class="meta">Birthday</p></div>
+    {% if state != "asking" %}<p class="note">Private note: Matte black, not white</p>{% endif %}
+    {% if state != "open" %}<p class="claimed-chip">Claimed</p>{% endif %}
+    {% if state == "open" %}
+      <div class="react-actions">
+        <button type="button" class="button" data-do="claim">{% include "gifts/landing/_i.html" with name="gift" %} Stamp it</button>
+      </div>
+    {% elif state == "claimed" %}
+      <div class="react-actions">
+        <button type="button" class="button" data-do="ask">{% include "gifts/landing/_i.html" with name="check" %} Mark sent</button>
+        <button type="button" class="button button-quiet" data-do="unclaim">{% include "gifts/landing/_i.html" with name="close" %} Unclaim</button>
+      </div>
+    {% else %}
+      <div class="confirm-body">
+        <p>Only confirm once Theo has it. It will show up in Theo's Delivered list right away, from you.</p>
+        <button type="button" class="button" data-do="give">Theo has it</button>
+      </div>
+    {% endif %}
+  </article>
+</section>

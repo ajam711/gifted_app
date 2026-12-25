@@ -1,0 +1,8 @@
+{% comment %}The app's bottom bar, as a picture. `on` is the tab that is lit.{% endcomment %}
+<div class="bottom-nav" aria-hidden="true">
+  <div class="bottom-nav-inner">
+    <span class="nav-link{% if on == 'home' %} is-active{% endif %}">{% include "gifts/landing/_i.html" with name="home" %} Home</span>
+    <span class="nav-link{% if on == 'mine' %} is-active{% endif %}">{% include "gifts/landing/_i.html" with name="heart" %} My list</span>
+    <span class="nav-link{% if on == 'theirs' %} is-active{% endif %}">{% include "gifts/landing/_i.html" with name="gift" %} Their list</span>
+  </div>
+</div>

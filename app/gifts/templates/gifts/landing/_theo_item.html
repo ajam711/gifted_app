@@ -1,0 +1,12 @@
+{% comment %}
+  A liked gift as its owner sees it. Theo's screens use only this card (and
+  the suggestion and Delivered ones), so nothing on them can hint at a claim.
+{% endcomment %}
+<article class="item">
+  <h3>{{ name }}</h3>
+  <div class="item-meta"><p class="meta">{{ price }}</p>{% if tag %}<p class="meta">{{ tag }}</p>{% endif %}</div>
+  <div class="react-actions">
+    <span class="button button-quiet">{% include "gifts/landing/_i.html" with name="dislike" %} Dislike</span>
+    <span class="button button-soft">{% include "gifts/landing/_i.html" with name="check" %} Got it elsewhere</span>
+  </div>
+</article>
