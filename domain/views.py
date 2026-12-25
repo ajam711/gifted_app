@@ -61,6 +61,7 @@ class OwnerItemView:
     # Not the hand-over giver (``received_from_id``). Null if the name
     # was only typed. Rename does not fill this in.
     received_from_person_id: int | None
+    photo_key: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,6 +90,7 @@ class ShopperItemView:
     received_at: datetime | None
     received_from: str | None
     received_from_person_id: int | None
+    photo_key: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -182,6 +184,7 @@ def to_owner_view(item: Item) -> OwnerItemView:
         received_from_id=item.claimed_by_id if item.given_at is not None else None,
         received_from=item.received_from,
         received_from_person_id=item.received_from_person_id,
+        photo_key=item.photo_key,
     )
 
 
@@ -205,6 +208,7 @@ def to_shopper_view(item: Item) -> ShopperItemView:
         received_at=item.received_at,
         received_from=item.received_from,
         received_from_person_id=item.received_from_person_id,
+        photo_key=item.photo_key,
     )
 
 

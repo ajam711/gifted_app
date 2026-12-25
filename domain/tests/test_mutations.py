@@ -458,3 +458,26 @@ class EditTests(DomainTestCase):
         view = store.add_item(ada.id, ada.id, "Watch")
         with self.assertRaises(NotFound):
             store.edit_item(99, view.id, "Nope")
+
+
+class PhotoTests(DomainTestCase):
+    def test_an_edit_keeps_replaces_or_removes_the_photo(self) -> None:
+        store, ada, _bea = two_people()
+        item = store.add_item(ada.id, ada.id, "Watch", photo_key="one")
+        self.assertEqual(item.photo_key, "one")
+        kept = store.edit_item(ada.id, item.id, "Watch band")
+        self.assertEqual(kept.photo_key, "one")
+        new = store.edit_item(
+            ada.id, item.id, "Watch", photo_key="two", update_photo=True
+        )
+        self.assertEqual(new.photo_key, "two")
+        gone = store.edit_item(ada.id, item.id, "Watch", update_photo=True)
+        self.assertIsNone(gone.photo_key)
+
+    def test_a_claim_leaves_the_photo_alone_for_the_owner(self) -> None:
+        store, ada, bea = two_people()
+        item = store.add_item(ada.id, ada.id, "Watch", photo_key="one")
+        before = store.owner_item(ada.id, item.id)
+        store.claim(bea.id, item.id)
+        self.assertEqual(store.owner_item(ada.id, item.id), before)
+        self.assertEqual(store.shopper_item(bea.id, item.id).photo_key, "one")

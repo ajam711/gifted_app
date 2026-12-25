@@ -1,5 +1,6 @@
 {% load gift_tags money %}
 <article class="item">
+  {% if item.photo_key %}<img class="item-photo" src="{% url 'item_photo' item.id item.photo_key %}" alt="" width="72" height="72" loading="lazy">{% endif %}
   <h3>{{ item.name }}</h3>
   <div class="item-meta">
     {% if item.price_text %}<p class="meta">{{ item.price_text|dollars }}</p>{% endif %}

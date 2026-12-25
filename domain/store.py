@@ -103,6 +103,7 @@ def prepare_new_item(
     price_text: str | None = None,
     tag: str | None = None,
     giver_note: str | None = None,
+    photo_key: str | None = None,
     owner_has_login: bool = True,
 ) -> dict:
     """Validated columns for a new ``Item``, minus ``id``.
@@ -135,6 +136,7 @@ def prepare_new_item(
         "received_from": None,
         "received_from_person_id": None,
         "created_at": now,
+        "photo_key": photo_key,
     }
 
 
@@ -202,6 +204,8 @@ def prepare_edit(
     tag: str | None = None,
     giver_note: str | None = None,
     update_giver_note: bool = False,
+    photo_key: str | None = None,
+    update_photo: bool = False,
 ) -> Item:
     """Replacement row after the person who added the item edits its text.
 
@@ -213,6 +217,8 @@ def prepare_edit(
     Writes name, link, price and tag. A shopper edit
     (``update_giver_note``, and the actor is not the owner) may also
     replace ``giver_note``. An owner edit never writes that note.
+    ``update_photo`` replaces the photo, or removes it when ``photo_key``
+    is null. Without it the photo stays.
     Reaction, claim and received columns are copied through unchanged,
     so the owner's result cannot reveal a claim.
     """
@@ -233,6 +239,8 @@ def prepare_edit(
     )
     if update_giver_note and actor_id != item.owner_id:
         updated = replace(updated, giver_note=_clean_optional(giver_note))
+    if update_photo:
+        updated = replace(updated, photo_key=photo_key)
     return updated
 
 
@@ -709,6 +717,7 @@ class InMemoryStore:
         price_text: str | None = None,
         tag: str | None = None,
         giver_note: str | None = None,
+        photo_key: str | None = None,
     ) -> OwnerItemView | ShopperItemView:
         """Add to ``owner_id``'s list. Actor is whoever is saving the form.
 
@@ -739,6 +748,7 @@ class InMemoryStore:
             price_text=price_text,
             tag=tag,
             giver_note=giver_note,
+            photo_key=photo_key,
             owner_has_login=owner.user_id is not None,
         )
         item = Item(id=self._next_item_id, **fields)
@@ -759,6 +769,8 @@ class InMemoryStore:
         tag: str | None = None,
         giver_note: str | None = None,
         update_giver_note: bool = False,
+        photo_key: str | None = None,
+        update_photo: bool = False,
     ) -> OwnerItemView | ShopperItemView:
         """Edit an item the actor added.
 
@@ -780,6 +792,8 @@ class InMemoryStore:
             tag=tag,
             giver_note=giver_note,
             update_giver_note=update_giver_note,
+            photo_key=photo_key,
+            update_photo=update_photo,
         )
         self._items[item.id] = updated
         if actor_id == updated.owner_id:

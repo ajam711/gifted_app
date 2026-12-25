@@ -106,6 +106,18 @@ Do this once after setup. It never touches the live app.
 3. Run `railway ssh`, then `cd /app/app && /app/.venv/bin/python -m gifts.backup restore /data/restore.sqlite3.gz`. The data it replaces is kept next to the database as `before-restore-….sqlite3`.
 4. Redeploy, so migrations run. Look at the lists, then delete `restore.sqlite3.gz` and the `before-restore` file from the volume.
 
+## Autofill from a link
+
+Pasting a link on the add or edit form asks the server to read that page (`app/gifts/link_lookup.py`). It uses the product data shops publish for search engines, then Open Graph tags. Some shops refuse, and then the form says so and is filled in by hand. Prices are only taken in US dollars.
+
+The server opens addresses people type, so it only opens public https addresses, checks every redirect, and stops after six seconds. To see what it finds, from the `app` folder:
+
+```
+python3 -m gifts.link_lookup https://shop.example/gift https://shop.example/another
+```
+
+It needs Python 3.11 or later and nothing else. A shop may answer your computer and refuse the server, or the other way round. `railway ssh` runs the same command from the server.
+
 ## Tests
 
 ```

@@ -1,4 +1,5 @@
 {% extends "gifts/base.html" %}
+{% load static %}
 {% block title %}{{ heading }} · Gifted{% endblock %}
 {% block content %}
   <p class="crumb"><a href="{{ cancel_url }}">Back to list</a></p>
@@ -11,10 +12,18 @@
       {{ form.name }}
       {{ form.name.errors }}
     </div>
-    <div class="field">
+    <div class="field" data-autofill data-look-up="{% url 'look_up_link' %}" data-look-up-photo="{% url 'look_up_photo' %}">
       <label for="{{ form.url.id_for_label }}">Link <span class="optional">optional</span></label>
       {{ form.url }}
+      <span class="help" role="status" data-autofill-status>Paste a link to fill in the name, price and photo.</span>
+      <button type="button" class="button button-quiet autofill-button" data-autofill-button hidden>Fill in from link</button>
       {{ form.url.errors }}
+    </div>
+    <div class="field photo-field" data-photo data-saved="{{ photo_url }}" hidden>
+      <img alt="Photo of the gift" width="96" height="96" data-photo-preview>
+      <button type="button" class="button button-quiet" data-photo-remove>Remove photo</button>
+      {{ form.photo_data }}
+      {{ form.remove_photo }}
     </div>
     <div class="field">
       <label for="{{ form.price_text.id_for_label }}">Price <span class="optional">optional</span></label>
@@ -43,4 +52,5 @@
       <a class="text-link" href="{{ cancel_url }}">Cancel</a>
     </p>
   </form>
+  <script src="{% static 'gifts/autofill.js' %}" defer></script>
 {% endblock %}
