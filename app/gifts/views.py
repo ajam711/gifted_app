@@ -3,8 +3,11 @@ from pathlib import Path
 
 from django.contrib import messages
 from django.contrib.staticfiles.finders import find
+from django.core import signing
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import Http404, HttpResponse, HttpResponseForbidden
+from django.http import Http404, HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -23,7 +26,8 @@ from domain import (
 )
 from gifts.app_icons import icon_key, manifest_icons
 from gifts.auth import person_required
-from gifts.forms import AddItemForm, ImportantDateForm, KeepPersonForm
+from gifts.forms import AddItemForm, ImportantDateForm, KeepPersonForm, clean_link
+from gifts.link_lookup import LookupFailed, fetch_photo, look_up
 from gifts.models import ImportantDate, Item, Person
 from gifts.store import DjangoStore
 
@@ -608,6 +612,7 @@ def add_item(request, list_key: str, owner_id: int | None = None):
             "heading": heading,
             "cancel_url": cancel_url,
             "show_giver_note": show_giver_note,
+            "photo_url": "",
         },
     )
 
@@ -665,6 +670,7 @@ def edit_item(request, item_id: int, list_key: str):
                 person.id,
                 item_id,
                 update_giver_note=show_giver_note,
+                remove_photo=form.cleaned_data["remove_photo"],
                 **form.item_kwargs(),
             )
         except Invalid as error:
@@ -685,8 +691,107 @@ def edit_item(request, item_id: int, list_key: str):
             "heading": heading,
             "cancel_url": back_url,
             "show_giver_note": show_giver_note,
+            "photo_url": _photo_url(current),
         },
     )
+
+
+def _photo_url(item: OwnerItemView | ShopperItemView) -> str:
+    if not item.photo_key:
+        return ""
+    return reverse("item_photo", args=[item.id, item.photo_key])
+
+
+@person_required
+@require_GET
+def item_photo(request, item_id: int, key: str):
+    """An item's picture. Anyone who can't see the list gets a 404."""
+
+    try:
+        data = DjangoStore().item_photo(request.person.id, item_id, key)
+    except NotFound:
+        raise Http404("Not found") from None
+    response = HttpResponse(data, content_type="image/jpeg")
+    # The address changes with the picture, so a browser can keep it.
+    response["Cache-Control"] = "private, max-age=604800, immutable"
+    response["Content-Security-Policy"] = "default-src 'none'"
+    return response
+
+
+_LOOKUPS_A_MINUTE = 20
+_PHOTO_SALT = "gifts.look_up_photo"
+_PHOTO_SECONDS = 600
+
+
+def _too_many_lookups(person_id: int) -> bool:
+    """Counted per server process, which is enough to stop a runaway page."""
+
+    key = f"link-lookups-{person_id}"
+    cache.add(key, 0, timeout=60)
+    try:
+        return cache.incr(key) > _LOOKUPS_A_MINUTE
+    except ValueError:
+        return False
+
+
+@person_required
+@require_POST
+def look_up_link(request):
+    """What a shop's page says about a gift, for the form to fill in.
+
+    It isn't told which list or item the form is for, and saves nothing. A
+    lookup that finds nothing is an ordinary answer, never an error.
+    """
+
+    try:
+        link = clean_link(request.POST.get("url") or "")
+    except ValidationError:
+        link = ""
+    if not link:
+        return JsonResponse({"problem": "link"})
+    if _too_many_lookups(request.person.id):
+        return JsonResponse({"problem": "busy"})
+    try:
+        found = look_up(link)
+    except LookupFailed as failure:
+        return JsonResponse({"problem": failure.reason})
+    return JsonResponse(
+        {
+            "name": found.name,
+            "price": found.price,
+            "other_currency": found.other_currency,
+            # Signed, so the next request can only ask for these pictures.
+            "photo": signing.dumps(
+                {"person": request.person.id, "images": found.images},
+                salt=_PHOTO_SALT,
+            )
+            if found.images
+            else "",
+        }
+    )
+
+
+@person_required
+@require_POST
+def look_up_photo(request):
+    """The picture ``look_up_link`` found, passed through for the browser to shrink."""
+
+    try:
+        found = signing.loads(
+            request.POST.get("photo") or "", salt=_PHOTO_SALT, max_age=_PHOTO_SECONDS
+        )
+    except signing.BadSignature:
+        raise Http404("Not found") from None
+    if found["person"] != request.person.id:
+        raise Http404("Not found")
+    try:
+        data, kind = fetch_photo(found["images"])
+    except LookupFailed:
+        return HttpResponse(status=204)
+    response = HttpResponse(data, content_type=kind)
+    response["Cache-Control"] = "no-store"
+    response["Content-Security-Policy"] = "default-src 'none'"
+    return response
 
 
 @person_required

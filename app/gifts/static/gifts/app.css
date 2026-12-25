@@ -823,6 +823,7 @@ summary:focus-visible {
 .add-item + .items { margin-top: 0.9rem; }
 
 .item {
+  display: flow-root;
   background: var(--surface);
   border: var(--card-border);
   border-radius: var(--radius-card);
@@ -844,6 +845,21 @@ summary:focus-visible {
   gap: 0.25rem 1rem;
   margin: 0.15rem 0 0;
 }
+
+/* The name, price and links sit beside the photo. Anything taller, and the
+   buttons, start under it. */
+.item-photo {
+  float: left;
+  width: 72px;
+  height: 72px;
+  margin: 0.1rem 0.85rem 0.5rem 0;
+  object-fit: cover;
+  border-radius: var(--radius-btn);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+.item-photo + h3 { display: flow-root; }
+.item-photo ~ :is(p, div.react-actions, form) { clear: left; }
 
 .meta, .flag, .help, .optional, .empty, .note { color: var(--muted); }
 .optional { font-size: 0.85rem; }
@@ -904,6 +920,19 @@ summary:focus-visible {
 .add-item select {
   width: 100%;
   min-height: 44px;
+}
+
+.autofill-button { margin-top: 0.5rem; }
+.photo-field { display: flex; align-items: center; gap: 0.85rem; }
+.autofill-button[hidden],
+.photo-field[hidden] { display: none; }
+.photo-field img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-btn);
+  background: #fff;
 }
 
 .money-input {

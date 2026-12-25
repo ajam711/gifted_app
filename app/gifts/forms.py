@@ -5,10 +5,33 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 
+from gifts.photos import read_photo
+
 _MONTH_CHOICES = [(month, calendar.month_abbr[month]) for month in range(1, 13)]
 
 _HTTPS_ONLY = URLValidator(schemes=["https"])
 _URL_ERROR = "Use a link that starts with https://"
+
+
+def clean_link(value: str) -> str:
+    """HTTPS only: the link lands in an ``href`` the other person clicks.
+
+    A bare ``example.com/coat`` gets ``https://`` in front. Any other
+    scheme (``http:``, ``javascript:``, ``data:``) is rejected.
+    """
+
+    url = value.strip()
+    if not url:
+        return ""
+    if "://" not in url:
+        url = f"https://{url}"
+    if len(url) > 500:
+        raise ValidationError("Link is too long")
+    try:
+        _HTTPS_ONLY(url)
+    except ValidationError:
+        raise ValidationError(_URL_ERROR) from None
+    return url
 
 
 class KeepPersonForm(forms.Form):
@@ -91,6 +114,9 @@ class AddItemForm(forms.Form):
         label="Tag",
         widget=forms.TextInput(attrs={"placeholder": "Birthday"}),
     )
+    # Both are set by autofill.js. The picture was already shrunk in the browser.
+    photo_data = forms.CharField(required=False, widget=forms.HiddenInput())
+    remove_photo = forms.BooleanField(required=False, widget=forms.HiddenInput())
     giver_note = forms.CharField(
         required=False,
         label="Private note",
@@ -111,24 +137,12 @@ class AddItemForm(forms.Form):
         return name
 
     def clean_url(self) -> str:
-        """HTTPS only: the link lands in an ``href`` the other person clicks.
+        return clean_link(self.cleaned_data.get("url") or "")
 
-        A bare ``example.com/coat`` gets ``https://`` in front. Any other
-        scheme (``http:``, ``javascript:``, ``data:``) is rejected.
-        """
+    def clean_photo_data(self) -> bytes | None:
+        """The picture, or nothing. A bad picture never stops a gift being saved."""
 
-        url = (self.cleaned_data.get("url") or "").strip()
-        if not url:
-            return ""
-        if "://" not in url:
-            url = f"https://{url}"
-        if len(url) > 500:
-            raise forms.ValidationError("Link is too long")
-        try:
-            _HTTPS_ONLY(url)
-        except ValidationError:
-            raise forms.ValidationError(_URL_ERROR) from None
-        return url
+        return read_photo(self.cleaned_data.get("photo_data") or "")
 
     def _optional(self, key: str) -> str | None:
         value = (self.cleaned_data.get(key) or "").strip()
@@ -140,6 +154,7 @@ class AddItemForm(forms.Form):
             "url": self._optional("url"),
             "price_text": self._optional("price_text"),
             "tag": self._optional("tag"),
+            "photo": self.cleaned_data["photo_data"],
         }
         if self.show_giver_note:
             kwargs["giver_note"] = self._optional("giver_note")

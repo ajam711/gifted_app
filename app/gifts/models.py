@@ -1,4 +1,4 @@
-"""The four domain tables, persisted.
+"""The four domain tables, persisted, and the photos kept beside them.
 
 No ``List`` table: a list is ``Item.owner_id == viewer``.
 No ``Claim`` table, no ``Reaction`` table, no stored ``status``.
@@ -169,6 +169,9 @@ class Item(models.Model):
         related_name="+",
     )
     created_at = models.DateTimeField()
+    # Which ``ItemPhoto`` picture this is, so a list can link to it without
+    # loading it. Changes whenever the picture does.
+    photo_key = models.CharField(max_length=32, null=True, blank=True)
 
     class Meta:
         constraints: ClassVar[list] = [
@@ -181,3 +184,19 @@ class Item(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class ItemPhoto(models.Model):
+    """A small JPEG of one item. See ``gifts.photos`` for what is allowed in.
+
+    In the database rather than in files, so the nightly copy includes it and
+    it goes when its item goes. In its own table, so a list never loads it.
+    """
+
+    item = models.OneToOneField(
+        Item, on_delete=models.CASCADE, primary_key=True, related_name="photo"
+    )
+    data = models.BinaryField()
+
+    def __str__(self) -> str:
+        return f"Photo of {self.item}"
