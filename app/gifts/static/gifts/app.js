@@ -11,6 +11,7 @@
     retro: "#F4ECD8",
     postmark: "#F4ECD8",
     forge: "#1B1916",
+    christmas: "#0D2A21",
   };
   // Swallowtail's own color choice. The other themes use the accent instead.
   var DEFAULT_COLOR = "oxblood";
@@ -24,6 +25,7 @@
     dark: "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Instrument+Sans:wght@400..700&display=swap",
     postmark: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap",
     forge: "https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap",
+    christmas: "https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=Yeseva+One&display=swap",
   };
 
   function loadThemeFonts(theme) {

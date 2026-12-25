@@ -136,7 +136,11 @@ Python 3.14. Django + Django templates + HTMX (Alpine only if a control needs cl
 
 Rejected for V1: FastAPI (later rewrite if the goal is API-first Python), React (résumé-shaped complexity; HTML/API will not care later), Go (second implementation of the same domain, not a second V1 backend).
 
-## Do not add
+## Not adding for now
+
+This is today's thinking, not a permanent no. Anything here may be added later if it turns out to be the right direction, and that is Z's call. If you think an item is worth adding, raise it with Z. Don't rule it out because it is on this list, and don't build it until Z says yes.
+
+The secrecy rule in [V1.md](V1.md) doesn't loosen. Whatever gets added, the list owner must never observe claims on their own items.
 
 - Groups, Secret Santa
 - In-app checkout or payments (outbound links only)
