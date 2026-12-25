@@ -60,7 +60,7 @@ class IconFollowsThemeTests(TestCase):
             theme, _, color = key.partition("-")
             with self.subTest(theme=theme, color=color):
                 self.client.cookies[THEME_COOKIE] = theme
-                self.client.cookies[COLOR_COOKIE] = color or "plum"
+                self.client.cookies[COLOR_COOKIE] = color or "teal"
                 links = _links(self.client.get("/settings/").content.decode())
                 self.assertEqual(links["icon"], f"/static/gifts/icons/{name}/favicon.svg")
                 self.assertEqual(
@@ -72,15 +72,20 @@ class IconFollowsThemeTests(TestCase):
                 self.assertTrue(all(f"/icons/{name}/" in icon["src"] for icon in icons))
                 self.assertEqual({icon["purpose"] for icon in icons}, {"any", "maskable"})
 
-    def test_unknown_color_uses_the_default(self) -> None:
+    def test_removed_or_unknown_colors_use_the_default(self) -> None:
         self.client.cookies[THEME_COOKIE] = "swallowtail"
-        self.client.cookies[COLOR_COOKIE] = "beige"
-        links = _links(self.client.get("/").content.decode())
-        self.assertIn(ICON_SETS[DEFAULT_ICON], links["icon"])
+        for color in ("oxblood", "plum", "beige"):
+            with self.subTest(color=color):
+                self.client.cookies[COLOR_COOKIE] = color
+                links = _links(self.client.get("/").content.decode())
+                self.assertIn(ICON_SETS[DEFAULT_ICON], links["icon"])
+                manifest = self.client.get("/manifest.webmanifest")
+                for icon in json.loads(manifest.content)["icons"]:
+                    self.assertIn(f"/icons/{ICON_SETS[DEFAULT_ICON]}/", icon["src"])
 
     def test_missing_or_unknown_theme_uses_the_default(self) -> None:
         default = ICON_SETS[DEFAULT_ICON]
-        for value in (None, "", "nope", "../../etc"):
+        for value in (None, "", "nope", "tactile", "../../etc"):
             with self.subTest(value=value):
                 self.client.cookies.pop(THEME_COOKIE, None)
                 if value is not None:

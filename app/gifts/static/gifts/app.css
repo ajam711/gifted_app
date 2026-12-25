@@ -2262,9 +2262,9 @@ html[data-theme="forge"] .claim-mark-emblem {
 html[data-theme="forge"] .claim-mark-text { display: none; }
 
 /* ------------------------------------------------------------------
-   Swallowtail, the default: the Ribbon G as an interface. Three flat
-   paints and no outlines. The ground is the icon's background, cards are
-   the G, and the ribbon marks a claim. A folded ribbon only ever means
+   Swallowtail, the default: the Ribbon G as an interface. A few flat
+   paints and no outlines. The ground is the icon's background, the main
+   action is the G, and the ribbon marks a claim. A folded ribbon only ever means
    claimed, so it never shows on the list owner's pages. Its two fonts
    (both OFL) are served from here because every visitor gets this theme.
    ------------------------------------------------------------------ */
@@ -2297,33 +2297,39 @@ html[data-theme="forge"] .claim-mark-text { display: none; }
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* The paints. Oxblood is the default; Plum and Deep teal swap only these. */
+/* The paints. Cream is the default, and Sky swaps only these. */
 html[data-theme="swallowtail"] {
-  --ground: #6d1717;
-  --deep: #460c0e;
-  --on-ground: #fbf3e2;
-  --on-ground-muted: #e5bfae;
-  --g: #fbf3e2;
-  --g-shade: #e2cfae;
-  --g-tint: #fffdf7;
+  --ground: #f7eedb;
+  --deep: #ecdfc0;
+  --on-ground: #3a0a0c;
+  --on-ground-muted: #74392f;
+  --g: #fffdf7;
+  --g-shade: #ecdcb8;
+  --g-tint: #f7eedb;
   --on-g: #3a0a0c;
   --on-g-muted: #7a4038;
   --rib: #d9ae58;
   --rib-fold: #ae8233;
+  --rib-ink: #3a0a0c;
+  --main: #6d1717;
+  --main-ink: #fbf3e2;
 }
 
-html[data-theme="swallowtail"][data-color="plum"] {
-  --ground: #40204c;
-  --deep: #2c1236;
-  --on-ground: #fde0d8;
-  --on-ground-muted: #dcb0bd;
-  --g: #f9c9bd;
-  --g-shade: #e3a89b;
-  --g-tint: #fde0d8;
-  --on-g: #2c1236;
-  --on-g-muted: #6a3a63;
-  --rib: #f4c44e;
-  --rib-fold: #c99526;
+html[data-theme="swallowtail"][data-color="sky"] {
+  --ground: #bfdcf3;
+  --deep: #a5cbe9;
+  --on-ground: #0e2549;
+  --on-ground-muted: #2b4670;
+  --g: #ffffff;
+  --g-shade: #d5e5f3;
+  --g-tint: #eef6fd;
+  --on-g: #0e2549;
+  --on-g-muted: #435a7d;
+  --rib: #ff7a59;
+  --rib-fold: #dd5c3d;
+  --rib-ink: #2b0d05;
+  --main: #123a7a;
+  --main-ink: #ffffff;
 }
 
 html[data-theme="swallowtail"][data-color="teal"] {
@@ -2338,26 +2344,49 @@ html[data-theme="swallowtail"][data-color="teal"] {
   --on-g-muted: #42616a;
   --rib: #f59aa8;
   --rib-fold: #cf6c7e;
+  --rib-ink: #08303a;
+  --main: #fff8ec;
+  --main-ink: #08303a;
+}
+
+/* Deep teal is the dark one: the action color turns over on the cards, and
+   the ribbon color marks the tab you're on. */
+html[data-theme="swallowtail"][data-color="teal"] {
+  color-scheme: dark;
+  --card-main: var(--ground);
+  --card-main-ink: var(--on-ground);
+  --tab: var(--rib);
+  --tab-ink: var(--on-g);
+  --field: var(--g-tint);
+  --error: #ffc9b8;
+  --error-tint: var(--deep);
+  --badge-bg: var(--deep);
+  --badge-ink: var(--on-ground);
 }
 
 html[data-theme="swallowtail"] {
-  color-scheme: dark;
+  color-scheme: light;
+  --card-main: var(--main);       /* the main action on a card */
+  --card-main-ink: var(--main-ink);
+  --tab: var(--main);
+  --tab-ink: var(--main-ink);
+  --field: var(--g);              /* text fields on the page */
   --canvas: var(--ground);
   --surface: var(--g);
   --surface-soft: var(--g-tint);
   --line: transparent;
   --ink: var(--on-ground);
   --muted: var(--on-ground-muted);
-  --accent: var(--g);
-  --accent-ink: var(--on-g);
+  --accent: var(--main);
+  --accent-ink: var(--main-ink);
   --accent-soft: var(--deep);
   --accent-soft-ink: var(--on-ground);
   --success-soft: var(--rib);
-  --success-ink: var(--on-g);
-  --focus: var(--rib);
-  --flash: var(--rib);
-  --error: #ffc9b8;
-  --error-tint: var(--deep);
+  --success-ink: var(--rib-ink);
+  --focus: var(--tab);
+  --flash: var(--tab);
+  --error: #8c1d18;
+  --error-tint: #f8dcd2;
   --shadow: none;
   --radius-card: 1.6rem 0 0 1.6rem;
   --radius-btn: 0;
@@ -2382,13 +2411,13 @@ html[data-theme="swallowtail"] {
   --button-soft-bg: transparent;
   --button-soft-ink: var(--on-g);
   --option-pressed-shadow: none;
-  --option-pressed-bg: var(--g);
-  --option-pressed-ink: var(--on-g);
+  --option-pressed-bg: var(--main);
+  --option-pressed-ink: var(--main-ink);
   --label-radius: 0;
-  --badge-bg: var(--deep);
-  --badge-ink: var(--on-ground);
+  --badge-bg: var(--main);
+  --badge-ink: var(--main-ink);
   --badge-success-bg: var(--rib);
-  --badge-success-ink: var(--on-g);
+  --badge-success-ink: var(--rib-ink);
   --bar-bg: var(--deep);
   --bar-border: 0;
   --bar-blur: none;
@@ -2400,20 +2429,20 @@ html[data-theme="swallowtail"] {
 /* Swallowtail has its own color choice, so a saved accent is kept for the
    other themes but doesn't paint anything here. */
 html[data-theme="swallowtail"][data-accent] {
-  --accent: var(--g);
-  --accent-ink: var(--on-g);
+  --accent: var(--main);
+  --accent-ink: var(--main-ink);
   --accent-soft: var(--deep);
   --accent-soft-ink: var(--on-ground);
-  --focus: var(--rib);
+  --focus: var(--tab);
 }
 
-/* On the G-colored pieces, ink and the main action flip to dark. */
+/* On the cards, ink and the main action take their card colors. */
 html[data-theme="swallowtail"] :is(.item, .door, .keep, .landing-steps li, .confirm-body) {
   --ink: var(--on-g);
   --muted: var(--on-g-muted);
-  --accent: var(--ground);
-  --accent-ink: var(--on-ground);
-  --focus: var(--ground);
+  --accent: var(--card-main);
+  --accent-ink: var(--card-main-ink);
+  --focus: var(--card-main);
   --error: #8c1d18;
   --icon-chip-ink: var(--on-g);
   color: var(--ink);
@@ -2433,6 +2462,8 @@ html[data-theme="swallowtail"] :is(.group-title, .settings-block h2, .sidebar h2
   text-transform: none;
 }
 html[data-theme="swallowtail"] .wordmark { font-size: 1.5rem; font-weight: 800; }
+html[data-theme="swallowtail"] :is(h1, .wordmark) { color: var(--main); }
+html[data-theme="swallowtail"] .brand-mark { --g: var(--main); }
 html[data-theme="swallowtail"] .list-heading .chip { display: none; }
 html[data-theme="swallowtail"] :is(.menu-btn, .icon-btn) { background: transparent; }
 
@@ -2493,7 +2524,7 @@ html[data-theme="swallowtail"] :is(.rename, .add-item, .confirm-body) :is(input,
   color-scheme: light;
   border: 0;
   border-bottom: 2px solid var(--on-g);
-  background: var(--g-tint);
+  background: var(--field);
   color: var(--on-g);
 }
 html[data-theme="swallowtail"] .confirm-body :is(input, select) { background: var(--g); }
@@ -2514,7 +2545,7 @@ html[data-theme="swallowtail"] :is(.claim-mark, .landing-preview .claimed-chip) 
   margin: 0.1rem -1.1rem 1.25rem auto;
   padding: 0 var(--h) 0 2.5rem;
   background: none;
-  color: var(--on-g);
+  color: var(--rib-ink);
   font: 800 1.12rem/1 var(--font-display);
 }
 html[data-theme="swallowtail"] :is(.claim-mark, .landing-preview .claimed-chip)::before {
@@ -2563,15 +2594,15 @@ html[data-theme="swallowtail"] .nav-link .icon {
   color: inherit;
   stroke: currentColor;
 }
-html[data-theme="swallowtail"] .nav-link.is-active { background: none; color: var(--rib); }
+html[data-theme="swallowtail"] .nav-link.is-active { background: none; color: var(--tab); }
 html[data-theme="swallowtail"] .nav-link.is-active .icon {
-  background: var(--rib);
-  color: var(--on-g);
+  background: var(--tab);
+  color: var(--tab-ink);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.5rem), 0 100%);
 }
 html[data-theme="swallowtail"] .sidebar { background: var(--deep); }
 html[data-theme="swallowtail"] .side-link:hover { background: var(--ground); }
-html[data-theme="swallowtail"] .side-link.is-active { --icon-chip-ink: var(--on-g); background: var(--g); color: var(--on-g); }
+html[data-theme="swallowtail"] .side-link.is-active { --icon-chip-ink: var(--main-ink); background: var(--main); color: var(--main-ink); }
 
 /* Settings and landing */
 html[data-theme="swallowtail"] .theme-grid { grid-template-columns: 1fr 1fr; }
@@ -2601,8 +2632,8 @@ html[data-theme="swallowtail"] .color-dot::before {
   background: var(--dot-ribbon);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 7px 50%);
 }
-.color-dot-oxblood { --dot-ground: #6d1717; --dot-ribbon: #d9ae58; }
-.color-dot-plum { --dot-ground: #40204c; --dot-ribbon: #f4c44e; }
+.color-dot-cream { --dot-ground: #f7eedb; --dot-ribbon: #d9ae58; }
+.color-dot-sky { --dot-ground: #bfdcf3; --dot-ribbon: #ff7a59; }
 .color-dot-teal { --dot-ground: #0f4450; --dot-ribbon: #f59aa8; }
 html[data-theme="swallowtail"] .step-stamp {
   border: 0;
@@ -2610,7 +2641,7 @@ html[data-theme="swallowtail"] .step-stamp {
   box-shadow: none;
   padding-left: 0.35rem;
   background: var(--rib);
-  color: var(--on-g);
+  color: var(--rib-ink);
   font-family: var(--font-display);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.55rem 50%);
 }

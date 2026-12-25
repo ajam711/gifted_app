@@ -1,4 +1,4 @@
-"""Secret Note (keepsake), the default theme: boot, contrast, secrecy, and tactile removal."""
+"""Secret Note (keepsake), a theme in Settings: boot, contrast, secrecy, and tactile removal."""
 
 import re
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 from django.test import Client, SimpleTestCase, TestCase
 from django.utils import timezone
 
-from gifts.app_icons import DEFAULT_ICON, ICON_SETS, THEME_COOKIE
+from gifts.app_icons import ICON_SETS, THEME_COOKIE
 from gifts.models import Item
 from gifts.tests.harness import PASSWORD, two_people
 
@@ -29,17 +29,12 @@ def _contrast(one: str, two: str) -> float:
     return (light + 0.05) / (dark + 0.05)
 
 
-class SecretNoteDefaultTests(SimpleTestCase):
-    def test_boot_and_script_agree_on_secret_note_default(self) -> None:
+class SecretNoteBootTests(SimpleTestCase):
+    def test_boot_and_script_agree_on_secret_note(self) -> None:
         base = _BASE.read_text()
         js = _JS.read_text()
-        self.assertIn('<html lang="en" data-theme="keepsake"', base)
-        self.assertIn('<meta name="theme-color" content="#F2EFE9">', base)
-        self.assertIn('if (!colors[theme]) theme = "keepsake";', base)
-        self.assertIn('var DEFAULT_THEME = "keepsake";', js)
         self.assertIn('keepsake: "#F2EFE9"', base)
         self.assertIn('keepsake: "#F2EFE9"', js)
-        self.assertEqual(DEFAULT_ICON, "keepsake")
         self.assertEqual(ICON_SETS["keepsake"], "secret-note")
         self.assertNotIn("tactile", ICON_SETS)
 
@@ -93,12 +88,12 @@ class SecretNoteBehaviorTests(TestCase):
         self.shopper = Client()
         self.shopper.login(username="bea", password=PASSWORD)
 
-    def test_removed_tactile_cookie_falls_back_to_secret_note_icon(self) -> None:
-        self.owner.cookies[THEME_COOKIE] = "tactile"
+    def test_saved_secret_note_keeps_its_icon(self) -> None:
+        self.owner.cookies[THEME_COOKIE] = "keepsake"
         body = self.owner.get("/settings/").content.decode()
         self.assertIn("/static/gifts/icons/secret-note/favicon.svg", body)
         self.assertIn(
-            '<button type="button" class="theme-option" data-theme-option="keepsake" aria-pressed="true">Secret Note</button>',
+            '<button type="button" class="theme-option" data-theme-option="keepsake" aria-pressed="false">Secret Note</button>',
             body,
         )
         self.assertNotIn("Playful Tactile", body)
