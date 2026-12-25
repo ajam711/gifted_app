@@ -72,16 +72,16 @@ class IconFollowsThemeTests(TestCase):
                 self.assertTrue(all(f"/icons/{name}/" in icon["src"] for icon in icons))
                 self.assertEqual({icon["purpose"] for icon in icons}, {"any", "maskable"})
 
-    def test_removed_or_unknown_colors_use_the_default(self) -> None:
+    def test_removed_or_unknown_colors_use_cream(self) -> None:
         self.client.cookies[THEME_COOKIE] = "swallowtail"
         for color in ("oxblood", "plum", "beige"):
             with self.subTest(color=color):
                 self.client.cookies[COLOR_COOKIE] = color
                 links = _links(self.client.get("/").content.decode())
-                self.assertIn(ICON_SETS[DEFAULT_ICON], links["icon"])
+                self.assertIn("/ribbon-cream/", links["icon"])
                 manifest = self.client.get("/manifest.webmanifest")
                 for icon in json.loads(manifest.content)["icons"]:
-                    self.assertIn(f"/icons/{ICON_SETS[DEFAULT_ICON]}/", icon["src"])
+                    self.assertIn("/icons/ribbon-cream/", icon["src"])
 
     def test_missing_or_unknown_theme_uses_the_default(self) -> None:
         default = ICON_SETS[DEFAULT_ICON]

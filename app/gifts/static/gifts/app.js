@@ -3,7 +3,7 @@
   var ACCENT_KEY = "gifted-accent";
   var COLOR_KEY = "gifted-color";
   // Used when nothing is stored, or the stored theme no longer exists.
-  var DEFAULT_THEME = "swallowtail";
+  var DEFAULT_THEME = "postmark";
   var THEME_COLORS = {
     swallowtail: "#F7EEDB",
     keepsake: "#F2EFE9",
@@ -20,10 +20,9 @@
     sky: "#BFDCF3",
     teal: "#0F4450",
   };
-  // Web fonts load only for the themes that need them.
+  // Themes whose fonts come from Google. The app serves the others itself.
   var THEME_FONTS = {
     dark: "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Instrument+Sans:wght@400..700&display=swap",
-    postmark: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap",
     forge: "https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap",
     christmas: "https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=Yeseva+One&display=swap",
   };

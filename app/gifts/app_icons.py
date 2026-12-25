@@ -21,8 +21,9 @@ from django.templatetags.static import static
 
 THEME_COOKIE = "gifted-theme"
 COLOR_COOKIE = "gifted-color"
-DEFAULT_COLOR = "cream"
-DEFAULT_ICON = f"swallowtail-{DEFAULT_COLOR}"
+DEFAULT_THEME = "postmark"
+DEFAULT_COLOR = "cream"  # Swallowtail's own default
+DEFAULT_ICON = DEFAULT_THEME
 ICON_SETS = {
     "swallowtail-cream": "ribbon-cream",
     "swallowtail-sky": "ribbon-sky",
@@ -39,9 +40,12 @@ ICON_SETS = {
 def icon_key(request) -> str:
     """The key in ICON_SETS for the theme (and color) in the cookies."""
 
-    theme = request.COOKIES.get(THEME_COOKIE, "swallowtail")
+    theme = request.COOKIES.get(THEME_COOKIE, DEFAULT_THEME)
     if theme == "swallowtail":
-        theme = f"swallowtail-{request.COOKIES.get(COLOR_COOKIE, DEFAULT_COLOR)}"
+        color = request.COOKIES.get(COLOR_COOKIE)
+        theme = f"swallowtail-{color}"
+        if theme not in ICON_SETS:
+            theme = f"swallowtail-{DEFAULT_COLOR}"
     return theme if theme in ICON_SETS else DEFAULT_ICON
 
 

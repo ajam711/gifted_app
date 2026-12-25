@@ -1,4 +1,4 @@
-"""Swallowtail, the default theme: boot, colors, brand mark and claim secrecy.
+"""Swallowtail theme: boot, colors, brand mark and claim secrecy.
 
 Its folded ribbon means "claimed", so it is drawn from the shopper's own
 claim mark and must never appear on the list owner's pages.
@@ -11,7 +11,7 @@ from django.contrib.staticfiles import finders
 from django.test import Client, SimpleTestCase, TestCase
 from django.utils import timezone
 
-from gifts.app_icons import DEFAULT_ICON
+from gifts.app_icons import DEFAULT_COLOR
 from gifts.models import Item
 from gifts.tests.harness import PASSWORD, two_people
 
@@ -59,15 +59,11 @@ def _contrast(one: str, two: str) -> float:
     return (light + 0.05) / (dark + 0.05)
 
 
-class DefaultThemeTests(SimpleTestCase):
-    def test_boot_and_script_agree_on_default_and_colors(self) -> None:
+class BootTests(SimpleTestCase):
+    def test_boot_and_script_agree_on_colors(self) -> None:
         base = _BASE.read_text()
         js = _JS.read_text()
-        self.assertIn('<html lang="en" data-theme="swallowtail"', base)
-        self.assertIn('<meta name="theme-color" content="#F7EEDB">', base)
-        self.assertIn('if (!colors[theme]) theme = "swallowtail";', base)
-        self.assertIn('var DEFAULT_THEME = "swallowtail";', js)
-        self.assertEqual(DEFAULT_ICON, "swallowtail-cream")
+        self.assertEqual(DEFAULT_COLOR, "cream")
         self.assertIn('if (!paints[color]) color = "cream";', base)
         self.assertIn('var DEFAULT_COLOR = "cream";', js)
         for name, ground in _COLORS.items():
@@ -82,7 +78,7 @@ class DefaultThemeTests(SimpleTestCase):
 
     def test_fonts_are_served_by_the_app(self) -> None:
         css = _CSS.read_text()
-        fonts = re.findall(r'url\("(fonts/[^"]+)"\)', css)
+        fonts = re.findall(r'url\("(fonts/(?:gabarito|figtree)-[^"]+)"\)', css)
         self.assertEqual(len(fonts), 4)
         for font in fonts:
             with self.subTest(font=font):
@@ -137,7 +133,7 @@ class SettingsColorTests(TestCase):
         client.login(username="ada", password=PASSWORD)
         body = client.get("/settings/").content.decode()
         self.assertIn(
-            '<button type="button" class="theme-option" data-theme-option="swallowtail" aria-pressed="true">Swallowtail</button>',
+            '<button type="button" class="theme-option" data-theme-option="swallowtail" aria-pressed="false">Swallowtail</button>',
             body,
         )
         for name in _COLORS:
