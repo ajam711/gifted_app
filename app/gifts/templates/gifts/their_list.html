@@ -109,7 +109,7 @@
       </details>
     {% endif %}
   {% else %}
-    <p class="empty">Nothing here yet.</p>
+    <p class="empty"><span data-hide-in="christmas">Nothing here yet.</span><span data-show-in="christmas">Nothing under the tree yet.</span></p>
   {% endif %}
   {% include "gifts/_important_dates.html" %}
   {% if not partner.user_id %}

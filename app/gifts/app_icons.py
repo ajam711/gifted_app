@@ -31,6 +31,7 @@ ICON_SETS = {
     "retro": "pixel-gift",
     "postmark": "airmail",
     "forge": "sealed",
+    "christmas": "wreath",
 }
 
 

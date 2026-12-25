@@ -1621,15 +1621,17 @@ html[data-theme="dark"] .confirm[open] > .button-soft { opacity: 1; color: var(-
 /* ------------------------------------------------------------------
    Theme-specific wording. An element with data-show-in only shows in
    the listed themes; one with data-hide-in hides in them. Used for the
-   Postmark and Forge & Seal claim language, and for per-theme marks.
+   Postmark, Forge & Seal and Christmas claim language, and for per-theme marks.
    ------------------------------------------------------------------ */
 [data-show-in] { display: none; }
 html[data-theme="swallowtail"] [data-show-in~="swallowtail"],
 html[data-theme="postmark"] [data-show-in~="postmark"],
-html[data-theme="forge"] [data-show-in~="forge"] { display: inline; }
+html[data-theme="forge"] [data-show-in~="forge"],
+html[data-theme="christmas"] [data-show-in~="christmas"] { display: inline; }
 html[data-theme="swallowtail"] [data-hide-in~="swallowtail"],
 html[data-theme="postmark"] [data-hide-in~="postmark"],
-html[data-theme="forge"] [data-hide-in~="forge"] { display: none; }
+html[data-theme="forge"] [data-hide-in~="forge"],
+html[data-theme="christmas"] [data-hide-in~="christmas"] { display: none; }
 
 /* The shopper's own claim mark. Only rendered on the shopper's view of
    their own claims (never in the owner's list); hidden unless a theme
@@ -2376,4 +2378,308 @@ html[data-theme="swallowtail"] .step-stamp {
   color: var(--on-g);
   font-family: var(--font-display);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.55rem 50%);
+}
+
+/* ------------------------------------------------------------------
+   Christmas: a fir-green evening with the lights on. Every gift is a tag
+   on baker's twine, and the ones you claim are wrapped: patterned paper,
+   a satin ribbon and a bow. Paper, ribbon and bow only ever mean claimed,
+   so they never show on the list owner's pages. The accent setting picks
+   the wrapping paper and the buttons on the tags. Artwork is our own, in
+   christmas/.
+   ------------------------------------------------------------------ */
+html[data-theme="christmas"] {
+  --mark: url("icons/wreath/mark.svg");
+  color-scheme: dark;
+  --pine: #143a2e;
+  --pine-deep: #0d2a21;
+  --snow: #fbf4e4;
+  --snow-shade: #ece0c6;
+  --on-snow: #1d2f27;
+  --on-snow-muted: #56604f;
+  --gold: #e6bb66;
+  --wrap: #a81f2d;
+  --wrap-soft: #f3dcd3;
+  --canvas: var(--pine);
+  --surface: var(--snow);
+  --surface-soft: var(--snow-shade);
+  --line: #3b6354;
+  --ink: #f9f1df;
+  --muted: #bfd0bf;
+  --accent: var(--gold);
+  --accent-ink: #2a1d05;
+  --accent-soft: #21503f;
+  --accent-soft-ink: var(--ink);
+  --success-soft: var(--snow);
+  --success-ink: #1c5039;
+  --focus: var(--gold);
+  --flash: var(--gold);
+  --error: #ffc7b8;
+  --error-tint: #4a1519;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 10px 22px -12px rgb(0 0 0 / 0.55);
+  --radius-card: 8px;
+  --radius-btn: 8px;
+  --radius-chip: 8px;
+  --border-width: 1px;
+  --font: "Cabin", "Avenir Next", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Yeseva One", Georgia, serif;
+  --font-stamp: var(--font-display);
+  --icon-stroke: 1.8;
+  --icon-ink: var(--ink);
+  --icon-chip-bg: transparent;
+  --icon-chip-ink: var(--gold);
+  --icon-chip-radius: 999px;
+  --icon-chip-border: transparent;
+  --icon-chip-border-width: 0px;
+  --swatch-coral: #a81f2d;
+  --swatch-terracotta: #8f4a1d;
+  --swatch-forest: #1f6044;
+  --swatch-indigo: #34407f;
+  --swatch-slate: #3f4f5c;
+  --card-border: 0;
+  --toast-border: var(--card-border);
+  --confirm-bg: #fffaf0;
+  --note-bg: var(--snow-shade);
+  --note-ink: var(--on-snow);
+  --sidebar-edge: 0;
+  --icon-btn-shadow: none;
+  --button-weight: 700;
+  --button-soft-bg: transparent;
+  --option-pressed-border: var(--gold);
+  --option-pressed-bg: var(--snow);
+  --option-pressed-ink: var(--on-snow);
+  --option-pressed-shadow: none;
+  --badge-bg: var(--wrap-soft);
+  --badge-ink: var(--wrap);
+  --badge-success-bg: #dbe6cf;
+  --badge-success-ink: #1c5039;
+  --bar-bg: var(--pine-deep);
+  --bar-border: 0;
+  --bar-blur: none;
+}
+
+html[data-theme="christmas"][data-accent="terracotta"] { --wrap: #8f4a1d; --wrap-soft: #f3dfca; }
+html[data-theme="christmas"][data-accent="forest"] { --wrap: #1f6044; --wrap-soft: #dbe6cf; }
+html[data-theme="christmas"][data-accent="indigo"] { --wrap: #34407f; --wrap-soft: #e0e0ea; }
+html[data-theme="christmas"][data-accent="slate"] { --wrap: #3f4f5c; --wrap-soft: #dfe2e0; }
+
+/* On the snow-colored pieces the ink turns dark and the main button
+   takes the wrapping paper's color. */
+html[data-theme="christmas"] :is(.item, .door, .keep, .landing-steps li, .confirm-body) {
+  --ink: var(--on-snow);
+  --muted: var(--on-snow-muted);
+  --line: #cdbf9f;
+  --accent: var(--wrap);
+  --accent-ink: #fffaf0;
+  --accent-soft: var(--snow-shade);
+  --accent-soft-ink: var(--on-snow);
+  --focus: var(--on-snow);
+  --error: #8c1d18;
+  --canvas: #fffaf0;
+  --icon-chip-bg: var(--wrap-soft);
+  --icon-chip-ink: var(--wrap);
+  --button-soft-ink: var(--on-snow);
+  color: var(--ink);
+}
+
+/* Type */
+html[data-theme="christmas"] :is(h1, h2, h3, .wordmark, .door-name, .sidebar-head strong) {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+html[data-theme="christmas"] h1 { font-size: 2.3rem; line-height: 1.05; }
+html[data-theme="christmas"] h3 { font-size: 1.25rem; line-height: 1.2; }
+html[data-theme="christmas"] .door-name { font-size: 1.4rem; line-height: 1.15; }
+html[data-theme="christmas"] :is(.wordmark, .sidebar-head strong) { font-size: 1.5rem; }
+html[data-theme="christmas"] .brand-mark { width: 2.3rem; height: 2.3rem; }
+html[data-theme="christmas"] :is(.group-title, .settings-block h2, .sidebar h2) {
+  font-size: 1.15rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+html[data-theme="christmas"] .list-heading .chip { display: none; }
+html[data-theme="christmas"] .chip { flex: none; }
+
+/* String lights under the top bar. They scroll away with the page. Each
+   picture holds every other bulb, so half the string can glow softly. */
+html[data-theme="christmas"] .topbar { background: var(--pine-deep); border-bottom: 0; }
+html[data-theme="christmas"] main { padding-top: 3rem; }
+html[data-theme="christmas"]::after,
+html[data-theme="christmas"] body::after {
+  content: "";
+  position: absolute;
+  top: calc(1.4rem + 44px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  height: 46px;
+  background: url("christmas/lights-a.svg") 50% 0 repeat-x;
+  pointer-events: none;
+}
+html[data-theme="christmas"]::after { background-image: url("christmas/lights-b.svg"); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="christmas"]::after { animation: christmas-glow 3.2s ease-in-out infinite alternate; }
+}
+@keyframes christmas-glow {
+  from { opacity: 1; }
+  to { opacity: 0.5; }
+}
+
+/* Firs on the horizon, behind the page. */
+html[data-theme="christmas"] body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 250px;
+  background: linear-gradient(var(--pine-deep), var(--pine-deep)) 0 100% / 100% 62px no-repeat, url("christmas/firs.svg") 50% 0 repeat-x;
+  pointer-events: none;
+}
+
+/* Buttons, folds and fields */
+html[data-theme="christmas"] :is(.menu-btn, .icon-btn) { background: transparent; border-color: transparent; }
+html[data-theme="christmas"] .fold { background: #1b4a3a; }
+html[data-theme="christmas"] .fold > summary { min-height: 54px; }
+html[data-theme="christmas"] .item a { color: var(--on-snow); font-weight: 600; text-underline-offset: 0.2em; }
+html[data-theme="christmas"] :is(.rename, .add-item, .confirm-body) :is(input, select, textarea) {
+  color-scheme: light;
+  border-color: #cdbf9f;
+  background: #fffaf0;
+  color: var(--on-snow);
+}
+html[data-theme="christmas"] .confirm-body { border: 1px solid #e0d3b5; }
+html[data-theme="christmas"] ::placeholder { color: #6a7162; opacity: 1; }
+
+/* A gift tag: two corners cut, a brass eyelet and baker's twine. The shape
+   sits on ::before so focus outlines are never clipped. */
+html[data-theme="christmas"] .item {
+  --cut: 1.1rem;
+  position: relative;
+  isolation: isolate;
+  padding: 1.05rem 1.15rem 1.15rem;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.22));
+}
+html[data-theme="christmas"] .item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-card) 0 0 var(--radius-card);
+  background: url("christmas/twine.svg") 100% 0.75rem / 56px 44px no-repeat, var(--snow);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+html[data-theme="christmas"] .item > h3 { padding-right: 3.1rem; }
+
+/* Doors and the other panels are plain gift boxes with a lid. */
+html[data-theme="christmas"] :is(.door, .keep, .landing-steps li) { position: relative; padding-top: 1.7rem; }
+html[data-theme="christmas"] :is(.door, .keep, .landing-steps li)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -5px;
+  right: -5px;
+  height: 0.85rem;
+  border-radius: 5px;
+  background: #fffaf0;
+  box-shadow: 0 2px 0 #d9caa6, 0 5px 6px -2px rgb(60 40 10 / 0.22);
+}
+
+/* The claim: the tag sits on a wrapped present. Shopper's view of their
+   own claims only. */
+html[data-theme="christmas"] .item[data-claim="yours"] {
+  --ribbon: 1.7rem;
+  margin-top: 1rem;
+  padding: 0.95rem 1.05rem 1.05rem;
+  border: 13px solid transparent;
+  border-top-width: 4rem;
+  border-radius: 6px;
+  background:
+    linear-gradient(rgb(0 0 0 / 0.16), transparent 7px) padding-box,
+    linear-gradient(var(--snow), var(--snow)) padding-box,
+    linear-gradient(90deg, #b98634, #f0cf8a 22%, #dcae55 55%, #b98634) calc(100% - 2.6rem) 0 / var(--ribbon) 100% no-repeat border-box,
+    url("christmas/paper.svg") 0 0 / 64px border-box,
+    var(--wrap) border-box;
+}
+html[data-theme="christmas"] .item[data-claim="yours"]::before { content: none; }
+html[data-theme="christmas"] .item[data-claim="yours"] > h3 { padding-right: 0; }
+html[data-theme="christmas"] .claim-mark {
+  position: absolute;
+  top: -4.9rem;
+  right: calc(2.6rem + var(--ribbon) / 2 - 13px - 3.75rem);
+  display: block;
+  width: 7.5rem;
+  height: 5rem;
+  background: url("christmas/bow.svg") center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.3));
+  pointer-events: none;
+}
+html[data-theme="christmas"] .claim-mark > * { display: none; }
+html[data-theme="christmas"] .item[data-claim="yours"] > .claimed-chip {
+  position: absolute;
+  top: -2.9rem;
+  left: 0.2rem;
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 4px;
+  background: var(--snow);
+  color: var(--wrap);
+  font-size: 0.92rem;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+}
+
+/* Navigation: a bauble hangs from the bar over the tab you're on. */
+html[data-theme="christmas"] .bottom-nav { padding-top: 0; box-shadow: 0 -1px 0 #21503f; }
+html[data-theme="christmas"] .nav-link {
+  position: relative;
+  justify-content: flex-start;
+  gap: 0.1rem;
+  min-height: 62px;
+  padding-top: 0.55rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+}
+html[data-theme="christmas"] .nav-link .icon { padding: 0.42rem; color: inherit; stroke: currentColor; }
+html[data-theme="christmas"] .nav-link.is-active { background: none; color: var(--gold); }
+html[data-theme="christmas"] .nav-link.is-active .icon {
+  background: radial-gradient(circle at 32% 26%, #f6d9a0, var(--gold) 45%, #c48f3c);
+  color: #2a1d05;
+}
+html[data-theme="christmas"] .nav-link.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 0.62rem;
+  background: linear-gradient(#c48f3c, #c48f3c) 50% 0 / 1px 100% no-repeat, linear-gradient(#c48f3c, #c48f3c) 0 100% / 100% 4px no-repeat;
+}
+html[data-theme="christmas"] .sidebar { background: var(--pine-deep); }
+html[data-theme="christmas"] .side-link.is-active { background: #21503f; color: var(--ink); }
+html[data-theme="christmas"] .soon { border: 0; background: #21503f; }
+
+/* Settings */
+html[data-theme="christmas"] .theme-grid { grid-template-columns: 1fr 1fr; }
+html[data-theme="christmas"] :is(.theme-option, .swatch) { min-height: 48px; padding-inline: 0.9rem; background: #1b4a3a; }
+html[data-theme="christmas"] :is(.theme-option, .swatch)[aria-pressed="true"] { background: var(--option-pressed-bg); font-weight: 700; }
+html[data-theme="christmas"] .swatch-dot { width: 22px; height: 22px; border: 2px solid var(--snow-shade); border-radius: 5px; }
+
+/* An empty list is a tree with nothing under it yet. */
+html[data-theme="christmas"] .empty > [data-show-in~="christmas"] {
+  display: block;
+  padding: 1.2rem 0 1.6rem;
+  color: var(--ink);
+  font: 1.2rem/1.3 var(--font-display);
+  text-align: center;
+}
+html[data-theme="christmas"] .empty > [data-show-in~="christmas"]::before {
+  content: "";
+  display: block;
+  height: 8.5rem;
+  margin-bottom: 0.9rem;
+  background: url("christmas/tree.svg") center / contain no-repeat;
 }
