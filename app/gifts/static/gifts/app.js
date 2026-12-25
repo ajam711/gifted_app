@@ -3,10 +3,10 @@
   var ACCENT_KEY = "gifted-accent";
   var COLOR_KEY = "gifted-color";
   // Used when nothing is stored, or the stored theme no longer exists.
-  var DEFAULT_THEME = "keepsake";
+  var DEFAULT_THEME = "swallowtail";
   var THEME_COLORS = {
+    swallowtail: "#F7EEDB",
     keepsake: "#F2EFE9",
-    swallowtail: "#6D1717",
     dark: "#0B0C10",
     retro: "#F4ECD8",
     postmark: "#F4ECD8",
@@ -14,10 +14,10 @@
     christmas: "#0D2A21",
   };
   // Swallowtail's own color choice. The other themes use the accent instead.
-  var DEFAULT_COLOR = "oxblood";
+  var DEFAULT_COLOR = "cream";
   var SWALLOWTAIL_COLORS = {
-    oxblood: "#6D1717",
-    plum: "#40204C",
+    cream: "#F7EEDB",
+    sky: "#BFDCF3",
     teal: "#0F4450",
   };
   // Web fonts load only for the themes that need them.

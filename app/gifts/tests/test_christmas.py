@@ -126,7 +126,7 @@ class ChristmasPageTests(TestCase):
             '<button type="button" class="theme-option" data-theme-option="christmas" aria-pressed="false">Christmas</button>',
             body,
         )
-        self.assertIn('data-theme="keepsake"', body)
+        self.assertIn('data-theme="swallowtail"', body)
 
     def test_shopper_wraps_and_unwraps(self) -> None:
         body = self.shopper.get("/their-list/").content.decode()

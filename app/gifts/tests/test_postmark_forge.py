@@ -70,7 +70,7 @@ class ThemePickerTests(TestCase):
         for path in ("/", "/login/"):
             with self.subTest(path=path):
                 body = logged_out.get(path).content.decode()
-                self.assertIn('data-theme="keepsake"', body)
+                self.assertIn('data-theme="swallowtail"', body)
                 self.assertNotIn(_FORGE_FONTS, body)
                 self.assertNotIn(_POSTMARK_FONTS, body)
 

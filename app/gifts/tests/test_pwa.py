@@ -20,8 +20,8 @@ class PWAEndpointTests(TestCase):
         self.assertEqual(payload["short_name"], "Gifted")
         self.assertEqual(payload["display"], "standalone")
         self.assertEqual(payload["start_url"], "/")
-        self.assertEqual(payload["theme_color"], "#1D4338")
-        self.assertEqual(payload["background_color"], "#F2EFE9")
+        self.assertEqual(payload["theme_color"], "#6D1717")
+        self.assertEqual(payload["background_color"], "#F7EEDB")
         sizes = {icon["sizes"] for icon in payload["icons"]}
         self.assertIn("192x192", sizes)
         self.assertIn("512x512", sizes)
@@ -32,7 +32,7 @@ class PWAEndpointTests(TestCase):
         self.assertIn("javascript", response["Content-Type"])
         self.assertEqual(response["Service-Worker-Allowed"], "/")
         body = response.content.decode()
-        self.assertIn("gifted-shell-v19", body)
+        self.assertIn("gifted-shell-v20", body)
         self.assertIn("isHTML", body)
         self.assertIn("event.respondWith(fetch(request))", body)
 

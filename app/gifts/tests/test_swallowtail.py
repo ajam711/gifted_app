@@ -11,6 +11,7 @@ from django.contrib.staticfiles import finders
 from django.test import Client, SimpleTestCase, TestCase
 from django.utils import timezone
 
+from gifts.app_icons import DEFAULT_ICON
 from gifts.models import Item
 from gifts.tests.harness import PASSWORD, two_people
 
@@ -19,7 +20,7 @@ _CSS = _GIFTS / "static" / "gifts" / "app.css"
 _JS = _GIFTS / "static" / "gifts" / "app.js"
 _BASE = _GIFTS / "templates" / "gifts" / "base.html"
 _THEME = 'html[data-theme="swallowtail"]'
-_COLORS = {"oxblood": "#6D1717", "plum": "#40204C", "teal": "#0F4450"}
+_COLORS = {"cream": "#F7EEDB", "sky": "#BFDCF3", "teal": "#0F4450"}
 _PAINTS = (
     "ground",
     "deep",
@@ -32,6 +33,9 @@ _PAINTS = (
     "on-g-muted",
     "rib",
     "rib-fold",
+    "rib-ink",
+    "main",
+    "main-ink",
 )
 
 
@@ -55,14 +59,17 @@ def _contrast(one: str, two: str) -> float:
     return (light + 0.05) / (dark + 0.05)
 
 
-class SwallowtailBootTests(SimpleTestCase):
-    def test_boot_and_script_agree_on_swallowtail_colors(self) -> None:
+class DefaultThemeTests(SimpleTestCase):
+    def test_boot_and_script_agree_on_default_and_colors(self) -> None:
         base = _BASE.read_text()
         js = _JS.read_text()
-        self.assertIn('swallowtail: "#6D1717"', base)
-        self.assertIn('swallowtail: "#6D1717"', js)
-        self.assertIn('if (!paints[color]) color = "oxblood";', base)
-        self.assertIn('var DEFAULT_COLOR = "oxblood";', js)
+        self.assertIn('<html lang="en" data-theme="swallowtail"', base)
+        self.assertIn('<meta name="theme-color" content="#F7EEDB">', base)
+        self.assertIn('if (!colors[theme]) theme = "swallowtail";', base)
+        self.assertIn('var DEFAULT_THEME = "swallowtail";', js)
+        self.assertEqual(DEFAULT_ICON, "swallowtail-cream")
+        self.assertIn('if (!paints[color]) color = "cream";', base)
+        self.assertIn('var DEFAULT_COLOR = "cream";', js)
         for name, ground in _COLORS.items():
             with self.subTest(color=name):
                 self.assertIn(f'{name}: "{ground}"', base)
@@ -70,7 +77,8 @@ class SwallowtailBootTests(SimpleTestCase):
 
     def test_stored_themes_still_win_over_the_default(self) -> None:
         for source in (_BASE.read_text(), _JS.read_text()):
-            self.assertIn('swallowtail: "#6D1717"', source)
+            self.assertIn('swallowtail: "#F7EEDB"', source)
+            self.assertIn('keepsake: "#F2EFE9"', source)
 
     def test_fonts_are_served_by_the_app(self) -> None:
         css = _CSS.read_text()
@@ -85,7 +93,7 @@ class ColorTests(SimpleTestCase):
     def test_every_color_sets_every_paint_with_readable_text(self) -> None:
         css = _CSS.read_text()
         for name, ground in _COLORS.items():
-            selector = _THEME if name == "oxblood" else f'{_THEME}[data-color="{name}"]'
+            selector = _THEME if name == "cream" else f'{_THEME}[data-color="{name}"]'
             paints = _palette(css, selector)
             with self.subTest(color=name):
                 self.assertEqual(set(paints), set(_PAINTS))
@@ -98,11 +106,26 @@ class ColorTests(SimpleTestCase):
                 ("on-g-muted", "g"),
                 ("on-g-muted", "g-tint"),
                 ("on-g", "g-shade"),
-                ("on-g", "rib"),
-                ("rib", "deep"),
+                ("on-ground", "deep"),
+                ("rib-ink", "rib"),
+                ("main", "ground"),
+                ("main-ink", "main"),
             ):
                 with self.subTest(color=name, ink=ink, paper=paper):
                     self.assertGreaterEqual(_contrast(paints[ink], paints[paper]), 4.5)
+
+
+    def test_active_tab_and_card_action_are_readable(self) -> None:
+        # Light colors use the main action for both. Deep teal swaps them.
+        teal = _palette(_CSS.read_text(), f'{_THEME}[data-color="teal"]')
+        self.assertGreaterEqual(_contrast(teal["rib"], teal["deep"]), 4.5)
+        self.assertGreaterEqual(_contrast(teal["on-g"], teal["rib"]), 4.5)
+        for name in ("cream", "sky"):
+            selector = _THEME if name == "cream" else f'{_THEME}[data-color="{name}"]'
+            paints = _palette(_CSS.read_text(), selector)
+            with self.subTest(color=name):
+                self.assertGreaterEqual(_contrast(paints["main"], paints["deep"]), 4.5)
+                self.assertGreaterEqual(_contrast(paints["main"], paints["g"]), 4.5)
 
 
 class SettingsColorTests(TestCase):
@@ -114,11 +137,13 @@ class SettingsColorTests(TestCase):
         client.login(username="ada", password=PASSWORD)
         body = client.get("/settings/").content.decode()
         self.assertIn(
-            '<button type="button" class="theme-option" data-theme-option="swallowtail" aria-pressed="false">Swallowtail</button>',
+            '<button type="button" class="theme-option" data-theme-option="swallowtail" aria-pressed="true">Swallowtail</button>',
             body,
         )
         for name in _COLORS:
             self.assertIn(f'data-color-option="{name}"', body)
+        for gone in ("oxblood", "plum"):
+            self.assertNotIn(gone, body.lower())
         self.assertIn(
             'data-show-in="swallowtail" aria-labelledby="color-heading"', body
         )

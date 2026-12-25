@@ -81,7 +81,7 @@ class LoggedOutChromeTests(TestCase):
         self.assertNotIn("gifted-theme", body)
         self.assertNotIn("gifted-accent", body)
         self.assertNotIn("data-signed-in", body)
-        self.assertIn('data-theme="keepsake"', body)
+        self.assertIn('data-theme="swallowtail"', body)
 
     def test_login_hides_drawer_menu_and_theme_boot(self) -> None:
         response = Client().get("/login/")
@@ -95,7 +95,7 @@ class LoggedOutChromeTests(TestCase):
         self.assertNotIn("gifted-theme", body)
         self.assertNotIn("gifted-accent", body)
         self.assertNotIn("data-signed-in", body)
-        self.assertIn('data-theme="keepsake"', body)
+        self.assertIn('data-theme="swallowtail"', body)
 
 
 class SignedInShellTests(TestCase):
@@ -119,7 +119,7 @@ class SignedInShellTests(TestCase):
         self.assertNotContains(response, "data-accent-option")
         self.assertContains(response, "gifted-theme")
         self.assertContains(response, "data-signed-in")
-        self.assertContains(response, 'data-theme="keepsake"')
+        self.assertContains(response, 'data-theme="swallowtail"')
 
 
 class ThemeAwareIconCssTests(TestCase):
@@ -187,7 +187,7 @@ class ThemeLineupTests(TestCase):
     def test_legacy_theme_values_fall_back_to_default(self) -> None:
         base = _BASE.read_text()
         js = _JS.read_text()
-        self.assertIn('if (!colors[theme]) theme = "keepsake";', base)
+        self.assertIn('if (!colors[theme]) theme = "swallowtail";', base)
         self.assertIn("function normalizeTheme(theme)", js)
         self.assertIn("THEME_COLORS[theme] ? theme : DEFAULT_THEME", js)
         self.assertIn("gifted-theme", base)
@@ -212,7 +212,7 @@ class ThemeLineupTests(TestCase):
             with self.subTest(path=path):
                 response = logged_out.get(path)
                 body = response.content.decode()
-                self.assertIn('data-theme="keepsake"', body)
+                self.assertIn('data-theme="swallowtail"', body)
                 self.assertNotIn("gifted-theme", body)
                 self.assertNotIn("data-theme-option", body)
                 self.assertNotIn('retro: "#F4ECD8"', body)
@@ -285,7 +285,7 @@ class RetroThemeTests(TestCase):
         base = _BASE.read_text()
         js = _JS.read_text()
         self.assertIn('retro: "#F4ECD8"', base)
-        self.assertIn('if (!colors[theme]) theme = "keepsake";', base)
+        self.assertIn('if (!colors[theme]) theme = "swallowtail";', base)
         self.assertIn('retro: "#F4ECD8"', js)
         self.assertIn("function normalizeTheme(theme)", js)
         self.assertIn("THEME_COLORS[theme] ? theme : DEFAULT_THEME", js)
