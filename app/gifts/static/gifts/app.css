@@ -914,7 +914,7 @@ summary:focus-visible {
 .fold + .dates { margin-top: 1.35rem; }
 
 .add-item .field { margin: 0 0 0.9rem; }
-.add-item label { display: block; margin-bottom: 0.3rem; }
+.add-item :is(label, .field-label) { display: block; margin-bottom: 0.3rem; }
 .add-item input,
 .add-item textarea,
 .add-item select {
@@ -923,9 +923,10 @@ summary:focus-visible {
 }
 
 .autofill-button { margin-top: 0.5rem; }
-.photo-field { display: flex; align-items: center; gap: 0.85rem; }
+.photo-row { display: flex; align-items: center; gap: 0.85rem; }
+.photo-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .autofill-button[hidden],
-.photo-field[hidden] { display: none; }
+.photo-field [hidden] { display: none; }
 .photo-field img {
   width: 96px;
   height: 96px;
@@ -2618,6 +2619,8 @@ html[data-theme="christmas"] :is(.item, .door, .keep, .confirm-body) {
   --button-soft-ink: var(--on-snow);
   color: var(--ink);
 }
+/* A quiet button is snow-colored wherever it sits, on the trees too. */
+html[data-theme="christmas"] .button-quiet { color: var(--on-snow); }
 
 /* Type */
 html[data-theme="christmas"] :is(h1, h2, h3, .wordmark, .door-name, .sidebar-head strong) {

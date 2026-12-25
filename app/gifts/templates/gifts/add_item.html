@@ -19,9 +19,17 @@
       <button type="button" class="button button-quiet autofill-button" data-autofill-button hidden>Fill in from link</button>
       {{ form.url.errors }}
     </div>
-    <div class="field photo-field" data-photo data-saved="{{ photo_url }}" hidden>
-      <img alt="Photo of the gift" width="96" height="96" data-photo-preview>
-      <button type="button" class="button button-quiet" data-photo-remove>Remove photo</button>
+    <div class="field photo-field" role="group" aria-labelledby="photo-label" data-photo data-saved="{{ photo_url }}" hidden>
+      <span class="field-label" id="photo-label">Photo <span class="optional">optional</span></span>
+      <div class="photo-row">
+        <img alt="Photo of the gift" width="96" height="96" data-photo-preview hidden>
+        <div class="photo-buttons">
+          <button type="button" class="button button-quiet" data-photo-choose>Add photo</button>
+          <button type="button" class="button button-quiet" data-photo-remove hidden>Remove photo</button>
+        </div>
+      </div>
+      <input type="file" accept="image/*" aria-label="Choose a photo" data-photo-file hidden>
+      <span class="help" role="status" data-photo-status></span>
       {{ form.photo_data }}
       {{ form.remove_photo }}
     </div>
@@ -52,5 +60,6 @@
       <a class="text-link" href="{{ cancel_url }}">Cancel</a>
     </p>
   </form>
+  <script src="{% static 'gifts/photo.js' %}" defer></script>
   <script src="{% static 'gifts/autofill.js' %}" defer></script>
 {% endblock %}
