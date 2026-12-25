@@ -71,6 +71,12 @@ class ChristmasStyleTests(SimpleTestCase):
                 self.assertGreaterEqual(_contrast(paint["wrap"], base["snow"]), 4.5)
                 self.assertGreaterEqual(_contrast(paint["wrap"], paint["wrap-soft"]), 4.5)
 
+    def test_quiet_buttons_keep_dark_words_outside_the_cards(self) -> None:
+        # They are snow-colored, and the ink outside a card is cream.
+        self.assertIn(
+            f"{_THEME} .button-quiet {{ color: var(--on-snow); }}", _CSS.read_text()
+        )
+
     def test_artwork_is_served_by_the_app(self) -> None:
         art = set(re.findall(r'url\("(christmas/[^"]+)"\)', _CSS.read_text()))
         self.assertEqual(len(art), 7)

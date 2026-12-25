@@ -114,7 +114,7 @@ class AddItemForm(forms.Form):
         label="Tag",
         widget=forms.TextInput(attrs={"placeholder": "Birthday"}),
     )
-    # Both are set by autofill.js. The picture was already shrunk in the browser.
+    # Both are set by photo.js. The picture was already shrunk in the browser.
     photo_data = forms.CharField(required=False, widget=forms.HiddenInput())
     remove_photo = forms.BooleanField(required=False, widget=forms.HiddenInput())
     giver_note = forms.CharField(

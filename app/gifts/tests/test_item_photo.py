@@ -2,6 +2,7 @@
 
 import base64
 import json
+import re
 from unittest import mock
 
 from django.contrib.auth.models import User
@@ -160,6 +161,27 @@ class ItemPhotoTests(TestCase):
         self.assertContains(response, "Name is required")
         self.assertContains(response, JPEG_FORM_VALUE)
 
+    def test_a_gift_with_no_link_can_have_a_photo(self) -> None:
+        item = self.add(url="")
+        self.assertIsNone(item.url)
+        self.assertContains(self.bea_client.get(reverse("their_list")), self.photo(item))
+
+    def test_a_photo_picked_after_removing_the_old_one_is_kept(self) -> None:
+        item = self.add()
+        picked = jpeg_sized(80, 60)
+        self.ada_client.post(
+            reverse("edit_my_item", args=[item.id]),
+            {"name": "Kettle", "remove_photo": "1", "photo_data": form_value(picked)},
+        )
+        self.assertEqual(bytes(ItemPhoto.objects.get().data), picked)
+
+    def test_the_picture_file_itself_is_never_sent(self) -> None:
+        # photo.js shrinks it first. A file box with a name would send its name.
+        page = self.ada_client.get(reverse("add_my_item")).content.decode()
+        chooser = re.search(r'<input type="file"[^>]*>', page).group()
+        self.assertIn('accept="image/*"', chooser)
+        self.assertNotIn("name=", chooser)
+
     def test_the_photo_goes_with_its_gift(self) -> None:
         self.add().delete()
         self.assertEqual(ItemPhoto.objects.count(), 0)
@@ -257,4 +279,7 @@ class LookUpTests(TestCase):
             with self.subTest(page=page):
                 response = self.client.get(page)
                 self.assertContains(response, f'data-look-up="{reverse("look_up_link")}"')
-                self.assertContains(response, "gifts/autofill.js")
+                self.assertContains(response, "data-photo-choose")
+                # autofill.js uses what photo.js sets up.
+                page = response.content.decode()
+                self.assertLess(page.index("gifts/photo.js"), page.index("gifts/autofill.js"))
