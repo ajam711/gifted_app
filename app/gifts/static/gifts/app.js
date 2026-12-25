@@ -3,10 +3,10 @@
   var ACCENT_KEY = "gifted-accent";
   var COLOR_KEY = "gifted-color";
   // Used when nothing is stored, or the stored theme no longer exists.
-  var DEFAULT_THEME = "swallowtail";
+  var DEFAULT_THEME = "keepsake";
   var THEME_COLORS = {
+    keepsake: "#F2EFE9",
     swallowtail: "#6D1717",
-    tactile: "#FFF8EC",
     dark: "#0B0C10",
     retro: "#F4ECD8",
     postmark: "#F4ECD8",

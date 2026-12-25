@@ -39,8 +39,10 @@ class SettingsPageTests(TestCase):
         self.assertContains(response, "Settings")
         self.assertContains(response, "Theme")
         self.assertContains(response, "Accent")
-        self.assertContains(response, "Playful Tactile")
-        self.assertContains(response, 'data-theme-option="tactile"')
+        self.assertContains(response, "Secret Note")
+        self.assertContains(response, 'data-theme-option="keepsake"')
+        self.assertNotContains(response, "Playful Tactile")
+        self.assertNotContains(response, 'data-theme-option="tactile"')
         self.assertContains(response, 'data-theme-option="dark"')
         self.assertContains(
             response,
@@ -79,7 +81,7 @@ class LoggedOutChromeTests(TestCase):
         self.assertNotIn("gifted-theme", body)
         self.assertNotIn("gifted-accent", body)
         self.assertNotIn("data-signed-in", body)
-        self.assertIn('data-theme="swallowtail"', body)
+        self.assertIn('data-theme="keepsake"', body)
 
     def test_login_hides_drawer_menu_and_theme_boot(self) -> None:
         response = Client().get("/login/")
@@ -93,7 +95,7 @@ class LoggedOutChromeTests(TestCase):
         self.assertNotIn("gifted-theme", body)
         self.assertNotIn("gifted-accent", body)
         self.assertNotIn("data-signed-in", body)
-        self.assertIn('data-theme="swallowtail"', body)
+        self.assertIn('data-theme="keepsake"', body)
 
 
 class SignedInShellTests(TestCase):
@@ -117,7 +119,7 @@ class SignedInShellTests(TestCase):
         self.assertNotContains(response, "data-accent-option")
         self.assertContains(response, "gifted-theme")
         self.assertContains(response, "data-signed-in")
-        self.assertContains(response, 'data-theme="swallowtail"')
+        self.assertContains(response, 'data-theme="keepsake"')
 
 
 class ThemeAwareIconCssTests(TestCase):
@@ -128,25 +130,22 @@ class ThemeAwareIconCssTests(TestCase):
         self.assertIn("stroke-linecap: var(--icon-linecap);", icon)
         self.assertIn("stroke-linejoin: var(--icon-linejoin);", icon)
         self.assertIn("fill: var(--icon-fill);", icon)
-        tactile = _block(css, ':root,\nhtml[data-theme="tactile"]')
+        keepsake = _block(css, ':root,\nhtml[data-theme="keepsake"]')
         dark = _block(css, 'html[data-theme="dark"]')
         retro = _block(css, 'html[data-theme="retro"]')
-        self.assertIn("--icon-stroke: 2;", tactile)
-        self.assertIn("--icon-linecap: round;", tactile)
+        self.assertIn("--icon-stroke: 1.65;", keepsake)
+        self.assertIn("--icon-linecap: round;", keepsake)
         self.assertIn("--icon-stroke: 1.6;", dark)
         self.assertIn("--icon-linejoin: round;", dark)
         self.assertIn("--icon-linecap: square;", retro)
         self.assertIn("--icon-linejoin: miter;", retro)
         # Themes set icon tokens instead of repeating .icon and .chip rules.
-        self.assertNotIn('html[data-theme="tactile"] .icon', css)
+        self.assertNotIn('html[data-theme="keepsake"] .icon', css)
         self.assertNotIn('html[data-theme="dark"] .icon', css)
-        self.assertNotIn('html[data-theme="tactile"] .chip', css)
+        self.assertNotIn('html[data-theme="keepsake"] .chip', css)
         self.assertNotIn('html[data-theme="dark"] .chip', css)
         self.assertIn("box-shadow: var(--icon-chip-shadow);", _block(css, ".chip"))
-        self.assertIn(
-            "--icon-chip-shadow: 2px 2px 0 var(--line);",
-            _block(css, 'html[data-theme="tactile"]'),
-        )
+        self.assertNotIn('html[data-theme="tactile"]', css)
         self.assertNotIn('html[data-theme="editorial"]', css)
         self.assertNotIn('html[data-theme="clean"] .icon', css)
         self.assertNotIn('html[data-theme="warm"] .icon', css)
@@ -167,48 +166,43 @@ class ThemeLineupTests(TestCase):
         self.client = Client()
         self.client.login(username="ada", password=PASSWORD)
 
-    def test_css_defines_tactile_palette_without_editorial(self) -> None:
+    def test_css_defines_secret_note_palette_without_tactile_or_editorial(self) -> None:
         css = _CSS.read_text()
-        self.assertIn('html[data-theme="tactile"]', css)
-        self.assertIn("--canvas: #fff8ec", css)
-        self.assertIn("--surface: #ffffff", css)
-        self.assertIn("--ink: #1a1917", css)
-        self.assertIn("--muted: #555048", css)
-        self.assertIn("--line: #1a1917", css)
-        self.assertIn("--border-width: 2px", css)
-        self.assertIn("3px 3px 0 #1a1917", css)
-        tactile = _block(css, 'html[data-theme="tactile"]')
-        self.assertIn("--button-border: var(--border-width) solid var(--line);", tactile)
-        self.assertIn("--control-shadow: 2px 2px 0 var(--line);", tactile)
-        self.assertIn("--badge-bg: var(--mustard);", tactile)
-        self.assertIn("#e85d3f", css)
-        self.assertIn("#f4c44e", css)
-        self.assertIn("#3c8d6b", css)
-        self.assertIn('"Trebuchet MS"', css)
-        self.assertIn('"Avenir Next"', css)
+        self.assertIn('html[data-theme="keepsake"]', css)
+        self.assertIn("--canvas: #f2efe9", css)
+        self.assertIn("--surface: #faf8f4", css)
+        self.assertIn("--ink: #192622", css)
+        self.assertIn("--muted: #525e59", css)
+        self.assertIn("--line: #cfc7b8", css)
+        self.assertIn("--accent: #1d4338", css)
+        self.assertIn("--seal: #7b262d", css)
+        keepsake = _block(css, 'html[data-theme="keepsake"]')
+        self.assertIn("--toast-border: var(--card-border);", keepsake)
+        self.assertIn("--badge-bg: var(--seal-soft);", keepsake)
+        self.assertNotIn('html[data-theme="tactile"]', css)
         self.assertNotIn('html[data-theme="editorial"]', css)
-        self.assertNotIn("--canvas: #f6f1e7", css)
-        self.assertNotIn('Georgia, "Times New Roman", serif', css)
         self.assertNotIn("Warm Editorial Stationery", css)
+        self.assertNotIn("Playful Tactile", css)
 
     def test_legacy_theme_values_fall_back_to_default(self) -> None:
         base = _BASE.read_text()
         js = _JS.read_text()
-        self.assertIn('if (!colors[theme]) theme = "swallowtail";', base)
+        self.assertIn('if (!colors[theme]) theme = "keepsake";', base)
         self.assertIn("function normalizeTheme(theme)", js)
         self.assertIn("THEME_COLORS[theme] ? theme : DEFAULT_THEME", js)
         self.assertIn("gifted-theme", base)
         self.assertIn("document.cookie", base)
         self.assertIn("document.cookie", js)
-        for legacy in ("clean", "warm", "minimal", "contrast", "editorial"):
+        for legacy in ("clean", "warm", "minimal", "contrast", "editorial", "tactile"):
             self.assertNotIn(f"{legacy}:", base.split("var colors =", 1)[1].split(";", 1)[0])
             self.assertNotIn(f"{legacy}:", js.split("THEME_COLORS =", 1)[1].split(";", 1)[0])
         self.assertNotIn('editorial: "#F6F1E7"', base)
         self.assertNotIn('editorial: "#F6F1E7"', js)
         response = self.client.get("/settings/")
-        self.assertContains(response, 'tactile: "#FFF8EC"')
+        self.assertContains(response, 'keepsake: "#F2EFE9"')
         self.assertContains(response, 'dark: "#0B0C10"')
         self.assertContains(response, 'retro: "#F4ECD8"')
+        self.assertNotContains(response, 'tactile: "#FFF8EC"')
         self.assertNotContains(response, 'editorial: "#F6F1E7"')
         self.assertContains(response, "gifted-theme")
 
@@ -218,7 +212,7 @@ class ThemeLineupTests(TestCase):
             with self.subTest(path=path):
                 response = logged_out.get(path)
                 body = response.content.decode()
-                self.assertIn('data-theme="swallowtail"', body)
+                self.assertIn('data-theme="keepsake"', body)
                 self.assertNotIn("gifted-theme", body)
                 self.assertNotIn("data-theme-option", body)
                 self.assertNotIn('retro: "#F4ECD8"', body)
@@ -291,7 +285,7 @@ class RetroThemeTests(TestCase):
         base = _BASE.read_text()
         js = _JS.read_text()
         self.assertIn('retro: "#F4ECD8"', base)
-        self.assertIn('if (!colors[theme]) theme = "swallowtail";', base)
+        self.assertIn('if (!colors[theme]) theme = "keepsake";', base)
         self.assertIn('retro: "#F4ECD8"', js)
         self.assertIn("function normalizeTheme(theme)", js)
         self.assertIn("THEME_COLORS[theme] ? theme : DEFAULT_THEME", js)

@@ -50,7 +50,7 @@ class ThemePickerTests(TestCase):
             response,
             '<button type="button" class="theme-option" data-theme-option="forge" aria-pressed="false">Forge &amp; Seal</button>',
         )
-        for theme in ("tactile", "dark", "retro"):
+        for theme in ("keepsake", "swallowtail", "dark", "retro"):
             with self.subTest(theme=theme):
                 self.assertContains(response, f'data-theme-option="{theme}"')
 
@@ -70,7 +70,7 @@ class ThemePickerTests(TestCase):
         for path in ("/", "/login/"):
             with self.subTest(path=path):
                 body = logged_out.get(path).content.decode()
-                self.assertIn('data-theme="swallowtail"', body)
+                self.assertIn('data-theme="keepsake"', body)
                 self.assertNotIn(_FORGE_FONTS, body)
                 self.assertNotIn(_POSTMARK_FONTS, body)
 
