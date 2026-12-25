@@ -19,6 +19,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime
 
 from django.contrib.auth import get_user_model
+from django.db import transaction
 
 from domain import (
     Forbidden,
@@ -47,7 +48,8 @@ from domain import (
 from domain import ImportantDate as DomainImportantDate
 from domain.models import Item as DomainItem
 from domain.store import PERSON_NAME_MAX_LENGTH
-from gifts.models import Connection, ImportantDate, Item, Person
+from gifts.models import Connection, ImportantDate, Item, ItemPhoto, Person
+from gifts.photos import photo_key
 
 # State columns a mutation can change. Claim columns stay in this list so
 # an edit, which does not write them, still notices a claim that landed
@@ -72,6 +74,7 @@ _CONTENT_COLUMNS = (
     "price_text",
     "tag",
     "giver_note",
+    "photo_key",
 )
 _LOCK_COLUMNS = _STATE_COLUMNS + _CONTENT_COLUMNS
 _MAX_ATTEMPTS = 3
@@ -103,6 +106,7 @@ def domain_item(row: Item) -> DomainItem:
         received_from=row.received_from,
         received_from_person_id=row.received_from_person_id,
         created_at=row.created_at,
+        photo_key=row.photo_key,
     )
 
 
@@ -231,6 +235,7 @@ class DjangoStore:
         price_text: str | None = None,
         tag: str | None = None,
         giver_note: str | None = None,
+        photo: bytes | None = None,
     ) -> OwnerItemView | ShopperItemView:
         actor = self._require_person(actor_id)
         owner = self._require_person(owner_id)
@@ -247,9 +252,13 @@ class DjangoStore:
             price_text=price_text,
             tag=tag,
             giver_note=giver_note,
+            photo_key=photo_key(photo) if photo else None,
             owner_has_login=owner.user_id is not None,
         )
-        row = Item.objects.create(**fields)
+        with transaction.atomic():
+            row = Item.objects.create(**fields)
+            if photo:
+                ItemPhoto.objects.create(item=row, data=photo)
         item = domain_item(row)
         if actor_id == owner_id:
             return to_owner_view(item)
@@ -266,8 +275,14 @@ class DjangoStore:
         tag: str | None = None,
         giver_note: str | None = None,
         update_giver_note: bool = False,
+        photo: bytes | None = None,
+        remove_photo: bool = False,
     ) -> OwnerItemView | ShopperItemView:
-        """Edit an item the actor added. Owner result has no claim fields."""
+        """Edit an item the actor added. Owner result has no claim fields.
+
+        ``photo`` replaces the picture and ``remove_photo`` takes it away.
+        With neither, it stays.
+        """
 
         self._require_person(actor_id)
 
@@ -282,9 +297,22 @@ class DjangoStore:
                 tag=tag,
                 giver_note=giver_note,
                 update_giver_note=update_giver_note,
+                photo_key=photo_key(photo) if photo else None,
+                update_photo=bool(photo) or remove_photo,
             )
 
-        updated = self._mutate(item_id, rule)
+        if photo or remove_photo:
+            # The item and its picture change together or not at all.
+            with transaction.atomic():
+                updated = self._mutate(item_id, rule)
+                if photo:
+                    ItemPhoto.objects.update_or_create(
+                        item_id=item_id, defaults={"data": photo}
+                    )
+                else:
+                    ItemPhoto.objects.filter(item_id=item_id).delete()
+        else:
+            updated = self._mutate(item_id, rule)
         if actor_id == updated.owner_id:
             return to_owner_view(updated)
         return to_shopper_view(updated)
@@ -410,6 +438,22 @@ class DjangoStore:
         if not self.can_shop(actor_id, row.owner_id):
             raise NotFound()
         return to_shopper_view(domain_item(row))
+
+    def item_photo(self, actor_id: int, item_id: int, key: str) -> bytes:
+        """An item's picture, for its owner and anyone who can shop the list.
+
+        Everyone else, a missing item and an old key are all ``NotFound``.
+        """
+
+        row = self._require_item_row(item_id)
+        if row.owner_id != actor_id and not self.can_shop(actor_id, row.owner_id):
+            raise NotFound()
+        if row.photo_key != key:
+            raise NotFound()
+        try:
+            return bytes(ItemPhoto.objects.get(item_id=item_id).data)
+        except ItemPhoto.DoesNotExist:
+            raise NotFound() from None
 
     def owner_items(self, actor_id: int) -> list[OwnerItemView]:
         self._require_person(actor_id)

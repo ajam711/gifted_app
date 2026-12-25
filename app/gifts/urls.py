@@ -73,5 +73,12 @@ urlpatterns = [
     ),
     path("their-list/<int:item_id>/give/", views.give_item, name="give_item"),
     path("their-list/<int:item_id>/delete/", views.delete_item, name="delete_item"),
+    path("items/look-up/", views.look_up_link, name="look_up_link"),
+    path("items/look-up/photo/", views.look_up_photo, name="look_up_photo"),
+    path(
+        "items/<int:item_id>/photo/<slug:key>.jpg",
+        views.item_photo,
+        name="item_photo",
+    ),
     path("settings/", views.settings_page, name="settings"),
 ]

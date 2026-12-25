@@ -156,6 +156,9 @@ class Item:
             Distinct from the hand-over giver, which is ``claimed_by_id``
             once ``given_at`` is set.
         created_at: Insert time.
+        photo_key: Which photo this item has, or null. The picture itself
+            is kept by the app, not here. Owner-visible: only the person
+            who added the item sets it, so it says nothing about a claim.
     """
 
     id: int
@@ -176,3 +179,4 @@ class Item:
     received_from: str | None
     received_from_person_id: int | None
     created_at: datetime
+    photo_key: str | None = None
