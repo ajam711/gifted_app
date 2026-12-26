@@ -4,6 +4,7 @@ import base64
 import io
 import json
 import time
+from contextlib import redirect_stdout
 from datetime import timedelta
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -307,6 +308,54 @@ class SignUpTests(TestCase):
         client = Client()
         self.assertRedirects(come_back(client), "/login/")
         self.assertNotIn("_auth_user_id", client.session)
+
+
+@google_on
+class NewAccountLineTests(TestCase):
+    """The log gets one line for each new account, and nothing about the person."""
+
+    LINE = "New account made with Google.\n"
+
+    def printed(self, *args, **claims) -> str:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            come_back(*args, **claims)
+        return out.getvalue()
+
+    def test_a_new_account_writes_exactly_one_line(self) -> None:
+        # The whole output, so a name, email or ID can't slip in beside it.
+        self.assertEqual(self.printed(Client()), self.LINE)
+        self.assertEqual(
+            self.printed(Client(), sub="s2", email="b@example.com"), self.LINE
+        )
+
+    def test_logging_in_again_writes_nothing(self) -> None:
+        self.printed(Client())
+        self.assertEqual(self.printed(Client()), "")
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_connecting_an_account_that_exists_writes_nothing(self) -> None:
+        two_people()
+        client = Client()
+        client.login(username="ada", password=PASSWORD)
+        self.assertEqual(self.printed(client, "/settings/google/"), "")
+        self.assertEqual(GoogleAccount.objects.get().user.username, "ada")
+
+    def test_being_turned_away_writes_nothing(self) -> None:
+        with self.settings(SIGNUPS_OPEN=False):
+            self.assertEqual(self.printed(Client()), "")
+        two_people()
+        self.assertEqual(self.printed(Client(), email="ada@example.com"), "")
+
+    def test_an_account_that_was_not_saved_writes_nothing(self) -> None:
+        out = io.StringIO()
+        with (
+            patch.object(Person.objects, "create", side_effect=IntegrityError),
+            redirect_stdout(out),
+            self.assertRaises(IntegrityError),
+        ):
+            accounts.user_for_google(GoogleIdentity("s", "a@example.com", "A"))
+        self.assertEqual(out.getvalue(), "")
 
 
 @google_on
