@@ -17,9 +17,8 @@ from gifts.tests.harness import PASSWORD, two_people
 _GIFTS = Path(__file__).resolve().parents[1]
 _CSS = _GIFTS / "static" / "gifts" / "app.css"
 _JS = _GIFTS / "static" / "gifts" / "app.js"
-_BASE = _GIFTS / "templates" / "gifts" / "base.html"
+_BOOT = _GIFTS / "static" / "gifts" / "boot.js"
 _THEME = 'html[data-theme="christmas"]'
-_FONTS = "family=Cabin:wght@400..700&family=Yeseva+One"
 _ACCENTS = ("terracotta", "forest", "indigo", "slate")
 _CREAM_INK = "#fffaf0"
 
@@ -43,10 +42,9 @@ def _contrast(one: str, two: str) -> float:
 
 
 class ChristmasStyleTests(SimpleTestCase):
-    def test_boot_and_script_know_the_theme_and_its_fonts(self) -> None:
-        for source in (_BASE.read_text(), _JS.read_text()):
+    def test_boot_and_script_know_the_theme(self) -> None:
+        for source in (_BOOT.read_text(), _JS.read_text()):
             self.assertIn('christmas: "#0D2A21"', source)
-            self.assertIn(_FONTS, source)
 
     def test_text_is_readable_on_every_ground_and_paper(self) -> None:
         css = _CSS.read_text()

@@ -1,4 +1,4 @@
-"""Dark theme: its fonts, its accents, and claim secrecy on the owner's list."""
+"""Dark theme: its accents, and claim secrecy on the owner's list."""
 
 import re
 from pathlib import Path
@@ -12,15 +12,13 @@ from gifts.tests.harness import PASSWORD, two_people
 _STATIC = Path(__file__).resolve().parents[1] / "static" / "gifts"
 _CSS = _STATIC / "app.css"
 _JS = _STATIC / "app.js"
-_BASE = Path(__file__).resolve().parents[1] / "templates" / "gifts" / "base.html"
-_FONTS = "family=Hanken+Grotesk:wght@400..700&family=Instrument+Sans:wght@400..700"
+_BOOT = _STATIC / "boot.js"
 
 
 class DarkThemeCssTests(TestCase):
-    def test_fonts_and_bar_color_match_in_boot_script_and_app_js(self) -> None:
-        for source in (_BASE.read_text(), _JS.read_text()):
+    def test_bar_color_matches_in_boot_script_and_app_js(self) -> None:
+        for source in (_BOOT.read_text(), _JS.read_text()):
             self.assertIn('dark: "#0B0C10"', source)
-            self.assertIn(_FONTS, source)
         self.assertIn("--canvas: #0b0c10;", _CSS.read_text())
 
     def test_every_accent_is_its_own_color_and_matches_its_swatch(self) -> None:

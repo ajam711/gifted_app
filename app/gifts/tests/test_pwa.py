@@ -32,7 +32,7 @@ class PWAEndpointTests(TestCase):
         self.assertIn("javascript", response["Content-Type"])
         self.assertEqual(response["Service-Worker-Allowed"], "/")
         body = response.content.decode()
-        self.assertIn("gifted-shell-v25", body)
+        self.assertIn("gifted-shell-v26", body)
         self.assertIn("isHTML", body)
         self.assertIn("event.respondWith(fetch(request))", body)
 
@@ -53,7 +53,7 @@ class PWAEndpointTests(TestCase):
         self.assertContains(page, "Feature request")
         self.assertContains(page, "Coming soon")
         self.assertContains(page, 'class="bottom-nav"')
-        self.assertContains(page, "gifted-theme")
+        self.assertContains(page, "gifts/boot.js")
 
 
 class ShellSecrecyTests(TestCase):

@@ -20,26 +20,6 @@
     sky: "#BFDCF3",
     teal: "#0F4450",
   };
-  // Themes whose fonts come from Google. The app serves the others itself.
-  var THEME_FONTS = {
-    dark: "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Instrument+Sans:wght@400..700&display=swap",
-    forge: "https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap",
-    christmas: "https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=Yeseva+One&display=swap",
-  };
-
-  function loadThemeFonts(theme) {
-    var href = THEME_FONTS[theme];
-    if (!href) return;
-    var link = document.getElementById("theme-fonts");
-    if (link && link.getAttribute("href") === href) return;
-    if (!link) {
-      link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.id = "theme-fonts";
-      document.head.appendChild(link);
-    }
-    link.setAttribute("href", href);
-  }
 
   function readCookie(name) {
     try {
@@ -118,7 +98,6 @@
     else document.documentElement.removeAttribute("data-accent");
     setMetaTheme(theme);
     setAppIcons();
-    loadThemeFonts(theme);
     document.querySelectorAll("[data-theme-option]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-option") === theme ? "true" : "false");
     });

@@ -19,7 +19,7 @@ def _block(css: str, selector: str) -> str:
     return match.group(1)
 _JS = Path(__file__).resolve().parents[1] / "static" / "gifts" / "app.js"
 _ICON = Path(__file__).resolve().parents[1] / "templates" / "gifts" / "_icon.html"
-_BASE = Path(__file__).resolve().parents[1] / "templates" / "gifts" / "base.html"
+_BOOT = Path(__file__).resolve().parents[1] / "static" / "gifts" / "boot.js"
 
 
 class SettingsPageTests(TestCase):
@@ -64,7 +64,7 @@ class SettingsPageTests(TestCase):
         self.assertContains(response, 'data-accent-option="slate"')
         self.assertContains(response, "Live preview")
         self.assertContains(response, 'class="chip"')
-        self.assertContains(response, "gifted-theme")
+        self.assertContains(response, "gifts/boot.js")
         self.assertContains(response, "data-signed-in")
 
 
@@ -78,7 +78,7 @@ class LoggedOutChromeTests(TestCase):
         self.assertNotIn("Appearance", body)
         self.assertNotIn("data-theme-option", body)
         self.assertNotIn("data-accent-option", body)
-        self.assertNotIn("gifted-theme", body)
+        self.assertNotIn("gifts/boot.js", body)
         self.assertNotIn("gifted-accent", body)
         self.assertNotIn("data-signed-in", body)
         self.assertIn('data-theme="postmark"', body)
@@ -92,7 +92,7 @@ class LoggedOutChromeTests(TestCase):
         self.assertNotIn("Appearance", body)
         self.assertNotIn("data-theme-option", body)
         self.assertNotIn("data-accent-option", body)
-        self.assertNotIn("gifted-theme", body)
+        self.assertNotIn("gifts/boot.js", body)
         self.assertNotIn("gifted-accent", body)
         self.assertNotIn("data-signed-in", body)
         self.assertIn('data-theme="postmark"', body)
@@ -117,7 +117,7 @@ class SignedInShellTests(TestCase):
         self.assertNotContains(response, "Appearance")
         self.assertNotContains(response, "data-theme-option")
         self.assertNotContains(response, "data-accent-option")
-        self.assertContains(response, "gifted-theme")
+        self.assertContains(response, "gifts/boot.js")
         self.assertContains(response, "data-signed-in")
         self.assertContains(response, 'data-theme="postmark"')
 
@@ -185,26 +185,21 @@ class ThemeLineupTests(TestCase):
         self.assertNotIn("Playful Tactile", css)
 
     def test_legacy_theme_values_fall_back_to_default(self) -> None:
-        base = _BASE.read_text()
+        boot = _BOOT.read_text()
         js = _JS.read_text()
-        self.assertIn('if (!colors[theme]) theme = "postmark";', base)
+        self.assertIn('if (!colors[theme]) theme = "postmark";', boot)
         self.assertIn("function normalizeTheme(theme)", js)
         self.assertIn("THEME_COLORS[theme] ? theme : DEFAULT_THEME", js)
-        self.assertIn("gifted-theme", base)
-        self.assertIn("document.cookie", base)
+        self.assertIn("gifted-theme", boot)
+        self.assertIn("document.cookie", boot)
         self.assertIn("document.cookie", js)
         for legacy in ("clean", "warm", "minimal", "contrast", "editorial", "tactile"):
-            self.assertNotIn(f"{legacy}:", base.split("var colors =", 1)[1].split(";", 1)[0])
+            self.assertNotIn(f"{legacy}:", boot.split("var colors =", 1)[1].split(";", 1)[0])
             self.assertNotIn(f"{legacy}:", js.split("THEME_COLORS =", 1)[1].split(";", 1)[0])
-        self.assertNotIn('editorial: "#F6F1E7"', base)
+        self.assertNotIn('editorial: "#F6F1E7"', boot)
         self.assertNotIn('editorial: "#F6F1E7"', js)
         response = self.client.get("/settings/")
-        self.assertContains(response, 'keepsake: "#F2EFE9"')
-        self.assertContains(response, 'dark: "#0B0C10"')
-        self.assertContains(response, 'retro: "#F4ECD8"')
-        self.assertNotContains(response, 'tactile: "#FFF8EC"')
-        self.assertNotContains(response, 'editorial: "#F6F1E7"')
-        self.assertContains(response, "gifted-theme")
+        self.assertContains(response, "gifts/boot.js")
 
     def test_logged_out_pages_stay_on_default_without_theme_boot(self) -> None:
         logged_out = Client()
@@ -213,9 +208,8 @@ class ThemeLineupTests(TestCase):
                 response = logged_out.get(path)
                 body = response.content.decode()
                 self.assertIn('data-theme="postmark"', body)
-                self.assertNotIn("gifted-theme", body)
+                self.assertNotIn("gifts/boot.js", body)
                 self.assertNotIn("data-theme-option", body)
-                self.assertNotIn('retro: "#F4ECD8"', body)
 
 
 class RetroThemeTests(TestCase):
@@ -282,13 +276,12 @@ class RetroThemeTests(TestCase):
         self.assertIn("--icon-fill: currentColor;", retro)
 
     def test_theme_boot_allowlist_includes_retro(self) -> None:
-        base = _BASE.read_text()
+        boot = _BOOT.read_text()
         js = _JS.read_text()
-        self.assertIn('retro: "#F4ECD8"', base)
-        self.assertIn('if (!colors[theme]) theme = "postmark";', base)
+        self.assertIn('retro: "#F4ECD8"', boot)
+        self.assertIn('if (!colors[theme]) theme = "postmark";', boot)
         self.assertIn('retro: "#F4ECD8"', js)
         self.assertIn("function normalizeTheme(theme)", js)
         self.assertIn("THEME_COLORS[theme] ? theme : DEFAULT_THEME", js)
         response = self.client.get("/settings/")
-        self.assertContains(response, 'retro: "#F4ECD8"')
-        self.assertContains(response, "gifted-theme")
+        self.assertContains(response, "gifts/boot.js")
