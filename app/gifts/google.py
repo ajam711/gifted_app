@@ -11,8 +11,8 @@ for an ID token that says who signed in.
   need checking. Everything else in it is checked here.
 * ``sub`` is the only thing that identifies someone. An email address can
   change hands, so it never decides which account to open.
-* The access token Google also sends is thrown away. Gifted asks for the
-  person's name and email address and nothing else.
+* The access token Google also sends is thrown away. From the ID token, Gifted
+  reads and keeps ``sub``, the email address and a name.
 
 Nothing here knows about accounts, lists or gifts.
 """

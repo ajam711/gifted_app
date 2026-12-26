@@ -21,6 +21,10 @@ from gifts.store import DjangoStore
 from gifts.tests.harness import PASSWORD, two_people
 
 CLIENT_ID = "test-client"
+# Google's policy wants everything Gifted gets named, so never "nothing else".
+WHAT_GIFTED_GETS = "Gifted gets your name, email address and account ID from Google."
+WHO_CAN_JOIN = "accounts are for people 13 and older."
+
 google_on = override_settings(
     GOOGLE_CLIENT_ID=CLIENT_ID, GOOGLE_CLIENT_SECRET="test-secret", SIGNUPS_OPEN=True
 )
@@ -141,6 +145,11 @@ class SignUpTests(TestCase):
         self.assertNotContains(Client().get("/login/"), "autofocus")
         with self.settings(GOOGLE_CLIENT_ID=""):
             self.assertContains(Client().get("/login/"), "autofocus")
+
+    def test_the_login_page_says_what_gifted_gets_and_who_can_join(self) -> None:
+        page = Client().get("/login/")
+        self.assertContains(page, WHAT_GIFTED_GETS)
+        self.assertContains(page, WHO_CAN_JOIN)
 
     def test_starting_needs_the_csrf_token(self) -> None:
         self.assertEqual(

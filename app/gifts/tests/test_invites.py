@@ -13,7 +13,12 @@ from gifts import invites
 from gifts.models import Connection, Invite, Item, Person
 from gifts.store import DjangoStore
 from gifts.tests.harness import PASSWORD, two_people
-from gifts.tests.test_google_sign_in import come_back, google_on
+from gifts.tests.test_google_sign_in import (
+    WHAT_GIFTED_GETS,
+    WHO_CAN_JOIN,
+    come_back,
+    google_on,
+)
 
 _CSRF = re.compile(rb'name="csrfmiddlewaretoken" value="[^"]+"')
 
@@ -62,6 +67,11 @@ class InviteTests(TestCase):
         self.assertEqual(self.kit_client.get(f"{self.path}accept/").status_code, 405)
         self.assertEqual(Connection.objects.count(), 0)
         self.assertEqual(self.kit_client.get(f"/lists/{self.ada.id}/").status_code, 404)
+
+    def test_a_newcomer_reads_what_gifted_gets_and_who_can_join(self) -> None:
+        newcomer = Client().get(self.path)
+        self.assertContains(newcomer, WHAT_GIFTED_GETS)
+        self.assertContains(newcomer, WHO_CAN_JOIN)
 
     def test_accepting_connects_both_at_once(self) -> None:
         response = self.kit_client.post(f"{self.path}accept/", follow=True)
@@ -252,6 +262,11 @@ class PrivacyPageTests(TestCase):
     def test_anyone_can_read_it(self) -> None:
         self.assertContains(Client().get("/privacy/"), "Ask the person who runs Gifted")
         self.assertContains(Client().get("/"), 'href="/privacy/"')
+
+    def test_it_says_what_gifted_gets_and_who_can_join(self) -> None:
+        page = Client().get("/privacy/")
+        self.assertContains(page, "the ID number of your Google account")
+        self.assertContains(page, WHO_CAN_JOIN)
 
     @override_settings(CONTACT_EMAIL="hello@example.com")
     def test_it_shows_the_contact_address_when_there_is_one(self) -> None:
