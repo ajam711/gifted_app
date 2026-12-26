@@ -266,6 +266,7 @@ class PrivacyPageTests(TestCase):
     def test_it_says_what_gifted_gets_and_who_can_join(self) -> None:
         page = Client().get("/privacy/")
         self.assertContains(page, "the ID number of your Google account")
+        self.assertContains(page, "a link to your profile picture")
         self.assertContains(page, WHO_CAN_JOIN)
 
     @override_settings(CONTACT_EMAIL="hello@example.com")
