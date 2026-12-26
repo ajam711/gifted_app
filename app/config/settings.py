@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = BASE_DIR.parent
@@ -52,6 +53,8 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     # Serves app.css and htmx.min.js when runserver is not there to do it.
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    # Sends SECURE_CSP, below, with every page.
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -126,6 +129,22 @@ CONTACT_EMAIL = os.environ.get("GIFTED_CONTACT_EMAIL", "").strip()
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/login/"
+
+# What a page may load: Gifted's own files and nothing else, so no tracker, ad or
+# font from another site can get in. Browsers enforce it. A script or style
+# written inside a page is refused too, so give it a file in static/.
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    # A photo being added is drawn from memory, and app.css has one small icon
+    # written into it.
+    "img-src": [CSP.SELF, "data:", "blob:"],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.NONE],
+    "frame-ancestors": [CSP.NONE],
+    # "Continue with Google" is a form that ends up at Google, and some browsers
+    # check that too. This lets people go there. It doesn't let Google's files in.
+    "form-action": [CSP.SELF, "https://accounts.google.com"],
+}
 
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"

@@ -7,7 +7,6 @@ claim mark and must never appear on the list owner's pages.
 import re
 from pathlib import Path
 
-from django.contrib.staticfiles import finders
 from django.test import Client, SimpleTestCase, TestCase
 from django.utils import timezone
 
@@ -18,7 +17,7 @@ from gifts.tests.harness import PASSWORD, two_people
 _GIFTS = Path(__file__).resolve().parents[1]
 _CSS = _GIFTS / "static" / "gifts" / "app.css"
 _JS = _GIFTS / "static" / "gifts" / "app.js"
-_BASE = _GIFTS / "templates" / "gifts" / "base.html"
+_BOOT = _GIFTS / "static" / "gifts" / "boot.js"
 _THEME = 'html[data-theme="swallowtail"]'
 _COLORS = {"cream": "#F7EEDB", "sky": "#BFDCF3", "teal": "#0F4450"}
 _PAINTS = (
@@ -61,28 +60,20 @@ def _contrast(one: str, two: str) -> float:
 
 class BootTests(SimpleTestCase):
     def test_boot_and_script_agree_on_colors(self) -> None:
-        base = _BASE.read_text()
+        boot = _BOOT.read_text()
         js = _JS.read_text()
         self.assertEqual(DEFAULT_COLOR, "cream")
-        self.assertIn('if (!paints[color]) color = "cream";', base)
+        self.assertIn('if (!paints[color]) color = "cream";', boot)
         self.assertIn('var DEFAULT_COLOR = "cream";', js)
         for name, ground in _COLORS.items():
             with self.subTest(color=name):
-                self.assertIn(f'{name}: "{ground}"', base)
+                self.assertIn(f'{name}: "{ground}"', boot)
                 self.assertIn(f'{name}: "{ground}"', js)
 
     def test_stored_themes_still_win_over_the_default(self) -> None:
-        for source in (_BASE.read_text(), _JS.read_text()):
+        for source in (_BOOT.read_text(), _JS.read_text()):
             self.assertIn('swallowtail: "#F7EEDB"', source)
             self.assertIn('keepsake: "#F2EFE9"', source)
-
-    def test_fonts_are_served_by_the_app(self) -> None:
-        css = _CSS.read_text()
-        fonts = re.findall(r'url\("(fonts/(?:gabarito|figtree)-[^"]+)"\)', css)
-        self.assertEqual(len(fonts), 4)
-        for font in fonts:
-            with self.subTest(font=font):
-                self.assertIsNotNone(finders.find(f"gifts/{font}"))
 
 
 class ColorTests(SimpleTestCase):

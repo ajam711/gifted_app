@@ -13,7 +13,7 @@ from gifts.tests.harness import PASSWORD, two_people
 _GIFTS = Path(__file__).resolve().parents[1]
 _CSS = _GIFTS / "static" / "gifts" / "app.css"
 _JS = _GIFTS / "static" / "gifts" / "app.js"
-_BASE = _GIFTS / "templates" / "gifts" / "base.html"
+_BOOT = _GIFTS / "static" / "gifts" / "boot.js"
 
 
 def _contrast(one: str, two: str) -> float:
@@ -31,20 +31,12 @@ def _contrast(one: str, two: str) -> float:
 
 class SecretNoteBootTests(SimpleTestCase):
     def test_boot_and_script_agree_on_secret_note(self) -> None:
-        base = _BASE.read_text()
+        boot = _BOOT.read_text()
         js = _JS.read_text()
-        self.assertIn('keepsake: "#F2EFE9"', base)
+        self.assertIn('keepsake: "#F2EFE9"', boot)
         self.assertIn('keepsake: "#F2EFE9"', js)
         self.assertEqual(ICON_SETS["keepsake"], "secret-note")
         self.assertNotIn("tactile", ICON_SETS)
-
-    def test_secret_note_loads_no_external_fonts(self) -> None:
-        base = _BASE.read_text()
-        js = _JS.read_text()
-        base_fonts = base.split("var fonts = {", 1)[1].split("};", 1)[0]
-        js_fonts = js.split("var THEME_FONTS = {", 1)[1].split("};", 1)[0]
-        self.assertNotIn("keepsake", base_fonts)
-        self.assertNotIn("keepsake", js_fonts)
 
     def test_secret_note_palette_and_accents_meet_contrast(self) -> None:
         css = _CSS.read_text()

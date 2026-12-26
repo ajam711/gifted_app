@@ -6,7 +6,7 @@
   {% if google_on %}
     {% url 'google_start' as google_action %}
     {% include "gifts/_google_button.html" with action=google_action %}
-    <p class="help">{% if signups_open %}New here? This makes your account.{% else %}New sign-ups are paused. If you have an account, you can still log in.{% endif %} Gifted gets your name and email address from Google, and nothing else. <a href="{% url 'privacy' %}">Privacy</a></p>
+    <p class="help">{% if signups_open %}New here? This makes your account. Gifted accounts are for people 13 and older.{% else %}New sign-ups are paused. If you have an account, you can still log in.{% endif %} Gifted gets your name, email address and account ID from Google. <a href="{% url 'privacy' %}">Privacy</a></p>
     <h2 class="password-heading">Log in with a password</h2>
   {% endif %}
   <form method="post" class="add-item">
