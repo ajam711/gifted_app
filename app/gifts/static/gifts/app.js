@@ -289,6 +289,31 @@
     }
   });
 
+  // Invite links: the phone's share sheet where there is one, otherwise a copy.
+  document.querySelectorAll("[data-share-invite]").forEach(function (button) {
+    var card = button.closest(".item");
+    var field = card.querySelector("[data-invite-link]");
+    var status = card.querySelector("[data-share-status]");
+    var canShare = !!navigator.share && window.matchMedia("(pointer: coarse)").matches;
+    if (!canShare) button.textContent = "Copy link";
+    button.hidden = false;
+    field.addEventListener("focus", function () { field.select(); });
+    button.addEventListener("click", function () {
+      if (canShare) {
+        navigator.share({ text: "Share gift lists with me on Gifted", url: field.value }).catch(function () {});
+        return;
+      }
+      var copied = navigator.clipboard ? navigator.clipboard.writeText(field.value) : Promise.reject();
+      copied.then(function () {
+        status.textContent = "Copied. Send it to one person.";
+      }).catch(function () {
+        field.focus();
+        field.select();
+        status.textContent = "Press and hold the link to copy it.";
+      });
+    });
+  });
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});

@@ -1,0 +1,5 @@
+<form method="post" action="{% url 'create_invite' %}" class="invite-form">
+  {% csrf_token %}
+  <button type="submit" class="button">{% include "gifts/_icon.html" with name="plus" %} Invite someone</button>
+  <p class="help">This makes a link for one person that works for a week. Everyone you connect with sees your list and who has claimed what on it. You never see that.</p>
+</form>

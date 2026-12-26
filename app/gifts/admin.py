@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from gifts.models import Connection, ImportantDate, Item, Person
+from gifts.models import (
+    Connection,
+    GoogleAccount,
+    ImportantDate,
+    Invite,
+    Item,
+    Person,
+)
 
 
 @admin.register(Person)
@@ -21,3 +28,17 @@ class ImportantDateAdmin(admin.ModelAdmin):
 @admin.register(Item)
 class ItemAdmin(admin.ModelAdmin):
     list_display = ("name", "owner", "added_by", "reaction", "created_at")
+
+
+@admin.register(GoogleAccount)
+class GoogleAccountAdmin(admin.ModelAdmin):
+    list_display = ("email", "user", "created_at")
+    exclude = ("sub",)
+
+
+@admin.register(Invite)
+class InviteAdmin(admin.ModelAdmin):
+    """The token stays hidden: with it, an admin could take the invite."""
+
+    list_display = ("created_by", "created_at", "expires_at", "accepted_by")
+    exclude = ("token",)

@@ -34,6 +34,7 @@ from domain.store import (
     prepare_receive,
     prepare_unclaim,
     prepare_unreceive,
+    release_open_claim,
 )
 from domain.views import (
     HomeBadges,
@@ -92,6 +93,7 @@ __all__ = [
     "received",
     "received_from_label",
     "recorded_name_is_unique",
+    "release_open_claim",
     "soonest_upcoming",
     "to_owner_view",
     "to_shopper_view",

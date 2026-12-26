@@ -1,12 +1,12 @@
 # Gifted
 
-Private web app for two connected people, who can also keep a private list for someone who isn't on the app. Shared standing lists, owner reactions, partner claims, and a given-item history so gifts are not repeated. Either person on the app can add to their own list or to a list they can shop. The list owner must never observe claims on their own items — not in the UI, not in payloads, not in counts, not in response size.
+Web app for sharing gift lists with the people you connect with, and for keeping a private list for someone who isn't on the app. Shared standing lists, owner reactions, partner claims, and a given-item history so gifts are not repeated. Either person on the app can add to their own list or to a list they can shop. The list owner must never observe claims on their own items — not in the UI, not in payloads, not in counts, not in response size.
 
 Product contract: [V1.md](V1.md). Read that before writing code.
 
 ## Status
 
-Domain layer is in `domain/` (dataclasses, in-memory store, tests). The Django app is in `app/`: session login, Home doors and badges, My list / Their list, Add item, edit an item you added, owner react and "got it elsewhere", partner claim / unclaim / give (a confirmed hand-over that moves the gift to the owner's Received list), against SQLite. A person on the app can also keep a private list for someone with no login — gifts they give that person, and gifts they got from them, which are recorded on the keeper's own list. Important dates (birthdays and one-off events) are added, edited, and deleted on My list and on a list you can shop. Deploys to Railway (below). Home badges are "N need you" (suggestions waiting on your list) and the next important date of someone they are connected to ("Birthday in 12 days").
+Domain layer is in `domain/` (dataclasses, in-memory store, tests). The Django app is in `app/`: login with Google or a password, invite links that connect two people, Home doors and badges, My list / Their list, Add item, edit an item you added, owner react and "got it elsewhere", partner claim / unclaim / give (a confirmed hand-over that moves the gift to the owner's Received list), against SQLite. A person on the app can also keep a private list for someone with no login — gifts they give that person, and gifts they got from them, which are recorded on the keeper's own list. Important dates (birthdays and one-off events) are added, edited, and deleted on My list and on a list you can shop. Deploys to Railway (below). Home badges are "N need you" (suggestions waiting on your list) and the next important date of someone they are connected to ("Birthday in 12 days").
 
 ## Setup
 
@@ -42,7 +42,7 @@ One-time setup in the Railway dashboard:
    - `DJANGO_DB_PATH` = `/data/db.sqlite3`
 4. **Settings → Networking → Generate Domain.** The app allows that domain automatically (`RAILWAY_PUBLIC_DOMAIN`). For a custom domain later, also set `DJANGO_ALLOWED_HOSTS` to it.
 5. **Deploy.** The logs should end with migrations applied and `Listening at: http://0.0.0.0:…`.
-6. **Create the two accounts** on the running service, once. Install the Railway CLI, run `railway link` in this repo, then `railway ssh` and the commands below. Use the full path to Python, because plain `python` isn't found in that shell:
+6. **Create accounts by hand** on the running service, if you need any. With Google set up, people make their own. Install the Railway CLI, run `railway link` in this repo, then `railway ssh` and the commands below. Use the full path to Python, because plain `python` isn't found in that shell:
    ```
    cd /app/app
    /app/.venv/bin/python manage.py bootstrap_pair \
@@ -57,6 +57,47 @@ After that, pushing to `main` deploys. Each deploy takes the app down for a few 
 If the build fails on Python 3.14, change `.python-version` to `3.13`; the app also runs on 3.13.
 
 To run production settings locally: `DJANGO_DEBUG=0 DJANGO_SECRET_KEY=local-test DJANGO_ALLOWED_HOSTS=localhost PORT=8000 sh start.sh`, then open http://localhost:8000 in Chrome or Firefox (cookies are https-only, which those browsers allow on localhost).
+
+## Sign in with Google and invites
+
+People make their own account with Google, then send someone an invite link to share lists. It is off until the two keys below are on the Railway service. Without them there is no Google button and no invites, and the app works as it did before. Why it works this way: [decisions/2026-12-25-google-sign-in-and-invites.md](decisions/2026-12-25-google-sign-in-and-invites.md).
+
+- **Joining:** "Continue with Google" makes an account with an empty list. Gifted asks Google for a name and an email address, and nothing else.
+- **Accounts made by hand:** log in with the password, then choose **Connect Google** in Settings. The list and the password stay. A matching email address never opens an account by itself.
+- **Invites:** a link connects one person, lasts 7 days and can be cancelled. Opening it changes nothing until the person presses Connect. Links that are used, cancelled, expired or made up all show the same page.
+- **Connections:** someone can connect with several people. Everyone who shares a list sees its claims and who made them, and its owner never does. A private note is only for its writer.
+- **Disconnecting:** either person can, in Settings. Claims they held for each other are let go, and nothing changes on either person's own list.
+- **Someone you keep a list for:** if they join, they start with an empty list. The kept list stays private and separate.
+
+### One-time setup
+
+In the [Google Cloud console](https://console.cloud.google.com):
+
+1. Create a project named `Gifted`.
+2. Open **Google Auth Platform** and select **Get started**. Enter the app name `Gifted`, your email address for support and contact, and the audience **External**. Agree to Google's user data policy and create it.
+3. On the **Branding** page, set the home page to `https://getgiftedapp.com`, the privacy policy to `https://getgiftedapp.com/privacy/` and add `getgiftedapp.com` under **Authorized domains**.
+4. On the **Clients** page, select **Create client**, choose **Web application** and add this under **Authorized redirect URIs**, exactly as written:
+   ```
+   https://getgiftedapp.com/login/google/callback/
+   ```
+5. Google then shows the client ID and the client secret. It shows the whole secret only this once, so leave the window open. On the Railway service's **Variables** tab, add them:
+
+   | Variable | Value |
+   | --- | --- |
+   | `GOOGLE_CLIENT_ID` | the client ID |
+   | `GOOGLE_CLIENT_SECRET` | the client secret |
+   | `GIFTED_CONTACT_EMAIL` | optional: an address for the privacy page to show |
+
+   Never commit the secret or send it to anyone. **Seal** it from its three-dot menu, then deploy.
+6. On the **Audience** page, publish the app, so its status is **In production**.
+
+Google shows `getgiftedapp.com` on its sign-in page, and shows the name Gifted only after it has verified the branding. Sign-in works without that. Verification starts on the Branding page and also asks for a terms of service page, which Gifted doesn't have yet. Google's [button rules](https://developers.google.com/identity/branding-guidelines) ask for its G logo on the button too, and ours is words only for now.
+
+Sign-in only works at an address on Google's list. The `up.railway.app` address isn't on it, so send people to getgiftedapp.com.
+
+### Pausing sign-ups
+
+Set `SIGNUPS_OPEN` to `0` on the Railway service and deploy. New people are turned away and everyone who has an account still gets in. Remove it, or set it to `1`, to open again. The app also stops at 50 new accounts a day (`NEW_ACCOUNTS_A_DAY` in `app/gifts/accounts.py`).
 
 ## Backups
 
@@ -144,7 +185,7 @@ gift-app/
 
 ## Stack
 
-Python 3.14. Django + Django templates + HTMX (Alpine only if a control needs client-only state). SQLite. Session cookies, not JWT. Tailwind or plain CSS — no frontend build step. Two accounts created in Django admin; no signup flow.
+Python 3.14. Django + Django templates + HTMX (Alpine only if a control needs client-only state). SQLite. Session cookies, not JWT. Tailwind or plain CSS — no frontend build step. Accounts come from Google sign-in, or are made by hand with `bootstrap_pair` or in Django admin.
 
 Rejected for V1: FastAPI (later rewrite if the goal is API-first Python), React (résumé-shaped complexity; HTML/API will not care later), Go (second implementation of the same domain, not a second V1 backend).
 
@@ -158,5 +199,5 @@ The secrecy rule in [V1.md](V1.md) doesn't loosen. Whatever gets added, the list
 - In-app checkout or payments (outbound links only)
 - React / Vue / Svelte SPA
 - Go backend
-- Public signup, email verification, password reset
+- Sign-up with an email address and password, email verification, password reset. People join with Google instead
 - A `List` table, a `Claim` table, a `Reaction` table, or a stored `status` column on items

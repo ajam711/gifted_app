@@ -188,8 +188,13 @@ def to_owner_view(item: Item) -> OwnerItemView:
     )
 
 
-def to_shopper_view(item: Item) -> ShopperItemView:
-    """Project a stored row for the shopper, including claim/given fields."""
+def to_shopper_view(item: Item, viewer_id: int) -> ShopperItemView:
+    """Project a stored row for one shopper, including claim/given fields.
+
+    Several people can shop the same list. They all see its claims, but a
+    private note is only for the person who wrote it, and only the person
+    who added an item can write its note.
+    """
 
     return ShopperItemView(
         id=item.id,
@@ -200,7 +205,7 @@ def to_shopper_view(item: Item) -> ShopperItemView:
         added_by_id=item.added_by_id,
         created_at=item.created_at,
         reaction=item.reaction,
-        giver_note=item.giver_note,
+        giver_note=item.giver_note if item.added_by_id == viewer_id else None,
         claimed_by_id=item.claimed_by_id,
         claimed_at=item.claimed_at,
         given_at=item.given_at,

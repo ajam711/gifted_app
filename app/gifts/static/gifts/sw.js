@@ -4,7 +4,7 @@
    across sessions from Cache Storage. The manifest is network-only too,
    because its icons follow the theme. */
 
-const CACHE = "gifted-shell-v24";
+const CACHE = "gifted-shell-v25";
 const SHELL = [
   "/static/gifts/app.css",
   "/static/gifts/app.js",

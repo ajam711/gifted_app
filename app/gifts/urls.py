@@ -1,6 +1,6 @@
 from django.urls import path
 
-from gifts import views
+from gifts import account_views, views
 
 urlpatterns = [
     path("manifest.webmanifest", views.web_manifest, name="web_manifest"),
@@ -81,4 +81,21 @@ urlpatterns = [
         name="item_photo",
     ),
     path("settings/", views.settings_page, name="settings"),
+    path("settings/google/", account_views.google_connect, name="google_connect"),
+    path("invites/new/", account_views.create_invite, name="create_invite"),
+    path(
+        "invites/<int:invite_id>/cancel/",
+        account_views.cancel_invite,
+        name="cancel_invite",
+    ),
+    path("invite/<str:token>/", account_views.invite_page, name="invite"),
+    path(
+        "invite/<str:token>/accept/", account_views.accept_invite, name="accept_invite"
+    ),
+    path(
+        "people/<int:person_id>/disconnect/",
+        account_views.disconnect_person,
+        name="disconnect_person",
+    ),
+    path("privacy/", account_views.privacy, name="privacy"),
 ]

@@ -15,4 +15,5 @@ if [ -n "$BACKUP_S3_BUCKET" ]; then
 else
   echo "Backups are off: BACKUP_S3_BUCKET is not set."
 fi
-exec gunicorn config.wsgi --bind "0.0.0.0:${PORT:-8000}" --workers 2
+# Threads, so one slow shop page or Google reply doesn't hold up everyone else.
+exec gunicorn config.wsgi --bind "0.0.0.0:${PORT:-8000}" --workers 2 --threads 4

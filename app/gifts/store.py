@@ -41,6 +41,7 @@ from domain import (
     prepare_receive,
     prepare_unclaim,
     prepare_unreceive,
+    release_open_claim,
     soonest_upcoming,
     to_owner_view,
     to_shopper_view,
@@ -172,6 +173,53 @@ class DjangoStore:
         )
         return person
 
+    def connect(self, person_id: int, other_id: int) -> None:
+        """Connect two people on the app. Both must have a login.
+
+        Not used for a kept list: ``keep_person`` makes that connection.
+        """
+
+        people = [self._require_person(person_id), self._require_person(other_id)]
+        if person_id == other_id or any(p.user_id is None for p in people):
+            raise Invalid()
+        if self._is_partner(person_id, other_id):
+            raise Invalid()
+        low, high = sorted(people, key=lambda person: person.id)
+        Connection.objects.create(
+            person_a=low, person_b=high, created_at=self._now()
+        )
+
+    def disconnect(self, actor_id: int, other_id: int) -> None:
+        """End a connection between two people on the app. Either can.
+
+        Same rule as ``InMemoryStore.disconnect``: claims they hold for each
+        other are let go, and nothing either of them sees on their own list
+        changes.
+        """
+
+        actor = self._require_person(actor_id)
+        other = self._require_person(other_id)
+        if not self._is_partner(actor_id, other_id):
+            raise NotFound()
+        if actor.user_id is None or other.user_id is None:
+            raise Invalid()
+        with transaction.atomic():
+            Connection.objects.filter(
+                person_a_id=min(actor_id, other_id),
+                person_b_id=max(actor_id, other_id),
+            ).delete()
+            for owner_id, claimer_id in ((actor_id, other_id), (other_id, actor_id)):
+                held = Item.objects.filter(
+                    owner_id=owner_id, claimed_by_id=claimer_id, given_at=None
+                ).values_list("id", flat=True)
+                for item_id in list(held):
+                    self._mutate(
+                        item_id,
+                        lambda item, claimer_id=claimer_id: release_open_claim(
+                            item, claimer_id
+                        ),
+                    )
+
     def link_login(self, person_id: int, user_id: int) -> Person:
         """Attach an auth user. One-to-one, and an update of a nullable column."""
 
@@ -262,7 +310,7 @@ class DjangoStore:
         item = domain_item(row)
         if actor_id == owner_id:
             return to_owner_view(item)
-        return to_shopper_view(item)
+        return to_shopper_view(item, actor_id)
 
     def edit_item(
         self,
@@ -315,7 +363,7 @@ class DjangoStore:
             updated = self._mutate(item_id, rule)
         if actor_id == updated.owner_id:
             return to_owner_view(updated)
-        return to_shopper_view(updated)
+        return to_shopper_view(updated, actor_id)
 
     def react(self, actor_id: int, item_id: int, reaction: str) -> OwnerItemView:
         def rule(item):
@@ -339,7 +387,7 @@ class DjangoStore:
                 self._now(),
             ),
         )
-        return to_shopper_view(updated)
+        return to_shopper_view(updated, actor_id)
 
     def unclaim(self, actor_id: int, item_id: int) -> ShopperItemView:
         updated = self._mutate(
@@ -348,7 +396,7 @@ class DjangoStore:
                 item, actor_id, self.can_shop(actor_id, item.owner_id)
             ),
         )
-        return to_shopper_view(updated)
+        return to_shopper_view(updated, actor_id)
 
     def give(self, actor_id: int, item_id: int) -> ShopperItemView:
         updated = self._mutate(
@@ -360,7 +408,7 @@ class DjangoStore:
                 self._now(),
             ),
         )
-        return to_shopper_view(updated)
+        return to_shopper_view(updated, actor_id)
 
     def receive(
         self,
@@ -437,7 +485,7 @@ class DjangoStore:
         row = self._require_item_row(item_id)
         if not self.can_shop(actor_id, row.owner_id):
             raise NotFound()
-        return to_shopper_view(domain_item(row))
+        return to_shopper_view(domain_item(row), actor_id)
 
     def item_photo(self, actor_id: int, item_id: int, key: str) -> bytes:
         """An item's picture, for its owner and anyone who can shop the list.
@@ -470,7 +518,7 @@ class DjangoStore:
         elif not self.can_shop(actor_id, owner_id):
             raise NotFound()
         rows = Item.objects.filter(owner_id=owner_id).order_by("created_at", "id")
-        return [to_shopper_view(domain_item(row)) for row in rows]
+        return [to_shopper_view(domain_item(row), actor_id) for row in rows]
 
     def needs_reaction_count(self, owner_id: int) -> int:
         """Home badge: "N need you" — pending suggestions on *my* list.

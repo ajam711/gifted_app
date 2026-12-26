@@ -49,7 +49,7 @@ class ViewProjectionTests(DomainTestCase):
         store.claim(bea.id, view.id)
         item = store._items[view.id]
         owner = to_owner_view(item)
-        shopper = to_shopper_view(item)
+        shopper = to_shopper_view(item, item.added_by_id)
         self.assertFalse(hasattr(owner, "giver_note"))
         self.assertFalse(hasattr(owner, "claimed_by_id"))
         self.assertFalse(hasattr(owner, "claimed_at"))

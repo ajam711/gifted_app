@@ -63,3 +63,63 @@ class ConnectionTests(DomainTestCase):
         store, ada, _bea = two_people()
         with self.assertRaises(Invalid):
             store.connect(ada.id, ada.id)
+
+
+class DisconnectTests(DomainTestCase):
+    """Ending a connection, with a third person still shopping the same list."""
+
+    def setUp(self) -> None:
+        self.store, self.ada, self.bea = two_people()
+        self.cal = self.store.add_person("Cal", "cal@example.com", user_id=1003)
+        self.store.connect(self.ada.id, self.cal.id)
+        self.coat = self.store.add_item(self.ada.id, self.ada.id, "Coat").id
+        self.mug = self.store.add_item(self.ada.id, self.ada.id, "Mug").id
+
+    def test_either_person_can_disconnect_and_both_lose_the_list(self) -> None:
+        self.store.disconnect(self.bea.id, self.ada.id)
+        self.assertFalse(self.store.can_shop(self.ada.id, self.bea.id))
+        self.assertFalse(self.store.can_shop(self.bea.id, self.ada.id))
+        self.assertTrue(self.store.can_shop(self.cal.id, self.ada.id))
+
+    def test_open_claims_are_let_go_and_other_claims_stay(self) -> None:
+        self.store.claim(self.bea.id, self.coat)
+        self.store.claim(self.cal.id, self.mug)
+        self.store.disconnect(self.ada.id, self.bea.id)
+        self.assertIsNone(self.store.shopper_item(self.cal.id, self.coat).claimed_by_id)
+        self.assertEqual(
+            self.store.shopper_item(self.cal.id, self.mug).claimed_by_id, self.cal.id
+        )
+
+    def test_a_given_gift_keeps_its_giver(self) -> None:
+        self.store.claim(self.bea.id, self.coat)
+        self.store.give(self.bea.id, self.coat)
+        before = self.store.owner_item(self.ada.id, self.coat)
+        self.store.disconnect(self.ada.id, self.bea.id)
+        self.assertEqual(self.store.owner_item(self.ada.id, self.coat), before)
+        self.assertEqual(before.received_from_id, self.bea.id)
+
+    def test_the_owner_sees_the_same_list_claimed_or_not(self) -> None:
+        self.store.claim(self.bea.id, self.coat)
+        before = self.store.owner_items(self.ada.id)
+        self.store.disconnect(self.ada.id, self.bea.id)
+        self.assertEqual(self.store.owner_items(self.ada.id), before)
+
+    def test_strangers_and_kept_people_cannot_be_disconnected(self) -> None:
+        with self.assertRaises(NotFound):
+            self.store.disconnect(self.bea.id, self.cal.id)
+        grandma = self.store.keep_person(self.ada.id, "Grandma")
+        with self.assertRaises(Invalid):
+            self.store.disconnect(self.ada.id, grandma.id)
+
+
+class PrivateNoteTests(DomainTestCase):
+    def test_a_private_note_is_only_for_the_shopper_who_wrote_it(self) -> None:
+        store, ada, bea = two_people()
+        cal = store.add_person("Cal", "cal@example.com", user_id=1003)
+        store.connect(ada.id, cal.id)
+        item = store.add_item(bea.id, ada.id, "Coat", giver_note="hide at work")
+        self.assertEqual(store.shopper_item(bea.id, item.id).giver_note, "hide at work")
+        self.assertIsNone(store.shopper_item(cal.id, item.id).giver_note)
+        self.assertIsNone(store.shopper_items(cal.id, ada.id)[0].giver_note)
+        store.react(ada.id, item.id, "liked")
+        self.assertIsNone(store.claim(cal.id, item.id).giver_note)

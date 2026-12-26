@@ -1,0 +1,45 @@
+{% extends "gifts/base.html" %}
+{% block title %}Privacy · Gifted{% endblock %}
+{% block content %}
+  <h1>Privacy</h1>
+  <div class="prose">
+    <p>Last updated December 25, 2026.</p>
+
+    <h2>What Gifted gets from Google</h2>
+    <p>When you continue with Google, Gifted receives your name, your email address and the ID number of your Google account. It uses them to open your account and to show your name to the people you connect with. It never gets your Google password, and it can't see your mail, contacts or files.</p>
+
+    <h2>What Gifted keeps</h2>
+    <ul>
+      <li>Your name, email address and Google account ID.</li>
+      <li>What you add: gifts, links, prices, photos, notes, reactions, claims and important dates.</li>
+      <li>The name, and the email address if you add one, of anyone you keep a list for.</li>
+    </ul>
+    <p>Cookies keep you logged in, protect the forms and remember your theme. Gifted has no ads and no tracking, and it doesn't sell what you add or share it for anyone's marketing.</p>
+
+    <h2>Who can see it</h2>
+    <ul>
+      <li>People you connect with see your name, your list and your important dates.</li>
+      <li>People who share the same list see each other's names on claimed gifts. The person whose list it is doesn't.</li>
+      <li>Private notes are only for the person who wrote them, and a list for someone who isn't on the app is only for the person keeping it.</li>
+      <li>Whoever runs Gifted can see what is stored, and looks only to fix a problem or answer a request.</li>
+    </ul>
+
+    <h2>Other companies involved</h2>
+    <ul>
+      <li>Railway runs the app and stores its data.</li>
+      <li>Cloudflare stores the backup copies.</li>
+      <li>Google handles its own sign-in, and some themes load their lettering from Google Fonts.</li>
+      <li>When you paste a link to a gift, Gifted opens that shop's page to read the name, price and photo. The shop isn't told who asked.</li>
+    </ul>
+
+    <h2>How long it's kept</h2>
+    <p>Your account and lists stay until they're deleted. Backup copies are made every night and kept for 90 days, and one copy a month is kept longer, so something you delete can stay in a backup after it leaves the app.</p>
+
+    <h2>Questions, or deleting your account</h2>
+    {% if contact_email %}
+      <p>Write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> to ask a question or to have your account and lists deleted.</p>
+    {% else %}
+      <p>Ask the person who runs Gifted to have your account and lists deleted.</p>
+    {% endif %}
+  </div>
+{% endblock %}
