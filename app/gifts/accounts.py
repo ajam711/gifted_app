@@ -20,6 +20,10 @@ from gifts.models import GoogleAccount, Person
 # Far above what a beta needs. It stops a script from filling the database.
 NEW_ACCOUNTS_A_DAY = 50
 
+# One line in the server's log for each new account, so they can be counted. It
+# says nothing about the person. The daily count looks for these exact words.
+NEW_ACCOUNT_LINE = "New account made with Google."
+
 
 class AccountRefused(Exception):
     """No account was opened or connected. The text is shown to the person."""
@@ -39,13 +43,17 @@ def user_for_google(identity: GoogleIdentity):
         raise AccountRefused("Gifted has had a lot of sign-ups today. Try again tomorrow.")
     try:
         with transaction.atomic():
-            return _create(identity), True
+            user = _create(identity)
     except IntegrityError:
         # The same person pressed twice, and the other request got there first.
         account = _account(identity)
         if account is None:
             raise
         return account.user, False
+    # Printed, like the backup's lines: with no LOGGING in settings, Python shows
+    # warnings only, and this isn't one.
+    print(NEW_ACCOUNT_LINE, flush=True)
+    return user, True
 
 
 def connect_google(user, identity: GoogleIdentity) -> None:

@@ -62,7 +62,7 @@ To run production settings locally: `DJANGO_DEBUG=0 DJANGO_SECRET_KEY=local-test
 
 People make their own account with Google, then send someone an invite link to share lists. It is off until the two keys below are on the Railway service. Without them there is no Google button and no invites, and the app works as it did before. Why it works this way: [decisions/2026-12-25-google-sign-in-and-invites.md](decisions/2026-12-25-google-sign-in-and-invites.md).
 
-- **Joining:** "Continue with Google" makes an account with an empty list. Gifted keeps the name, email address and account ID that Google sends.
+- **Joining:** "Continue with Google" makes an account with an empty list. Gifted keeps the name, email address and account ID that Google sends. Each new account also adds the line `New account made with Google.` to the Railway log, with nothing about the person, so sign-ups can be counted there.
 - **Accounts made by hand:** log in with the password, then choose **Connect Google** in Settings. The list and the password stay. A matching email address never opens an account by itself.
 - **Invites:** a link connects one person, lasts 7 days and can be cancelled. Opening it changes nothing until the person presses Connect. Links that are used, cancelled, expired or made up all show the same page.
 - **Connections:** someone can connect with several people. Everyone who shares a list sees its claims and who made them, and its owner never does. A private note is only for its writer.
